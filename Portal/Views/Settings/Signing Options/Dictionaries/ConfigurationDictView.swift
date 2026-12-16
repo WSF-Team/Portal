@@ -1,0 +1,44 @@
+import SwiftUI
+import NimbleViews
+
+struct ConfigurationDictView: View {
+	@State private var _isAddingPresenting = false
+	
+	var title: String
+	@Binding var dataDict: [String: String]
+	
+	var body: some View {
+		NBList(title, type: .list) {
+			ForEach(dataDict.sorted(by: { $0.key < $1.key }), id: \.key) { key, value in
+				Section(key) {
+					Text(value).swipeActions(edge: .trailing) {
+						_actions(key: key)
+					}
+				}
+			}
+		}
+		.toolbar {
+			NBToolbarButton(
+				systemImage: "plus",
+				style: .icon,
+				placement: .topBarTrailing
+			) {
+				_isAddingPresenting = true
+			}
+		}
+		.navigationDestination(isPresented: $_isAddingPresenting) {
+			ConfigurationDictAddView(dataDict: $dataDict)
+		}
+	}
+}
+
+extension ConfigurationDictView {
+	@ViewBuilder
+	private func _actions(key: String) -> some View {
+		Button(role: .destructive) {
+			dataDict.removeValue(forKey: key)
+		} label: {
+			Label(.localized("Delete"), systemImage: "trash")
+		}
+	}
+}

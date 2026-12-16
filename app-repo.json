@@ -1,0 +1,41 @@
+{
+  "name": "Portal Repository",
+  "identifier": "com.wsfteam.portal-repo",
+  "iconURL": "https://raw.githubusercontent.com/WSF-Team/Portal/main/Portal/Resources/Assets.xcassets/AppIcon.appiconset/portal.png",
+  "website": "https://github.com/WSF-Team/Portal",
+  "apps": [
+    {
+      "name": "Portal",
+      "bundleIdentifier": "com.wsfteam.portal",
+      "developerName": "Samara",
+      "iconURL": "https://raw.githubusercontent.com/WSF-Team/Portal/main/Portal/Resources/Assets.xcassets/AppIcon.appiconset/portal.png",
+      "localizedDescription": "Portal is a free on-device iOS application manager/installer built with UIKit for quality.",
+      "subtitle": "On-device signing application",
+      "tintColor": "848ef9",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "date": "2026-12-15T17:48:54Z",
+          "size": 12088956,
+          "downloadURL": "https://github.com/WSF-Team/Portal/releases/download/1.0.0/Portal.ipa"
+        }
+      ],
+      "appPermissions": {},
+      "version": "1.0.0",
+      "versionDate": "2026-12-15T17:48:54Z",
+      "size": 12088956,
+      "downloadURL": "https://github.com/WSF-Team/Portal/releases/download/1.0.0/Portal.ipa"
+    }
+  ],
+  "news": [
+    {
+      "title": "About Portal",
+      "identifier": "portal-about",
+      "caption": "Portal allows you to use an Apple Developer Account to sign and install applications on device without needing a computer on stock iOS versions, while allowing easy management with its applications.\n\nDue to limitations, it's hard to tell if the application is actually installed, so you will need to keep track of whats on your device. This is an entirely stock application and uses built-in features to be able to do this!",
+      "tintColor": "8A28F7",
+      "url": "https://github.com/WSF-Team/Portal",
+      "date": "2025-02-03",
+      "notify": true
+    }
+  ]
+}

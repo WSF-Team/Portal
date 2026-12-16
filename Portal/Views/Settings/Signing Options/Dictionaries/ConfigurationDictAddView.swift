@@ -1,0 +1,38 @@
+import SwiftUI
+import NimbleViews
+
+struct ConfigurationDictAddView: View {
+	@Environment(\.dismiss) var dismiss
+	
+	@State private var _newKey = ""
+	@State private var _newValue = ""
+	@State private var _showOverrideAlert = false
+	
+	var saveButtonDisabled: Bool {
+		_newKey.isEmpty || _newValue.isEmpty
+	}
+	
+	@Binding var dataDict: [String: String]
+	
+	var body: some View {
+		NBList(.localized("New")) {
+			Section {
+				TextField(.localized("Value"), text: $_newKey)
+				TextField(.localized("Replacement"), text: $_newValue)
+			}
+			.autocapitalization(.none)
+		}
+		.toolbar {
+			NBToolbarButton(
+				.localized("Save"),
+				style: .text,
+				placement: .confirmationAction,
+				isDisabled: saveButtonDisabled
+			) {
+				dataDict[_newKey] = _newValue
+				OptionsManager.shared.saveOptions()
+				dismiss()
+			}
+		}
+	}
+}
