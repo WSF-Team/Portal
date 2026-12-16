@@ -25,7 +25,7 @@ Get the latest `Portal.ipa` from the [releases page](https://github.com/WSF-Team
 To receive updates through a source, add this URL in Portal or any AltStore-compatible app:
 
 ```
-https://raw.githubusercontent.com/WSF-Team/Portal/main/app-repo.json
+https://raw.githubusercontent.com/WSF-Team/Portal/main/repo.json
 ```
 
 ## Requirements
@@ -60,12 +60,12 @@ The package is written to `packages/Portal.ipa`.
 | `NimbleKit/` | Shared SwiftUI views and extensions |
 | `Zsign/` | On-device signing (submodule) |
 | `IDeviceKitten/` | Device communication used for installing (submodule) |
-| `app-repo.json` | The source feed for Portal itself |
+| `repo.json` | The source feed for Portal itself |
 | `version.json` | Latest version, used as a fallback by the in-app update check |
 
 ## Releases and updates
 
-Releases are published at [WSF-Team/Portal/releases](https://github.com/WSF-Team/Portal/releases). The app checks the latest release on launch and offers to open it when a newer version exists. Publishing a release runs a workflow that updates `app-repo.json` and `version.json` on `main`.
+Releases are published at [WSF-Team/Portal/releases](https://github.com/WSF-Team/Portal/releases). The app checks the latest release on launch and offers to open it when a newer version exists. Publishing a release runs a workflow that updates `repo.json` and `version.json` on `main`.
 
 ## Translating
 

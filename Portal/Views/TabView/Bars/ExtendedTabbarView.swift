@@ -66,12 +66,10 @@ struct ExtendedTabbarView: View {
 						_icon(source.name ?? .localized("Unknown"), iconUrl: source.iconURL)
 					}
 					.swipeActions {
-						if !DefaultSource.matches(source) {
-							Button(role: .destructive) {
-								Storage.shared.deleteSource(for: source)
-							} label: {
-								Image(systemName: "trash")
-							}
+						Button(role: .destructive) {
+							Storage.shared.deleteSource(for: source)
+						} label: {
+							Image(systemName: "trash")
 						}
 					}
 				}

@@ -68,12 +68,10 @@ struct SourcesView: View {
 							}
 							.buttonStyle(.plain)
 							.swipeActions(edge: .trailing, allowsFullSwipe: true) {
-								if !DefaultSource.matches(source) {
-									Button(role: .destructive) {
-										Storage.shared.deleteSource(for: source)
-									} label: {
-										Image(systemName: "trash")
-									}
+								Button(role: .destructive) {
+									Storage.shared.deleteSource(for: source)
+								} label: {
+									Image(systemName: "trash")
 								}
 							}
 						}

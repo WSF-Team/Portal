@@ -87,12 +87,15 @@ extension Storage {
 	}
 
 	func deleteSource(for source: AltSource) {
-		guard !DefaultSource.matches(source) else { return }
 		context.delete(source)
 		saveContext()
 	}
 	
 	func ensureDefaultSource() {
+		let key = "portal.addedDefaultSource"
+		guard UserDefaults.standard.string(forKey: key) != DefaultSource.identifier else { return }
+		UserDefaults.standard.set(DefaultSource.identifier, forKey: key)
+		
 		guard !getSources().contains(where: DefaultSource.matches) else { return }
 		
 		let source = AltSource(context: context)

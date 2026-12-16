@@ -20,7 +20,7 @@ jobs:
       - name: Dependencies
         run: brew install jq
 
-      - name: Update app-repo.json
+      - name: Update repo.json
         run: |
           TAG="${{ github.event.release.tag_name }}"
           DATE="${{ github.event.release.published_at }}"
@@ -39,9 +39,9 @@ jobs:
             .apps[0].versions[0].version = $version |
             .apps[0].versions[0].date = $date |
             .apps[0].versions[0].downloadURL = $url
-            ' app-repo.json > tmp.json
+            ' repo.json > tmp.json
 
-          mv tmp.json app-repo.json
+          mv tmp.json repo.json
 
           jq --arg version "$VERSION" '.version = $version' version.json > tmp-version.json
 
@@ -52,7 +52,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add app-repo.json version.json
+          git add repo.json version.json
 
           git diff --cached --quiet && echo "No changes" && exit 0
 
