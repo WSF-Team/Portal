@@ -4,36 +4,49 @@
 [![GitHub Downloads](https://img.shields.io/github/downloads/WSF-Team/Portal/total)](https://github.com/WSF-Team/Portal/releases)
 [![GitHub License](https://img.shields.io/github/license/WSF-Team/Portal)](https://github.com/WSF-Team/Portal/blob/main/LICENSE)
 
-Portal is an on-device iOS app signer and installer. Import an app and a developer certificate, sign the app on your device, and install it without a computer.
+Portal lets you browse, sign and install iOS apps on your device. Download an app from an [AltStore-compatible source](https://faq.altstore.io/developers/make-a-source) or import a local `.ipa` or `.tipa` file.
 
-## Features
+## Screenshots
 
-- Sign and install `.ipa` and `.tipa` files directly on device.
-- Browse and download apps from [AltStore-compatible sources](https://faq.altstore.io/distribute-your-apps/make-a-source#apps).
-- Add a source by pasting its URL or importing a list from the clipboard.
-- Manage certificates and view their details, entitlements and expiry.
-- Change signing options per app: name, bundle identifier, version, icon, appearance and file sharing.
-- Inject `.deb` and `.dylib` tweaks using [ElleKit](https://github.com/tealbathingsuit/ellekit).
-- See when an installed app has a newer version in its source.
-- Get notified in the app when a new Portal release is published.
-- No tracking and no analytics.
+| Sources | Source catalog | App details | Library |
+| :---: | :---: | :---: | :---: |
+| ![Sources showing 47 apps across repositories](../assets/sources.png) | ![News and apps in SideStore Team Picks](../assets/source.png) | ![StikNES with its version, screenshots and Get button](../assets/app.png) | ![Five downloaded apps ready to sign in Library](../assets/library.png) |
 
-## Download
+## Get Portal
 
-Get the latest `Portal.ipa` from the [releases page](https://github.com/WSF-Team/Portal/releases/latest).
+Download [the latest Portal.ipa](https://github.com/WSF-Team/Portal/releases/latest) for iOS 16.0 or later. To sign apps, import a developer certificate (`.p12`) and its provisioning profile (`.mobileprovision`).
 
-To receive updates through a source, add this URL in Portal or any AltStore-compatible app:
+Portal includes the official repository by default. To add it to another AltStore-compatible app, copy the source URL below.
 
 ```
 https://raw.githubusercontent.com/WSF-Team/Portal/main/repo.json
 ```
 
-## Requirements
+## Using Portal
 
-- iOS 16.0 or later
-- A developer certificate (`.p12`) and its provisioning profile (`.mobileprovision`)
+### Add sources
 
-## Building
+Open **Sources** and tap **+**. Choose a featured source or paste a source URL. To add several at once, copy their URLs, one per line, and tap **Import**.
+
+### Download and sign apps
+
+1. Open a source or choose **All Repositories** to browse every source together.
+2. Tap an app to review its details, then tap **Get**.
+3. In **Library → Unsigned**, tap **Sign**. Choose your certificate and adjust the app's settings.
+4. Open **Library → Signed** and tap **Install**.
+
+### App management
+
+- Check certificate details, entitlements and expiration dates.
+- Customize the name, bundle identifier, version, icon, appearance and file sharing for each app.
+- Inject `.deb` and `.dylib` tweaks using [ElleKit](https://github.com/tealbathingsuit/ellekit).
+- Check for app updates in Library and get notified in Portal when a new release is available.
+
+Portal uses no tracking or analytics.
+
+## Development
+
+### Build from source
 
 You need Xcode 16 or later.
 
@@ -43,7 +56,7 @@ cd Portal
 open Portal.xcworkspace
 ```
 
-To build an unsigned `.ipa` from the command line:
+Build an unsigned `.ipa` from the command line with Make.
 
 ```sh
 make iphoneos
@@ -51,11 +64,11 @@ make iphoneos
 
 The package is written to `packages/Portal.ipa`.
 
-## Project layout
+### Project layout
 
 | Path | Contents |
 | --- | --- |
-| `Portal/` | The app: views, storage, signing and install handlers |
+| `Portal/` | Views, storage, signing and installation handlers |
 | `AltSourceKit/` | Models and decoding for AltStore-style sources |
 | `NimbleKit/` | Shared SwiftUI views and extensions |
 | `Zsign/` | On-device signing (submodule) |
@@ -63,11 +76,11 @@ The package is written to `packages/Portal.ipa`.
 | `repo.json` | The source feed for Portal itself |
 | `version.json` | Latest version, used as a fallback by the in-app update check |
 
-## Releases and updates
+### Releases and updates
 
 Releases are published at [WSF-Team/Portal/releases](https://github.com/WSF-Team/Portal/releases). The app checks the latest release on launch and offers to open it when a newer version exists. Publishing a release runs a workflow that updates `repo.json` and `version.json` on `main`.
 
-## Translating
+### Translating
 
 All strings are in `Portal/Resources/Localizable.xcstrings`. Open the file in Xcode to add or edit a language. See the [contributing guide](./CONTRIBUTING.md) before opening a pull request.
 
