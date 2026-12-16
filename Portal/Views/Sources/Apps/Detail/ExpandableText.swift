@@ -15,7 +15,7 @@ struct ExpandableText: View {
 			.lineLimit(expanded ? nil : lineLimit)
 			.contentShape(Rectangle())
 			.onTapGesture {
-				withAnimation {
+				withAnimation(.spring(response: 0.35, dampingFraction: 0.86)) {
 					expandedID = expanded ? nil : id
 				}
 			}

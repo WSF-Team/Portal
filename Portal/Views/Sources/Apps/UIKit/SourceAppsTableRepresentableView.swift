@@ -106,6 +106,7 @@ extension SourceAppsTableRepresentableView { class Coordinator: NSObject, UITabl
 	
 	private var _cachedSortedApps: [SourceAppEntry] = []
 	weak var uiTableView: UITableView?
+	private let _expansion = SourceAppsExpansionState()
 	
 	private var _allAppsWithSource: [SourceAppEntry] {
 		sourceContexts.flatMap { context in
@@ -241,7 +242,7 @@ extension SourceAppsTableRepresentableView { class Coordinator: NSObject, UITabl
 		}
 
 		cell.contentConfiguration = UIHostingConfiguration {
-			SourceAppsCellView(sourceURL: entry.sourceURL, source: entry.source, app: entry.app, showsSourceBadge: showsSourceBadges)
+			SourceAppsCellView(sourceURL: entry.sourceURL, source: entry.source, app: entry.app, showsSourceBadge: showsSourceBadges, expansion: _expansion)
 		}
 		return cell
 	}

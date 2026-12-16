@@ -2,12 +2,20 @@ import SwiftUI
 import AltSourceKit
 import NukeUI
 
+final class SourceAppsExpansionState: ObservableObject {
+	@Published var expandedID: String?
+}
+
 struct SourceAppsCellView: View {
 	let sourceURL: URL?
 	let source: ASRepository
 	let app: ASRepository.App
 	var showsSourceBadge: Bool = false
-	@State private var _expandedTextID: String?
+	@ObservedObject var expansion: SourceAppsExpansionState
+	
+	private var _expansionID: String {
+		"\(sourceURL?.absoluteString ?? "")|\(app.id ?? "")|\(app.currentName)"
+	}
 
 	var body: some View {
 		VStack(alignment: .leading, spacing: 8) {
@@ -37,7 +45,7 @@ struct SourceAppsCellView: View {
 			)
 
 			if let desc = app.localizedDescription {
-				ExpandableText(text: desc, lineLimit: 5, id: "desc", expandedID: $_expandedTextID)
+				ExpandableText(text: desc, lineLimit: 5, id: _expansionID, expandedID: $expansion.expandedID)
 					.padding(12)
 					.background(
 						RoundedRectangle(cornerRadius: 14, style: .continuous)
