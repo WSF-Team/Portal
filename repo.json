@@ -13,7 +13,7 @@
     {
       "name": "Portal",
       "bundleIdentifier": "com.wsfteam.portal",
-      "developerName": "Samara",
+      "developerName": "WSF Team",
       "subtitle": "On-device signing application",
       "localizedDescription": "Portal is a free on-device iOS application manager/installer built with UIKit for quality.",
       "iconURL": "https://raw.githubusercontent.com/WSF-Team/Portal/main/Portal/Resources/Assets.xcassets/AppIcon.appiconset/portal.png",
