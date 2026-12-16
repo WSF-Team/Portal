@@ -70,6 +70,7 @@ enum FR {
 		p12Password: String,
 		certificateName: String = "",
 		isDefault: Bool = false,
+		importedCert: Bool = false,
 		completion: @escaping (Error?) -> Void
 	) {
 		Task.detached {
@@ -78,7 +79,8 @@ enum FR {
 				provision: provisionURL,
 				password: p12Password,
 				nickname: certificateName.isEmpty ? nil : certificateName,
-				isDefault: isDefault
+				isDefault: isDefault,
+				importedCert: importedCert
 			)
 			
 			do {

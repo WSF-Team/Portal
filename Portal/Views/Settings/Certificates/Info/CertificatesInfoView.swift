@@ -40,10 +40,12 @@ struct CertificatesInfoView: View {
 					}
 				}
 				
-				Section {
-					Button(.localized("Delete Certificate"), systemImage: "trash", role: .destructive) {
-						Storage.shared.deleteCertificate(for: cert)
-						dismiss()
+				if !cert.importedCert {
+					Section {
+						Button(.localized("Delete Certificate"), systemImage: "trash", role: .destructive) {
+							Storage.shared.deleteCertificate(for: cert)
+							dismiss()
+						}
 					}
 				}
 			}

@@ -7,11 +7,13 @@ struct PortalApp: App {
 	@UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
 
 	@StateObject var downloadManager = DownloadManager.shared
+	@StateObject var updateChecker = PortalUpdateChecker.shared
 	let storage = Storage.shared
 	
 	var body: some Scene {
 		WindowGroup {
 			VStack {
+				UpdateBannerView(updateChecker: updateChecker)
 				DownloadHeaderView(downloadManager: downloadManager)
 					.transition(.move(edge: .top).combined(with: .opacity))
 				VariedTabbarView()
@@ -21,7 +23,10 @@ struct PortalApp: App {
 			}
 			.animation(.smooth, value: downloadManager.manualDownloads.description)
 			.task {
-				await PortalUpdateChecker.checkForUpdate()
+				await updateChecker.checkForUpdate()
+			}
+			.onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
+				Task { await updateChecker.checkForUpdate() }
 			}
 			.onAppear {
 				if let style = UIUserInterfaceStyle(rawValue: UserDefaults.standard.integer(forKey: "Portal.userInterfaceStyle")) {
@@ -137,6 +142,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
 		_createDocumentsDirectories()
 		ResetView.clearWorkCache()
 		_addDefaultCertificates()
+		addUserCert()
 		Storage.shared.ensureDefaultSource()
 		_updateSSLCertificates()
 		return true
@@ -233,6 +239,10 @@ class AppDelegate: NSObject, UIApplicationDelegate {
 		} catch {
 			Logger.misc.error("Failed to list signing-assets: \(error)")
 		}
+	}
+
+	func addUserCert() {
+		UserCertificateImporter.addUserCert()
 	}
 
 }

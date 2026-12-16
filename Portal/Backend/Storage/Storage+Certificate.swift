@@ -9,6 +9,7 @@ extension Storage {
 		ppq: Bool = false,
 		expiration: Date,
 		isDefault: Bool = false,
+		importedCert: Bool = false,
 		completion: @escaping (Error?) -> Void
 	) {
 		let generator = UIImpactFeedbackGenerator(style: .light)
@@ -21,12 +22,14 @@ extension Storage {
 		new.expiration = expiration
 		new.nickname = nickname
 		new.isDefault = isDefault
+		new.importedCert = importedCert
 		saveContext()
 		generator.impactOccurred()
 		completion(nil)
 	}
 	
-	func deleteCertificate(for cert: CertificatePair) {
+	func deleteCertificate(for cert: CertificatePair, allowingImported: Bool = false) {
+		guard allowingImported || !cert.importedCert else { return }
 		if let url = getUuidDirectory(for: cert) {
 			try? FileManager.default.removeItem(at: url)
 		}

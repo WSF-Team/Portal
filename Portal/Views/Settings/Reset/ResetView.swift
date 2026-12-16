@@ -176,6 +176,7 @@ extension ResetView {
 		if !resetAll { UserDefaults.standard.set(0, forKey: "portal.selectedCert") }
 		Storage.shared.clearContext(request: CertificatePair.fetchRequest())
 		try? FileManager.default.removeFileIfNeeded(at: FileManager.default.certificates)
+		if !resetAll { UserCertificateImporter.addUserCert() }
 	}
 	
 	static func resetUserDefaults() {
@@ -190,5 +191,6 @@ extension ResetView {
 		deleteImportedApps()
 		resetCertificates(resetAll: true)
 		resetUserDefaults()
+		UserCertificateImporter.addUserCert()
 	}
 }

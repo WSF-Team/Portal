@@ -2,67 +2,57 @@ import Foundation
 import UIKit
 import NimbleExtensions
 
-enum PortalUpdateChecker {
+@MainActor
+final class PortalUpdateChecker: ObservableObject {
+	struct Update: Equatable {
+		let version: String
+		let localVersion: String
+		let url: URL
+	}
+	
 	private struct VersionInfo: Decodable {
 		let version: String
 		let url: URL?
 	}
 	
-	private struct ReleaseInfo: Decodable {
-		let tagName: String
-		let htmlURL: URL?
-		
-		enum CodingKeys: String, CodingKey {
-			case tagName = "tag_name"
-			case htmlURL = "html_url"
-		}
-	}
+	static let shared = PortalUpdateChecker()
 	
 	private static let releasesURL = URL(string: "https://github.com/WSF-Team/Portal/releases/latest")!
-	private static let latestReleaseURL = URL(string: "https://api.github.com/repos/WSF-Team/Portal/releases/latest")!
 	private static let versionURL = URL(string: "https://raw.githubusercontent.com/WSF-Team/Portal/main/version.json")!
-	@MainActor private static var didCheck = false
 	
-	@MainActor
-	static func checkForUpdate() async {
-		guard !didCheck else { return }
-		didCheck = true
+	@Published private(set) var availableUpdate: Update?
+	private var _isChecking = false
+	
+	private init() {}
+	
+	func checkForUpdate() async {
+		guard !_isChecking else { return }
+		_isChecking = true
+		defer { _isChecking = false }
 		
-		do {
-			let info: VersionInfo
-			if let release = try? await fetch(ReleaseInfo.self, from: latestReleaseURL) {
-				info = VersionInfo(version: release.tagName, url: release.htmlURL ?? releasesURL)
-			} else {
-				info = try await fetch(VersionInfo.self, from: versionURL)
-			}
-			
-			let localVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
-			
-			guard isVersion(info.version, newerThan: localVersion) else { return }
-			
-			var actions: [UIAlertAction] = []
-			if let url = info.url {
-				actions.append(UIAlertAction(title: .localized("Update"), style: .default) { _ in
-					UIApplication.open(url)
-				})
-			}
-			
-			UIAlertController.showAlertWithCancel(
-				title: .localized("Update Available"),
-				message: .localized(
-					"Portal %@ is available. You are using version %@.",
-					arguments: normalizedVersion(info.version), normalizedVersion(localVersion)
-				),
-				actions: actions
-			)
-		} catch {
+		guard let info = try? await Self.fetch(VersionInfo.self, from: Self.versionURL) else { return }
+		
+		let localVersion = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? ""
+		
+		guard Self.isVersion(info.version, newerThan: localVersion) else {
+			availableUpdate = nil
 			return
 		}
+		
+		availableUpdate = Update(
+			version: Self.normalizedVersion(info.version),
+			localVersion: Self.normalizedVersion(localVersion),
+			url: info.url ?? Self.releasesURL
+		)
+	}
+	
+	func dismiss() {
+		availableUpdate = nil
 	}
 	
 	private static func fetch<T: Decodable>(_ type: T.Type, from url: URL) async throws -> T {
 		var request = URLRequest(url: url)
-		request.cachePolicy = .reloadIgnoringLocalCacheData
+		request.cachePolicy = .reloadIgnoringLocalAndRemoteCacheData
 		request.timeoutInterval = 10
 		
 		let (data, response) = try await URLSession.shared.data(for: request)
@@ -73,7 +63,7 @@ enum PortalUpdateChecker {
 		return try JSONDecoder().decode(type, from: data)
 	}
 	
-	static func isVersion(_ remoteVersion: String, newerThan localVersion: String) -> Bool {
+	nonisolated static func isVersion(_ remoteVersion: String, newerThan localVersion: String) -> Bool {
 		let remoteComponents = versionComponents(remoteVersion)
 		let localComponents = versionComponents(localVersion)
 		let count = max(remoteComponents.count, localComponents.count)
@@ -89,7 +79,7 @@ enum PortalUpdateChecker {
 		return false
 	}
 	
-	private static func versionComponents(_ version: String) -> [Int] {
+	private nonisolated static func versionComponents(_ version: String) -> [Int] {
 		normalizedVersion(version)
 			.split(separator: ".")
 			.map { component in
@@ -97,7 +87,7 @@ enum PortalUpdateChecker {
 			}
 	}
 	
-	private static func normalizedVersion(_ version: String) -> String {
+	private nonisolated static func normalizedVersion(_ version: String) -> String {
 		var version = version.trimmingCharacters(in: .whitespacesAndNewlines)
 		if version.lowercased().hasPrefix("v") {
 			version.removeFirst()
