@@ -158,6 +158,7 @@ extension ResetView {
 	
 	static func resetSources() {
 		Storage.shared.clearContext(request: AltSource.fetchRequest())
+		Storage.shared.ensureDefaultSource()
 	}
 	
 	static func deleteSignedApps() {

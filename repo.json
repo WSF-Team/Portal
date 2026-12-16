@@ -27,7 +27,7 @@
           "date": "2026-12-16T03:37:27Z",
           "localizedDescription": "- Certificates injected into the app bundle are imported automatically on launch.\n- Update banner when a newer version is available.\n- Portal Repository is the default source and can be removed.\n- Fixed a crash when signing.",
           "downloadURL": "https://github.com/WSF-Team/Portal/releases/download/1.0.1/Portal.ipa",
-          "size": 12139169,
+          "size": 12139290,
           "minOSVersion": "16.0"
         }
       ],
@@ -39,7 +39,7 @@
       "versionDate": "2026-12-16T03:37:27Z",
       "versionDescription": "- Certificates injected into the app bundle are imported automatically on launch.\n- Update banner when a newer version is available.\n- Portal Repository is the default source and can be removed.\n- Fixed a crash when signing.",
       "downloadURL": "https://github.com/WSF-Team/Portal/releases/download/1.0.1/Portal.ipa",
-      "size": 12139169
+      "size": 12139290
     }
   ],
   "news": [
