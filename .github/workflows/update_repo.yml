@@ -37,6 +37,7 @@ jobs:
             .apps[0].versionDate = $date |
             .apps[0].downloadURL = $url |
             .apps[0].versions[0].version = $version |
+            .apps[0].versions[0].buildVersion = $version |
             .apps[0].versions[0].date = $date |
             .apps[0].versions[0].downloadURL = $url
             ' repo.json > tmp.json

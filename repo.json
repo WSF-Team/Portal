@@ -1,30 +1,45 @@
 {
   "name": "Portal Repository",
   "identifier": "com.wsfteam.portal-repo",
+  "subtitle": "The official source for Portal",
+  "description": "The official source for Portal, an on-device iOS app signer and installer. Add it to receive Portal updates.",
   "iconURL": "https://raw.githubusercontent.com/WSF-Team/Portal/main/Portal/Resources/Assets.xcassets/AppIcon.appiconset/portal.png",
   "website": "https://github.com/WSF-Team/Portal",
+  "tintColor": "848ef9",
+  "featuredApps": [
+    "com.wsfteam.portal"
+  ],
   "apps": [
     {
       "name": "Portal",
       "bundleIdentifier": "com.wsfteam.portal",
       "developerName": "Samara",
-      "iconURL": "https://raw.githubusercontent.com/WSF-Team/Portal/main/Portal/Resources/Assets.xcassets/AppIcon.appiconset/portal.png",
-      "localizedDescription": "Portal is a free on-device iOS application manager/installer built with UIKit for quality.",
       "subtitle": "On-device signing application",
+      "localizedDescription": "Portal is a free on-device iOS application manager/installer built with UIKit for quality.",
+      "iconURL": "https://raw.githubusercontent.com/WSF-Team/Portal/main/Portal/Resources/Assets.xcassets/AppIcon.appiconset/portal.png",
       "tintColor": "848ef9",
+      "category": "utilities",
+      "screenshots": [],
       "versions": [
         {
           "version": "1.0.1",
+          "buildVersion": "1.0.1",
           "date": "2026-12-16T03:37:27Z",
+          "localizedDescription": "- Certificates injected into the app bundle are imported automatically on launch.\n- Update banner when a newer version is available.\n- Portal Repository is the default source and can be removed.\n- Fixed a crash when signing.",
+          "downloadURL": "https://github.com/WSF-Team/Portal/releases/download/1.0.1/Portal.ipa",
           "size": 12139169,
-          "downloadURL": "https://github.com/WSF-Team/Portal/releases/download/1.0.1/Portal.ipa"
+          "minOSVersion": "16.0"
         }
       ],
-      "appPermissions": {},
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {}
+      },
       "version": "1.0.1",
       "versionDate": "2026-12-16T03:37:27Z",
-      "size": 12139169,
-      "downloadURL": "https://github.com/WSF-Team/Portal/releases/download/1.0.1/Portal.ipa"
+      "versionDescription": "- Certificates injected into the app bundle are imported automatically on launch.\n- Update banner when a newer version is available.\n- Portal Repository is the default source and can be removed.\n- Fixed a crash when signing.",
+      "downloadURL": "https://github.com/WSF-Team/Portal/releases/download/1.0.1/Portal.ipa",
+      "size": 12139169
     }
   ],
   "news": [
@@ -35,7 +50,8 @@
       "tintColor": "8A28F7",
       "url": "https://github.com/WSF-Team/Portal",
       "date": "2025-02-03",
-      "notify": true
+      "notify": true,
+      "appID": "com.wsfteam.portal"
     }
   ]
 }
