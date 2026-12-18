@@ -33,12 +33,12 @@
       ],
       "versions": [
         {
-          "version": "1.0.1",
-          "buildVersion": "1.0.1",
-          "date": "2026-12-16T03:37:27Z",
-          "localizedDescription": "- Certificates injected into the app bundle are imported automatically on launch.\n- Update banner when a newer version is available.\n- Portal Repository is the default source and can be removed.\n- Fixed a crash when signing.",
-          "downloadURL": "https://github.com/WSF-Team/Portal/releases/download/1.0.1/Portal.ipa",
-          "size": 12140051,
+          "version": "1.0.2",
+          "buildVersion": "1.0.2",
+          "date": "2026-12-18T07:02:21Z",
+          "localizedDescription": "- Back up and restore app data on device with the integrated WQFiles engine.\n- New Restore from Backup option when signing apps.\n- App Backups browser in Settings with size, version, and export support.",
+          "downloadURL": "https://github.com/WSF-Team/Portal/releases/download/1.0.2/Portal.ipa",
+          "size": 12304750,
           "minOSVersion": "16.0"
         }
       ],
@@ -46,11 +46,11 @@
         "entitlements": [],
         "privacy": {}
       },
-      "version": "1.0.1",
-      "versionDate": "2026-12-16T03:37:27Z",
-      "versionDescription": "- Certificates injected into the app bundle are imported automatically on launch.\n- Update banner when a newer version is available.\n- Portal Repository is the default source and can be removed.\n- Fixed a crash when signing.",
-      "downloadURL": "https://github.com/WSF-Team/Portal/releases/download/1.0.1/Portal.ipa",
-      "size": 12140051
+      "version": "1.0.2",
+      "versionDate": "2026-12-18T07:02:21Z",
+      "versionDescription": "- Back up and restore app data on device with the integrated WQFiles engine.\n- New Restore from Backup option when signing apps.\n- App Backups browser in Settings with size, version, and export support.",
+      "downloadURL": "https://github.com/WSF-Team/Portal/releases/download/1.0.2/Portal.ipa",
+      "size": 12304750
     }
   ],
   "news": [

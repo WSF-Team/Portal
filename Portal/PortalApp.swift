@@ -145,6 +145,8 @@ class AppDelegate: NSObject, UIApplicationDelegate {
 		addUserCert()
 		Storage.shared.ensureDefaultSource()
 		_updateSSLCertificates()
+		PortalAppBackupManager.shared().recoverInterruptedRestores()
+		PortalAppBackupManager.shared().performPendingRestores()
 		return true
 	}
 	

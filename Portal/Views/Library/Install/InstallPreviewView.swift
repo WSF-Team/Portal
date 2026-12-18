@@ -61,7 +61,22 @@ struct InstallPreviewView: View {
 			}
 
 			switch newStatus {
-			case .completed, .broken(_):
+			case .completed:
+				progressTask?.cancel()
+				progressTask = nil
+				#if !targetEnvironment(macCatalyst)
+				BackgroundAudioManager.shared.stop()
+				#endif
+				if let bundleID = app.identifier {
+					PortalAppBackupManager.shared().performPendingRestore(forBundleID: bundleID) { restored, message in
+						guard let message, !message.isEmpty else { return }
+						UIAlertController.showAlertWithOk(
+							title: restored ? .localized("Backup Restored") : .localized("Restore Failed"),
+							message: message
+						)
+					}
+				}
+			case .broken(_):
 				progressTask?.cancel()
 				progressTask = nil
 				#if !targetEnvironment(macCatalyst)
