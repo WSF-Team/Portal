@@ -41,14 +41,12 @@ enum FR {
 		using options: Options,
 		icon: UIImage?,
 		certificate: CertificatePair?,
-		restoreBackupPath: String? = nil,
 		completion: @escaping (Error?) -> Void
 	) {
 		Task.detached {
 			let handler = SigningHandler(app: app, options: options)
 			handler.appCertificate = certificate
 			handler.appIcon = icon
-			handler.restoreBackupPath = restoreBackupPath
 			
 			do {
 				try await handler.copy()

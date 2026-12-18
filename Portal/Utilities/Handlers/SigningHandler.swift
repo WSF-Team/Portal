@@ -12,7 +12,6 @@ final class SigningHandler: NSObject {
 	private let _uniqueWorkDir: URL
 	var appIcon: UIImage?
 	var appCertificate: CertificatePair?
-	var restoreBackupPath: String?
 	
 	init(app: AppInfoPresentable, options: Options = OptionsManager.shared.options) {
 		self._app = app
@@ -158,16 +157,6 @@ final class SigningHandler: NSObject {
 			to: _uuid,
 			kind: .signed
 		)
-		
-		if
-			let restoreBackupPath,
-			let bundleIdentifier = Bundle(url: appUrl)?.bundleIdentifier
-		{
-			PortalAppBackupManager.shared().scheduleRestore(
-				forBackupPath: restoreBackupPath,
-				targetBundleID: bundleIdentifier
-			)
-		}
 	}
 	
 	private func _directory() async throws -> URL {

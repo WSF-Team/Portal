@@ -35,10 +35,10 @@
         {
           "version": "1.0.2",
           "buildVersion": "1.0.2",
-          "date": "2026-12-18T07:02:49Z",
-          "localizedDescription": "- Back up and restore app data on device with the integrated WQFiles engine.\n- New Restore from Backup option when signing apps.\n- App Backups browser in Settings with size, version, and export support.",
+          "date": "2026-12-18T07:34:56Z",
+          "localizedDescription": "- General fixes and improvements.",
           "downloadURL": "https://github.com/WSF-Team/Portal/releases/download/1.0.2/Portal.ipa",
-          "size": 12304750,
+          "size": 12140081,
           "minOSVersion": "16.0"
         }
       ],
@@ -47,10 +47,10 @@
         "privacy": {}
       },
       "version": "1.0.2",
-      "versionDate": "2026-12-18T07:02:49Z",
-      "versionDescription": "- Back up and restore app data on device with the integrated WQFiles engine.\n- New Restore from Backup option when signing apps.\n- App Backups browser in Settings with size, version, and export support.",
+      "versionDate": "2026-12-18T07:34:56Z",
+      "versionDescription": "- General fixes and improvements.",
       "downloadURL": "https://github.com/WSF-Team/Portal/releases/download/1.0.2/Portal.ipa",
-      "size": 12304750
+      "size": 12140081
     }
   ],
   "news": [

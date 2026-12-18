@@ -14,8 +14,6 @@ struct SigningView: View {
 	@State private var _isSigning = false
 	@State private var _selectedPhoto: PhotosPickerItem? = nil
 	@State var appIcon: UIImage?
-	@State private var selectedBackup: PortalAppBackup?
-	@State private var showBackupPicker = false
 	
 	@FetchRequest(
 		entity: CertificatePair.entity(),
@@ -41,7 +39,6 @@ struct SigningView: View {
 			Form {
 				_customizationOptions(for: app)
 				_cert()
-				_backup()
 				_customizationProperties(for: app)
 				
 				Rectangle()
@@ -87,11 +84,6 @@ struct SigningView: View {
 				}
 			}
 			.sheet(isPresented: $_isAltPickerPresenting) { SigningAlternativeIconView(app: app, appIcon: $appIcon, isModifing: .constant(true)) }
-			.sheet(isPresented: $showBackupPicker) {
-				NavigationStack {
-					AppBackupPickerView(appIdentifier: app.identifier, selection: $selectedBackup)
-				}
-			}
 			.sheet(isPresented: $_isFilePickerPresenting) {
 				FileImporterRepresentableView(
 					allowedContentTypes:  [.image],
@@ -204,28 +196,6 @@ extension SigningView {
 	}
 	
 	@ViewBuilder
-	private func _backup() -> some View {
-		NBSection(.localized("Backup")) {
-			Button {
-				showBackupPicker = true
-			} label: {
-				Label(.localized("Restore from Backup"), systemImage: "arrow.uturn.backward.circle")
-			}
-			.disabled(app.identifier == nil || _isSigning)
-			
-			if let backup = selectedBackup {
-				HStack {
-					Text(backup.name ?? backup.bundleID ?? .localized("Backup"))
-					Spacer()
-					Text(backup.created, style: .date)
-						.font(.caption)
-						.foregroundStyle(.secondary)
-				}
-			}
-		}
-	}
-	
-	@ViewBuilder
 	private func _customizationProperties(for app: AppInfoPresentable) -> some View {
 		NBSection(.localized("Advanced")) {
 			DisclosureGroup(.localized("Modify")) {
@@ -299,8 +269,7 @@ extension SigningView {
 			app,
 			using: _temporaryOptions,
 			icon: appIcon,
-			certificate: _selectedCert(),
-			restoreBackupPath: selectedBackup?.path
+			certificate: _selectedCert()
 		) { error in
 			if let error {
 				let ok = UIAlertAction(title: .localized("Dismiss"), style: .cancel) { _ in
