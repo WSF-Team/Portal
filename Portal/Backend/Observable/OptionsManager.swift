@@ -66,6 +66,7 @@ struct Options: Codable, Equatable {
 	var identifiers: [String: String]
 	var displayNames: [String: String]
 	var injectionFiles: [URL]
+	var autoDylibs: [URL]
 	var disInjectionFiles: [String]
 	var removeFiles: [String]
 	var fileSharing: Bool
@@ -100,6 +101,7 @@ struct Options: Codable, Equatable {
 		identifiers: [:],
 		displayNames: [:],
 		injectionFiles: [],
+		autoDylibs: [],
 		disInjectionFiles: [],
 		removeFiles: [],
 		fileSharing: false,

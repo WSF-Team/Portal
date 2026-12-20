@@ -1,6 +1,7 @@
 import Foundation
 import Zip
 import SwiftUI
+import Zsign
 
 final class AppFileHandler: NSObject, @unchecked Sendable {
 	private let _fileManager = FileManager.default
@@ -96,6 +97,50 @@ final class AppFileHandler: NSObject, @unchecked Sendable {
 		try _fileManager.moveItem(at: payloadURL, to: destinationURL)
 		
 		try? _fileManager.removeItem(at: _uniqueWorkDir)
+	}
+	
+	func addAutoDylibs() async throws {
+		let options = OptionsManager.shared.options
+		let autoDylibs = options.autoDylibs.filter { _fileManager.fileExists(atPath: $0.path) }
+		
+		guard !autoDylibs.isEmpty else { return }
+		
+		let directory = try await _directory()
+		guard
+			let appURL = _fileManager.getPath(in: directory, for: "app"),
+			let appexe = Bundle(url: appURL)?.executableURL
+		else {
+			return
+		}
+		
+		for url in autoDylibs {
+			var destinationURL = appURL
+			var injectFolder = options.injectFolder
+			
+			if options.injectFolder == .frameworks {
+				destinationURL = destinationURL.appendingPathComponent("Frameworks")
+			}
+			
+			if options.injectPath == .rpath && options.injectFolder == .frameworks {
+				injectFolder = .root
+			}
+			
+			try _fileManager.createDirectoryIfNeeded(at: destinationURL)
+			
+			let dylibURL = destinationURL.appendingPathComponent(url.lastPathComponent)
+			try _fileManager.removeFileIfNeeded(at: dylibURL)
+			try _fileManager.copyItem(at: url, to: dylibURL)
+			
+			_ = Zsign.changeDylibPath(
+				appExecutable: dylibURL.path,
+				for: "/Library/Frameworks/CydiaSubstrate.framework/CydiaSubstrate",
+				with: "@rpath/CydiaSubstrate.framework/CydiaSubstrate"
+			)
+			_ = Zsign.injectDyLib(
+				appExecutable: appexe.path,
+				with: "\(options.injectPath.rawValue)\(injectFolder.rawValue)\(dylibURL.lastPathComponent)"
+			)
+		}
 	}
 	
 	func addToDatabase() async throws {

@@ -7,6 +7,7 @@ struct SourcesView: View {
 	@Environment(\.horizontalSizeClass) private var horizontalSizeClass
 	@StateObject var viewModel = SourcesViewModel.shared
 	@State private var _isAddingPresenting = false
+	@State private var _isBundleSearchPresenting = false
 	@State private var _searchText = ""
 	
 	private var _orderedSources: [AltSource] {
@@ -95,6 +96,14 @@ struct SourcesView: View {
 			}
 			.toolbar {
 				NBToolbarButton(
+					systemImage: "magnifyingglass",
+					style: .icon,
+					placement: .topBarTrailing
+				) {
+					_isBundleSearchPresenting = true
+				}
+				
+				NBToolbarButton(
 					systemImage: "plus",
 					style: .icon,
 					placement: .topBarTrailing
@@ -104,6 +113,9 @@ struct SourcesView: View {
 			}
 			.sheet(isPresented: $_isAddingPresenting) {
 				SourcesAddView()
+			}
+			.sheet(isPresented: $_isBundleSearchPresenting) {
+				BundleIDSearchView()
 			}
 		}
 		.task(id: Array(_sources)) {
