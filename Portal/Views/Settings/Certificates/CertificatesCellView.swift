@@ -12,7 +12,7 @@ struct CertificatesCellView: View {
 				var title = cert.nickname ?? data?.Name ?? .localized("Unknown")
 				
 				if let getTaskAllow = data?.Entitlements?["get-task-allow"]?.value as? Bool, getTaskAllow == true {
-					title = "🐞 \(title)"
+					title = "JIT \(title)"
 				}
 				
 				return title
@@ -58,7 +58,7 @@ extension CertificatesCellView {
 		var pills: [NBPillItem] = []
 		
 		if cert.ppQCheck == true {
-			pills.append(NBPillItem(title: .localized("PPQCheck"), icon: "checkmark.shield", color: .red))
+			pills.append(NBPillItem(title: .localized("PPQ Check"), icon: "checkmark.shield", color: .red))
 		}
 		
 		if cert.revoked == true {

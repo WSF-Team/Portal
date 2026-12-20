@@ -8,6 +8,7 @@ struct PortalApp: App {
 
 	@StateObject var downloadManager = DownloadManager.shared
 	@StateObject var updateChecker = PortalUpdateChecker.shared
+	@AppStorage(LanguageManager.storageKey) private var _appLanguage: String = LanguageManager.systemCode
 	let storage = Storage.shared
 	
 	var body: some Scene {
@@ -20,6 +21,7 @@ struct PortalApp: App {
 					.environment(\.managedObjectContext, storage.context)
 					.onOpenURL(perform: _handleURL)
 					.transition(.move(edge: .top).combined(with: .opacity))
+					.id(_appLanguage)
 			}
 			.animation(.smooth, value: downloadManager.manualDownloads.description)
 			.task {
@@ -138,6 +140,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
 		didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
 	) -> Bool {
 		UserDefaults.standard.register(defaults: ["Portal.serverMethod": 1])
+		LanguageManager.shared.activate()
 		_createPipeline()
 		_createDocumentsDirectories()
 		ResetView.clearWorkCache()

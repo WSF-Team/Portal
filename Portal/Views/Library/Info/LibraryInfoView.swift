@@ -19,7 +19,7 @@ struct LibraryInfoView: View {
 				_executableSection(for: app)
 				
 				Section {
-					Button(.localized("Open in Files"), systemImage: "folder") {
+					Button(.localized("Open In Files"), systemImage: "folder") {
 						UIApplication.open(Storage.shared.getUuidDirectory(for: app)!.toSharedDocumentsURL()!)
 					}
 				}
@@ -103,7 +103,7 @@ extension LibraryInfoView {
 					let binaryEntitlementsDict = rawDict.mapValues { AnyCodable($0) }
 					CertificatesInfoEntitlementView(entitlements: binaryEntitlementsDict)
 				} else {
-					Text(.localized("No Entitlements listed."))
+					Text(.localized("No Entitlements Listed"))
 						.font(.footnote)
 						.foregroundColor(.disabled())
 				}

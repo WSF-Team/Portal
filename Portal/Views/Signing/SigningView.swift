@@ -5,6 +5,7 @@ import NimbleViews
 struct SigningView: View {
 	@Environment(\.dismiss) var dismiss
 	@StateObject private var _optionsManager = OptionsManager.shared
+	@StateObject private var _appleIDManager = AppleIDSigningManager.shared
 	
 	@State private var _temporaryOptions: Options = OptionsManager.shared.options
 	@State private var _temporaryCertificate: Int
@@ -179,7 +180,21 @@ extension SigningView {
 	@ViewBuilder
 	private func _cert() -> some View {
 		NBSection(.localized("Signing")) {
-			if let cert = _selectedCert() {
+			if _temporaryOptions.signingOption == .appleID {
+				if let cert = _appleIDManager.certificate {
+					LabeledContent(.localized("Apple ID Signing")) {
+						Text(cert.nickname ?? .localized("Certificate"))
+					}
+				} else {
+					NavigationLink {
+						AppleIDSigningView()
+					} label: {
+						Text(.localized("Set Up Apple ID Signing"))
+							.font(.footnote)
+							.foregroundColor(.disabled())
+					}
+				}
+			} else if let cert = _selectedCert() {
 				NavigationLink {
 					CertificatesView(selectedCert: $_temporaryCertificate)
 				} label: {
@@ -248,8 +263,13 @@ extension SigningView {
 	}
 }
 
-extension SigningView {
+	extension SigningView {
 	private func _start() {
+		if _temporaryOptions.signingOption == .appleID {
+			_startAppleIDSigning()
+			return
+		}
+
 		guard
 			_selectedCert() != nil || _temporaryOptions.signingOption != .default
 		else {
@@ -264,12 +284,59 @@ extension SigningView {
 		let generator = UIImpactFeedbackGenerator(style: .light)
 		generator.impactOccurred()
 		_isSigning = true
-		
+
+		_sign(with: _selectedCert())
+	}
+
+	/// Signs with the Apple ID's certificate, after Apple's provisioning profile
+	/// for this app's identifier has been fetched.
+	private func _startAppleIDSigning() {
+		guard _appleIDManager.isSignedIn else {
+			UIAlertController.showAlertWithOk(
+				title: .localized("Apple ID Signing"),
+				message: .localized("Sign in with your Apple ID in Settings › Signing Options first."),
+				isCancel: true
+			)
+			return
+		}
+
+		guard let cert = _appleIDManager.certificate else {
+			UIAlertController.showAlertWithOk(
+				title: .localized("No Certificate"),
+				message: .localized("Create a certificate for your Apple ID in Settings › Signing Options first."),
+				isCancel: true
+			)
+			return
+		}
+
+		let identifier = _appleIDManager.signingIdentifier(
+			for: _temporaryOptions.appIdentifier ?? (app.identifier ?? "")
+		)
+		_temporaryOptions.appIdentifier = identifier
+		_isSigning = true
+
+		Task {
+			do {
+				try await _appleIDManager.provisionProfile(for: identifier, cert: cert)
+				_sign(with: cert)
+			} catch {
+				_isSigning = false
+				UIAlertController.showAlertWithOk(
+					title: .localized("Apple ID Signing"),
+					message: error.localizedDescription
+				)
+			}
+		}
+	}
+
+	private func _sign(with certificate: CertificatePair?) {
+		_isSigning = true
+
 		FR.signPackageFile(
 			app,
 			using: _temporaryOptions,
 			icon: appIcon,
-			certificate: _selectedCert()
+			certificate: certificate
 		) { error in
 			if let error {
 				let ok = UIAlertAction(title: .localized("Dismiss"), style: .cancel) { _ in

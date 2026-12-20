@@ -18,6 +18,8 @@ struct AppearanceView: View {
 	@AppStorage("Portal.userTintColor")
 	private var _selectedColorHex: String = "#848ef9"
 	
+	@State private var _isShowingLanguagePicker: Bool = false
+	
 	private var _tintColorBinding: Binding<Color> {
 		Binding(
 			get: { Color(hex: _selectedColorHex) },
@@ -45,6 +47,20 @@ struct AppearanceView: View {
 			}
 			
 			Section {
+				Button {
+					_isShowingLanguagePicker = true
+				} label: {
+					HStack {
+						Label(.localized("Language"), systemImage: "globe")
+						Spacer()
+						Text(LanguageManager.shared.selectedDisplayName)
+							.foregroundStyle(.secondary)
+					}
+				}
+				.foregroundStyle(.primary)
+			}
+			
+			Section {
 				Toggle(.localized("Hide Tab Labels"), isOn: $_hideTabLabels)
 			}
 			
@@ -64,6 +80,9 @@ struct AppearanceView: View {
 		}
 		.onChange(of: _selectedColorHex) { value in
 			UIApplication.topViewController()?.view.window?.tintColor = UIColor(Color(hex: value))
+		}
+		.sheet(isPresented: $_isShowingLanguagePicker) {
+			LanguagePickerView()
 		}
 	}
 }

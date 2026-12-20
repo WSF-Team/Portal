@@ -94,7 +94,7 @@ final class SigningHandler: NSObject {
 		try await handler.disinject()
 		
 		if
-			_options.signingOption == .default,
+			_options.signingOption == .default || _options.signingOption == .appleID,
 			appCertificate != nil
 		{
 			try await handler.sign()
@@ -141,7 +141,7 @@ final class SigningHandler: NSObject {
 			Storage.shared.addSigned(
 				uuid: _uuid,
 				source: _app.source,
-				certificate: _options.signingOption != .default ? nil : appCertificate,
+				certificate: _options.signingOption == .onlyModify ? nil : appCertificate,
 				appName: bundle?.name,
 				appIdentifier: bundle?.bundleIdentifier,
 				appVersion: bundle?.version,

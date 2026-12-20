@@ -15,7 +15,7 @@ struct UpdateBannerView: View {
 							Image(systemName: "arrow.down.circle.fill")
 								.font(.title2)
 							VStack(alignment: .leading, spacing: 2) {
-								Text(String.localized("Update Available"))
+								Text(String.localized("Update Available!"))
 									.font(.subheadline.weight(.semibold))
 								Text(String.localized(
 									"Portal %@ is available. You are using version %@.",
