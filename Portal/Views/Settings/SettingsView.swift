@@ -21,6 +21,9 @@ struct SettingsView: View {
 					NavigationLink(destination: ConfigurationView()) {
 						Label(.localized("Signing Options"), systemImage: "signature")
 					}
+					NavigationLink(destination: BundleIDSearchView()) {
+						Label(.localized("Search Bundle ID"), systemImage: "magnifyingglass")
+					}
 					NavigationLink(destination: ResetView()) {
 						Label(.localized("Reset"), systemImage: "trash")
 					}

@@ -3,9 +3,7 @@ import NimbleViews
 import NukeUI
 
 struct BundleIDSearchView: View {
-	@Environment(\.dismiss) private var dismiss
-	
-	@State private var _bundleID = ""
+	@State private var _query = ""
 	@State private var _isSearching = false
 	@State private var _result: AppleStoreApp?
 	@State private var _errorMessage: String?
@@ -13,58 +11,53 @@ struct BundleIDSearchView: View {
 	@FocusState private var _isBundleIDFocused: Bool
 	
 	var body: some View {
-		NBNavigationView(.localized("Search Bundle ID"), displayMode: .inline) {
-			Form {
-				NBSection(.localized("Bundle ID")) {
-					TextField(.localized("Enter Bundle ID"), text: $_bundleID)
-						.keyboardType(.URL)
-						.textInputAutocapitalization(.never)
-						.autocorrectionDisabled()
-						.submitLabel(.search)
-						.focused($_isBundleIDFocused)
-						.onSubmit {
-							_search()
-						}
-					
-					Button {
+		Form {
+			NBSection(.localized("Search")) {
+				TextField(.localized("App Name or Bundle ID"), text: $_query)
+					.keyboardType(.URL)
+					.textInputAutocapitalization(.never)
+					.autocorrectionDisabled()
+					.submitLabel(.search)
+					.focused($_isBundleIDFocused)
+					.onSubmit {
 						_search()
-					} label: {
-						if _isSearching {
-							HStack {
-								Spacer()
-								ProgressView()
-								Spacer()
-							}
-						} else {
-							Label(.localized("Search"), systemImage: "magnifyingglass")
+					}
+				
+				Button {
+					_search()
+				} label: {
+					if _isSearching {
+						HStack {
+							Spacer()
+							ProgressView()
+							Spacer()
 						}
-					}
-					.disabled(
-						_isSearching ||
-						_bundleID.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-					)
-				}
-				
-				if let errorMessage = _errorMessage {
-					Section {
-						Text(errorMessage)
-							.font(.subheadline)
-							.foregroundStyle(.red)
+					} else {
+						Label(.localized("Search"), systemImage: "magnifyingglass")
 					}
 				}
-				
-				if let result = _result {
-					_resultContent(result)
+				.disabled(
+					_isSearching ||
+					_query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+				)
+			}
+			
+			if let errorMessage = _errorMessage {
+				Section {
+					Text(errorMessage)
+						.font(.subheadline)
+						.foregroundStyle(.red)
 				}
 			}
-			.navigationTitle(.localized("Search Bundle ID"))
-			.navigationBarTitleDisplayMode(.inline)
-			.toolbar {
-				NBToolbarButton(role: .close)
+			
+			if let result = _result {
+				_resultContent(result)
 			}
-			.animation(.default, value: _result?.trackId)
-			.animation(.default, value: _errorMessage)
 		}
+		.navigationTitle(.localized("Search Bundle ID"))
+		.navigationBarTitleDisplayMode(.inline)
+		.animation(.default, value: _result?.trackId)
+		.animation(.default, value: _errorMessage)
 	}
 }
 
@@ -180,8 +173,8 @@ extension BundleIDSearchView {
 
 extension BundleIDSearchView {
 	private func _search() {
-		let bundleID = _bundleID.trimmingCharacters(in: .whitespacesAndNewlines)
-		guard !bundleID.isEmpty, !_isSearching else { return }
+		let query = _query.trimmingCharacters(in: .whitespacesAndNewlines)
+		guard !query.isEmpty, !_isSearching else { return }
 		
 		_isBundleIDFocused = false
 		_isSearching = true
@@ -190,7 +183,7 @@ extension BundleIDSearchView {
 		
 		Task {
 			do {
-				let app = try await Self._lookup(bundleID: bundleID)
+				let app = try await Self._lookup(query: query)
 				await MainActor.run {
 					_result = app
 					_isSearching = false
@@ -204,7 +197,19 @@ extension BundleIDSearchView {
 		}
 	}
 	
-	private static func _lookup(bundleID: String) async throws -> AppleStoreApp {
+	private static func _lookup(query: String) async throws -> AppleStoreApp {
+		if _looksLikeBundleID(query), let app = try? await _lookupByBundleID(query) {
+			return app
+		}
+		
+		return try await _searchByName(query)
+	}
+	
+	private static func _looksLikeBundleID(_ query: String) -> Bool {
+		query.contains(".") && !query.contains(where: \.isWhitespace)
+	}
+	
+	private static func _lookupByBundleID(_ bundleID: String) async throws -> AppleStoreApp {
 		var components = URLComponents(string: "https://itunes.apple.com/lookup")
 		components?.queryItems = [
 			URLQueryItem(name: "bundleId", value: bundleID),
@@ -215,6 +220,26 @@ extension BundleIDSearchView {
 			throw BundleIDLookupError.notFound
 		}
 		
+		return try await _fetchFirstApp(from: url)
+	}
+	
+	private static func _searchByName(_ name: String) async throws -> AppleStoreApp {
+		var components = URLComponents(string: "https://itunes.apple.com/search")
+		components?.queryItems = [
+			URLQueryItem(name: "term", value: name),
+			URLQueryItem(name: "entity", value: "software"),
+			URLQueryItem(name: "limit", value: "10"),
+			URLQueryItem(name: "country", value: "us")
+		]
+		
+		guard let url = components?.url else {
+			throw BundleIDLookupError.notFound
+		}
+		
+		return try await _fetchFirstApp(from: url)
+	}
+	
+	private static func _fetchFirstApp(from url: URL) async throws -> AppleStoreApp {
 		var request = URLRequest(url: url)
 		request.cachePolicy = .reloadIgnoringLocalCacheData
 		request.timeoutInterval = 15
@@ -309,7 +334,7 @@ enum BundleIDLookupError: LocalizedError {
 	var errorDescription: String? {
 		switch self {
 		case .notFound:
-			return .localized("No app was found for this Bundle ID.")
+			return .localized("No app was found.")
 		case .network:
 			return .localized("Unable to get app details from Apple.")
 		}

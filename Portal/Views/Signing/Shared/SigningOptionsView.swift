@@ -5,8 +5,6 @@ struct SigningOptionsView: View {
 	@Binding var options: Options
 	var temporaryOptions: Options?
 	
-	@State private var _isAddingAutoDylibsPresenting = false
-	
 	var body: some View {
 		if (temporaryOptions == nil) {
 			NBSection(.localized("Protection")) {
@@ -46,36 +44,10 @@ struct SigningOptionsView: View {
 		
 		if (temporaryOptions == nil) {
 			NBSection(.localized("Automatic Dylibs")) {
-				if !options.autoDylibs.isEmpty {
-					ForEach(options.autoDylibs, id: \.absoluteString) { dylib in
-						_autoDylib(dylib)
-					}
-				} else {
-					Text(verbatim: .localized("No dylibs added."))
-						.font(.footnote)
-						.foregroundColor(.disabled())
-				}
-				
-				Button {
-					_isAddingAutoDylibsPresenting = true
+				NavigationLink {
+					AutomaticDylibsView(options: $options)
 				} label: {
-					Label(.localized("Add Dylib"), systemImage: "plus")
-				}
-				.sheet(isPresented: $_isAddingAutoDylibsPresenting) {
-					FileImporterRepresentableView(
-						allowedContentTypes: [.dylib],
-						allowsMultipleSelection: true,
-						onDocumentsPicked: { urls in
-							guard !urls.isEmpty else { return }
-							
-							for url in urls {
-								FileManager.default.moveAndStore(url, with: "PortalAutoDylib") { url in
-									options.autoDylibs.append(url)
-								}
-							}
-						}
-					)
-					.ignoresSafeArea()
+					Label(.localized("Automatic Dylibs"), systemImage: "shippingbox")
 				}
 			}
 			
@@ -210,32 +182,6 @@ struct SigningOptionsView: View {
 				isOn: $options.experiment_supportLiquidGlass,
 				temporaryValue: temporaryOptions?.experiment_supportLiquidGlass
 			).disabled(options.experiment_disableLiquidGlass)
-		}
-	}
-	
-	@ViewBuilder
-	private func _autoDylib(_ dylib: URL) -> some View {
-		Label(dylib.lastPathComponent, systemImage: "shippingbox")
-			.lineLimit(2)
-			.frame(maxWidth: .infinity, alignment: .leading)
-			.swipeActions(edge: .trailing, allowsFullSwipe: true) {
-				_autoDylibActions(dylib)
-			}
-			.contextMenu {
-				_autoDylibActions(dylib)
-			}
-	}
-	
-	@ViewBuilder
-	private func _autoDylibActions(_ dylib: URL) -> some View {
-		Button(role: .destructive) {
-			FileManager.default.deleteStored(dylib) { url in
-				if let index = options.autoDylibs.firstIndex(where: { $0 == url }) {
-					options.autoDylibs.remove(at: index)
-				}
-			}
-		} label: {
-			Label(.localized("Delete"), systemImage: "trash")
 		}
 	}
 	
