@@ -31,6 +31,9 @@ final class AppleIDSigningManager: ObservableObject {
 	@Published private(set) var account: AppleIDAccountInfo?
 	@Published private(set) var isWorking = false
 	@Published private(set) var challenge: AppleIDTwoFactorChallenge?
+	/// The last certificate request's failure, kept so the view can show it
+	/// next to the Request Certificate button.
+	@Published private(set) var certificateError: String?
 
 	let anisette = AnisetteProvider()
 
@@ -165,6 +168,20 @@ final class AppleIDSigningManager: ObservableObject {
 			session: session
 		)
 		_save()
+
+		// Right after a sign-in, ask Apple for the first certificate.
+		Task { await _autoCreateCertificate() }
+	}
+
+	/// The certificate request made automatically after sign-in. A failure is
+	/// kept in `certificateError` so the view can offer a retry.
+	private func _autoCreateCertificate() async {
+		guard certificate == nil, !isWorking else { return }
+		do {
+			_ = try await createCertificate()
+		} catch {
+			certificateError = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+		}
 	}
 
 	/// A developer service that renews the Apple token when it expires and
@@ -193,6 +210,9 @@ final class AppleIDSigningManager: ObservableObject {
 
 	func setDeviceUDID(_ udid: String) {
 		guard var account else { return }
+		// A UDID is set once: the provisioning profile is tied to it, so it
+		// can't be changed for this device afterwards.
+		if let existing = account.deviceUDID, !existing.isEmpty { return }
 		account.deviceUDID = udid.trimmingCharacters(in: .whitespacesAndNewlines)
 		self.account = account
 		_save()
@@ -204,6 +224,7 @@ final class AppleIDSigningManager: ObservableObject {
 		account?.certificateUUID = nil
 		account = nil
 		challenge = nil
+		certificateError = nil
 		anisette.invalidateIdentity()
 		UserDefaults.standard.removeObject(forKey: _key)
 	}
@@ -218,6 +239,8 @@ final class AppleIDSigningManager: ObservableObject {
 		guard let account, let session = account.session else {
 			throw AppleIDError.notSignedIn
 		}
+
+		certificateError = nil
 
 		let udid = (account.deviceUDID ?? Self.deviceUDID() ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
 		guard !udid.isEmpty else {
@@ -285,6 +308,32 @@ final class AppleIDSigningManager: ObservableObject {
 		_save()
 
 		return stored
+	}
+
+	/// Whether the Automatic Certificates toggle is on. On by default.
+	static var automaticCertificatesEnabled: Bool {
+		UserDefaults.standard.object(forKey: automaticCertificatesKey) as? Bool ?? true
+	}
+
+	static let automaticCertificatesKey = "portal.automaticCertificates"
+
+	/// Makes a new certificate with the signed-in Apple ID when the current
+	/// one has one day (or less) left, or when there is none. Runs in the
+	/// background at app start and when the app returns to the foreground,
+	/// gated by the Automatic Certificates toggle.
+	func generateNewFreeCertificate() async {
+		guard Self.automaticCertificatesEnabled, isSignedIn, !isWorking else { return }
+
+		if let certificate, let expiration = certificate.expiration,
+		   expiration.timeIntervalSinceNow > 24 * 60 * 60 {
+			return
+		}
+
+		do {
+			_ = try await createCertificate()
+		} catch {
+			certificateError = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+		}
 	}
 
 	// MARK: - Signing

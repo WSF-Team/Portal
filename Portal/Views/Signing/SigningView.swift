@@ -294,7 +294,7 @@ extension SigningView {
 		guard _appleIDManager.isSignedIn else {
 			UIAlertController.showAlertWithOk(
 				title: .localized("Apple ID Signing"),
-				message: .localized("Sign in with your Apple ID in Settings › Signing Options first."),
+				message: .localized("Sign in with your Apple ID in Settings › Certificates first."),
 				isCancel: true
 			)
 			return
@@ -303,7 +303,7 @@ extension SigningView {
 		guard let cert = _appleIDManager.certificate else {
 			UIAlertController.showAlertWithOk(
 				title: .localized("No Certificate"),
-				message: .localized("Create a certificate for your Apple ID in Settings › Signing Options first."),
+				message: .localized("Create a certificate for your Apple ID in Settings › Certificates first."),
 				isCancel: true
 			)
 			return

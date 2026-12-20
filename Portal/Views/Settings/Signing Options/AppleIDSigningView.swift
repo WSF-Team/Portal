@@ -12,12 +12,16 @@ import NimbleViews
 struct AppleIDSigningView: View {
 	@StateObject private var _manager = AppleIDSigningManager.shared
 
+	@AppStorage(AppleIDSigningManager.automaticCertificatesKey) private var _automaticCertificates = true
+
 	@State private var _email: String = ""
 	@State private var _password: String = ""
 	@State private var _code: String = ""
 	@State private var _udid: String = ""
 
 	@State private var _isBusy = false
+	@State private var _showCodeAlert = false
+	@State private var _showOtherCodeSheet = false
 
 	var body: some View {
 		NBList(.localized("Apple ID Signing")) {
@@ -26,14 +30,41 @@ struct AppleIDSigningView: View {
 				_teamSection
 				_deviceSection
 				_certificateSection
+				_automaticCertificatesSection
 				_signOutSection
 			} else {
 				_signInSection
 				_deviceSection
 			}
+
+			_creditsSection
 		}
 		.onAppear {
 			_udid = _manager.account?.deviceUDID ?? AppleIDSigningManager.deviceUDID() ?? ""
+		}
+		.onChange(of: _manager.challenge != nil) { needsCode in
+			if needsCode {
+				_showCodeAlert = true
+			}
+		}
+		.alert(.localized("Two-Factor Code"), isPresented: $_showCodeAlert) {
+			TextField(.localized("Six-Digit Code"), text: $_code)
+				.keyboardType(.numberPad)
+				.textContentType(.oneTimeCode)
+
+			Button(.localized("Finish")) {
+				_submitCode()
+			}
+			Button(.localized("Cancel"), role: .cancel) {
+				_code = ""
+				_showOtherCodeSheet = true
+			}
+		} message: {
+			Text(_twoFactorMessage)
+		}
+		.sheet(isPresented: $_showOtherCodeSheet) {
+			_otherCodeOptions
+				.presentationDetents([.medium])
 		}
 	}
 }
@@ -72,55 +103,56 @@ extension AppleIDSigningView {
 			Text(.localized("Your Apple ID is used on this device only, to ask Apple for a certificate. Portal never sends it anywhere else."))
 		}
 
-		if let challenge = _manager.challenge {
-			_twoFactorSection(challenge)
+		if _manager.challenge != nil && !_showCodeAlert {
+			_twoFactorSection
 		}
 	}
 
 	@ViewBuilder
-	private func _twoFactorSection(_ challenge: AppleIDTwoFactorChallenge) -> some View {
-		NBSection(.localized("Two-Factor Code")) {
-			switch challenge.method {
-			case .device:
-				Text(.localized("Apple sent a code to your other devices."))
-					.font(.footnote)
-					.foregroundStyle(.secondary)
-			case .sms:
-				Text(.localized("Apple sent the code by text."))
-					.font(.footnote)
-					.foregroundStyle(.secondary)
-			case .voice:
-				Text(.localized("Apple will call you with the code."))
-					.font(.footnote)
-					.foregroundStyle(.secondary)
-			case .choose:
-				Text(.localized("Choose where Apple should send the code."))
-					.font(.footnote)
-					.foregroundStyle(.secondary)
+	private var _twoFactorSection: some View {
+		if let challenge = _manager.challenge {
+			NBSection(.localized("Two-Factor Code")) {
+				if let error = challenge.lastError {
+					Text(error)
+						.font(.footnote)
+						.foregroundStyle(.red)
+				}
+
+				Button {
+					_showCodeAlert = true
+				} label: {
+					Label(.localized("Enter Code"), systemImage: "number")
+				}
+
+				Button {
+					_showOtherCodeSheet = true
+				} label: {
+					Label(.localized("Other Code Options"), systemImage: "ellipsis.circle")
+				}
 			}
+		}
+	}
 
-			if let error = challenge.lastError {
-				Text(error)
-					.font(.footnote)
-					.foregroundStyle(.red)
-			}
+	@ViewBuilder
+	private var _otherCodeOptions: some View {
+		NBList(.localized("Other Code Options")) {
+			if let challenge = _manager.challenge {
+				Section {
+					switch challenge.method {
+					case .device:
+						Label(.localized("Apple sent a code to your other devices."), systemImage: "iphone.gen2")
+					case .sms:
+						Label(.localized("Apple sent the code by text."), systemImage: "message")
+					case .voice:
+						Label(.localized("Apple will call you with the code."), systemImage: "phone")
+					case .choose:
+						Label(.localized("Choose where Apple should send the code."), systemImage: "questionmark.circle")
+					}
 
-			TextField(.localized("Six-Digit Code"), text: $_code)
-				.keyboardType(.numberPad)
-				.textContentType(.oneTimeCode)
-
-			Button {
-				_submitCode()
-			} label: {
-				Label(.localized("Send Code"), systemImage: "checkmark.circle")
-			}
-			.disabled(_code.isEmpty || _isBusy)
-
-			if !challenge.numbers.isEmpty {
-				Menu {
 					Button(.localized("Send to Other Devices"), systemImage: "iphone.gen2") {
 						_run { try await _manager.sendCodeToDevices() }
 					}
+
 					ForEach(challenge.numbers, id: \.id) { number in
 						if number.pushMode.lowercased() == "voice" {
 							Button("\(number.number) — \(String.localized("Call"))", systemImage: "phone") {
@@ -132,13 +164,34 @@ extension AppleIDSigningView {
 							}
 						}
 					}
+
 					Button(.localized("Send the Code Again"), systemImage: "arrow.clockwise") {
 						_run { try await _manager.resendCode() }
 					}
-				} label: {
-					Label(.localized("Other Code Options"), systemImage: "ellipsis.circle")
+
+					Button(.localized("Enter Code"), systemImage: "number") {
+						_showOtherCodeSheet = false
+						_showCodeAlert = true
+					}
 				}
 			}
+		}
+	}
+
+	private var _twoFactorMessage: String {
+		guard let challenge = _manager.challenge else {
+			return .localized("Enter the code Apple sent you.")
+		}
+
+		switch challenge.method {
+		case .device:
+			return .localized("Apple sent a code to your other devices.")
+		case .sms:
+			return .localized("Apple sent the code by text.")
+		case .voice:
+			return .localized("Apple will call you with the code.")
+		case .choose:
+			return .localized("Choose where Apple should send the code.")
 		}
 	}
 }
@@ -180,16 +233,36 @@ extension AppleIDSigningView {
 
 	@ViewBuilder
 	private var _deviceSection: some View {
+		let storedUDID = _manager.account?.deviceUDID
+		let automaticUDID = AppleIDSigningManager.deviceUDID()
+		let udid = (storedUDID?.isEmpty == false ? storedUDID : automaticUDID) ?? ""
+
 		NBSection(.localized("Device")) {
-			TextField(.localized("Device UDID"), text: $_udid)
-				.font(.system(.footnote, design: .monospaced))
-				.textInputAutocapitalization(.characters)
-				.autocorrectionDisabled()
-				.onChange(of: _udid) { value in
-					_manager.setDeviceUDID(value)
+			if udid.isEmpty {
+				TextField(.localized("Device UDID"), text: $_udid)
+					.font(.system(.footnote, design: .monospaced))
+					.textInputAutocapitalization(.characters)
+					.autocorrectionDisabled()
+					.submitLabel(.done)
+					.onSubmit { _saveUDID() }
+
+				Button(.localized("Save UDID")) {
+					_saveUDID()
 				}
+				.disabled(_udid.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+			} else {
+				LabeledContent(.localized("Device UDID")) {
+					Text(udid)
+						.font(.system(.footnote, design: .monospaced))
+						.textSelection(.enabled)
+				}
+			}
 		} footer: {
-			Text(.localized("Apple puts this device's UDID in the provisioning profile. It is read from Portal's own profile when it can be."))
+			if udid.isEmpty {
+				Text(.localized("Portal couldn't read this device's UDID. Enter it manually — once a UDID is added, it can't be edited for this device."))
+			} else {
+				Text(.localized("Apple puts this device's UDID in the provisioning profile. It is read from Portal's own profile when it can be."))
+			}
 		}
 	}
 
@@ -206,14 +279,20 @@ extension AppleIDSigningView {
 				}
 				.disabled(_isBusy)
 			} else {
+				if let error = _manager.certificateError {
+					Text(error)
+						.font(.footnote)
+						.foregroundStyle(.red)
+				}
+
 				Button {
 					_run { try await _manager.createCertificate() }
 				} label: {
-					Label(.localized("Create Certificate"), systemImage: "checkmark.seal")
+					Label(.localized("Request Certificate"), systemImage: "checkmark.seal")
 				}
-				.disabled(_isBusy)
+				.disabled(_isBusy || _manager.isWorking)
 
-				if _isBusy {
+				if _isBusy || _manager.isWorking {
 					HStack(spacing: 8) {
 						ProgressView()
 						Text(.localized("Asking Apple for a certificate…"))
@@ -228,12 +307,32 @@ extension AppleIDSigningView {
 	}
 
 	@ViewBuilder
+	private var _automaticCertificatesSection: some View {
+		Section {
+			Toggle(.localized("Automatic Certificates"), isOn: $_automaticCertificates)
+		} footer: {
+			Text(.localized("When your certificate has one day left, Portal makes a new one in the background using this Apple ID."))
+		}
+	}
+
+	@ViewBuilder
+	private var _creditsSection: some View {
+		Section {
+			Link(destination: URL(string: "https://github.com/FrizzleM/SideInstaller")!) {
+				Label(.localized("Credits to Frizzle"), systemImage: "arrow.up.right.square")
+			}
+		}
+	}
+
+	@ViewBuilder
 	private var _signOutSection: some View {
 		Section {
 			Button(.localized("Sign Out"), systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) {
 				_manager.signOut()
 				_password = ""
 				_code = ""
+				_showCodeAlert = false
+				_showOtherCodeSheet = false
 			}
 		}
 	}
@@ -250,10 +349,25 @@ extension AppleIDSigningView {
 	}
 
 	private func _submitCode() {
-		_run {
-			try await _manager.submit(code: _code)
-			_code = ""
+		_isBusy = true
+		Task {
+			defer { _isBusy = false }
+			do {
+				try await _manager.submit(code: _code)
+				_code = ""
+			} catch {
+				// Keep the code alert up so the code can be tried again.
+				_showCodeAlert = true
+				UIAlertController.showAlertWithOk(
+					title: .localized("Apple ID Signing"),
+					message: error.localizedDescription
+				)
+			}
 		}
+	}
+
+	private func _saveUDID() {
+		_manager.setDeviceUDID(_udid)
 	}
 
 	private func _run(_ action: @escaping () async throws -> Void) {

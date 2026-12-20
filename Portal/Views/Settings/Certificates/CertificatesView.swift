@@ -3,6 +3,7 @@ import NimbleViews
 
 struct CertificatesView: View {
 	@AppStorage("portal.selectedCert") private var _storedSelectedCert: Int = 0
+	@StateObject private var _appleIDManager = AppleIDSigningManager.shared
 	
 	@State private var _isAddingPresenting = false
 	@State private var _isSelectedInfoPresenting: CertificatePair?
@@ -24,6 +25,14 @@ struct CertificatesView: View {
 	
 	var body: some View {
 		NBGrid {
+			if _bindingSelectedCert == nil {
+				NavigationLink {
+					AppleIDSigningView()
+				} label: {
+					_appleIDCell
+				}
+				.buttonStyle(.plain)
+			}
 			ForEach(Array(_certificates.enumerated()), id: \.element.uuid) { index, cert in
 				_cellButton(for: cert, at: index)
 			}
@@ -60,6 +69,45 @@ struct CertificatesView: View {
 }
 
 extension CertificatesView {
+	private var _appleIDCell: some View {
+		let cornerRadius = {
+			if #available(iOS 26.0, *) {
+				28.0
+			} else {
+				10.5
+			}
+		}()
+
+		return HStack(spacing: 12) {
+			Image(systemName: "person.badge.key")
+				.font(.title2)
+				.foregroundStyle(.tint)
+				.frame(width: 28)
+
+			VStack(alignment: .leading, spacing: 2) {
+				Text(.localized("Apple ID Signing"))
+					.font(.headline)
+				Text(_appleIDManager.isSignedIn
+					 ? (_appleIDManager.appleID ?? .localized("Signed In"))
+					 : .localized("Not Signed In"))
+					.font(.footnote)
+					.foregroundStyle(.secondary)
+			}
+
+			Spacer()
+
+			Image(systemName: "chevron.right")
+				.font(.footnote.weight(.semibold))
+				.foregroundStyle(.tertiary)
+		}
+		.padding()
+		.frame(maxWidth: .infinity, alignment: .leading)
+		.background(
+			RoundedRectangle(cornerRadius: cornerRadius)
+				.fill(Color(uiColor: .quaternarySystemFill))
+		)
+	}
+
 	@ViewBuilder
 	private func _cellButton(for cert: CertificatePair, at index: Int) -> some View {
 		let cornerRadius = {

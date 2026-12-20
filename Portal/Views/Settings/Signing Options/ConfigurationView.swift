@@ -3,7 +3,6 @@ import NimbleViews
 
 struct ConfigurationView: View {
 	@StateObject private var _optionsManager = OptionsManager.shared
-	@StateObject private var _appleIDManager = AppleIDSigningManager.shared
 	
 	var body: some View {
 		NBList(.localized("Signing Options")) {
@@ -21,18 +20,6 @@ struct ConfigurationView: View {
 				)
 				) {
 					Label(.localized("Identifiers"), systemImage: "person.text.rectangle")
-				}
-			}
-			Section {
-				NavigationLink(destination: AppleIDSigningView()) {
-					VStack(alignment: .leading, spacing: 2) {
-						Label(.localized("Apple ID Signing"), systemImage: "person.badge.key")
-						Text(_appleIDManager.isSignedIn
-							 ? (_appleIDManager.appleID ?? .localized("Signed In"))
-							 : .localized("Not Signed In"))
-							.font(.footnote)
-							.foregroundStyle(.secondary)
-					}
 				}
 			}
 			Section {

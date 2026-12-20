@@ -29,6 +29,9 @@ struct PortalApp: App {
 			}
 			.onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
 				Task { await updateChecker.checkForUpdate() }
+				Task { @MainActor in
+					await AppleIDSigningManager.shared.generateNewFreeCertificate()
+				}
 			}
 			.onAppear {
 				if let style = UIUserInterfaceStyle(rawValue: UserDefaults.standard.integer(forKey: "Portal.userInterfaceStyle")) {
@@ -148,7 +151,16 @@ class AppDelegate: NSObject, UIApplicationDelegate {
 		addUserCert()
 		Storage.shared.ensureDefaultSource()
 		_updateSSLCertificates()
+		_renewAppleIDCertificateIfNeeded()
 		return true
+	}
+
+	/// Renews the Apple ID signing certificate in the background when the
+	/// Automatic Certificates toggle is on and it is about to expire.
+	private func _renewAppleIDCertificateIfNeeded() {
+		Task { @MainActor in
+			await AppleIDSigningManager.shared.generateNewFreeCertificate()
+		}
 	}
 	
 	private func _updateSSLCertificates() {
