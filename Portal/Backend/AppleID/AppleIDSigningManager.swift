@@ -38,7 +38,12 @@ final class AppleIDSigningManager: ObservableObject {
 
 	init() {
 		if let data = UserDefaults.standard.data(forKey: _key),
-		   let saved = try? JSONDecoder().decode(AppleIDAccountInfo.self, from: data) {
+		   var saved = try? JSONDecoder().decode(AppleIDAccountInfo.self, from: data) {
+			// A session saved before the token could be renewed cannot renew
+			// itself. Ask for a fresh sign-in once.
+			if let session = saved.session, session.idmsToken == nil || session.sessionKey == nil || session.context == nil {
+				saved.session = nil
+			}
 			account = saved
 		}
 	}
@@ -79,7 +84,7 @@ final class AppleIDSigningManager: ObservableObject {
 	/// answer then carries the prompt for it.
 	func signIn(appleID: String, password: String) async throws -> AppleIDSignInResult {
 		isWorking = true
-		defer { isWorking = false; challenge = nil }
+		defer { isWorking = false }
 
 		let trimmed = appleID.trimmingCharacters(in: .whitespacesAndNewlines)
 		guard !trimmed.isEmpty, !password.isEmpty else {
@@ -139,7 +144,7 @@ final class AppleIDSigningManager: ObservableObject {
 
 		// Apple's developer service lists the teams this Apple ID can sign
 		// with. A free Apple ID is on one.
-		var service = AppleDeveloperService(session: session, anisette: anisette)
+		var service = _makeService(session)
 		let teams = try await service.listTeams()
 		session.teams = teams
 
@@ -160,6 +165,20 @@ final class AppleIDSigningManager: ObservableObject {
 			session: session
 		)
 		_save()
+	}
+
+	/// A developer service that renews the Apple token when it expires and
+	/// saves the new session, so later launches keep working.
+	private func _makeService(_ session: AppleIDAuthSession) -> AppleDeveloperService {
+		AppleDeveloperService(session: session, anisette: anisette) { [weak self] current in
+			guard let self else {
+				throw AppleIDError.developer(.localized(AppleIDTokenRefresher.expiredMessage))
+			}
+			let updated = try await AppleIDTokenRefresher.refresh(session: current, anisette: self.anisette)
+			self.account?.session = updated
+			self._save()
+			return updated
+		}
 	}
 
 	func selectTeam(_ team: AppleIDTeam) {
@@ -208,7 +227,7 @@ final class AppleIDSigningManager: ObservableObject {
 		isWorking = true
 		defer { isWorking = false }
 
-		let service = AppleDeveloperService(session: session, anisette: anisette)
+		let service = _makeService(session)
 		service.teamID = account.teamID
 
 		let tag = "portal.appleid.\(UUID().uuidString)"
@@ -292,7 +311,7 @@ final class AppleIDSigningManager: ObservableObject {
 		isWorking = true
 		defer { isWorking = false }
 
-		let service = AppleDeveloperService(session: session, anisette: anisette)
+		let service = _makeService(session)
 		service.teamID = account.teamID
 
 		let profile = try await service.provisioningProfile(

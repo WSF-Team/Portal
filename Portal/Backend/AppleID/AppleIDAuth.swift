@@ -28,6 +28,14 @@ struct AppleIDAuthSession: Codable {
 	var tokenExpiry: Date?
 	var teams: [AppleIDTeam]
 	var teamID: String
+	/// What Apple sent at sign-in, kept so the developer token can be renewed
+	/// without the password.
+	var idmsToken: String?
+	var sessionKey: Data?
+	var context: Data?
+	/// The anisette machine the token was issued to. A token only works with
+	/// the identity that signed in.
+	var anisetteIdentity: AnisetteIdentity?
 }
 
 struct AppleIDTrustedNumber: Hashable {
@@ -81,7 +89,9 @@ final class AppleIDAuth {
 	// MARK: Public flow
 
 	func signIn(appleID: String, password: String) async throws -> AppleIDSignInResult {
-		self.appleID = appleID.trimmingCharacters(in: .whitespacesAndNewlines)
+		// Apple's SRP proof hashes the email in lower case. One typed with a
+		// capital is turned down as a wrong password.
+		self.appleID = appleID.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
 		self.password = password
 		self.spd = nil
 		self.challenge = nil
@@ -223,7 +233,7 @@ final class AppleIDAuth {
 	private func loginStep() async throws -> LoginState {
 		let gsService = try url(for: "gsService")
 		let anisetteData = try await anisette.headers()
-		let cpd = clientProvidedData(from: anisetteData)
+		let cpd = Self.clientProvidedData(from: anisetteData)
 
 		let srp = SRPClient(username: appleID, password: password)
 		let publicKey = srp.publicKey
@@ -292,7 +302,7 @@ final class AppleIDAuth {
 		let decrypted = try Self.decryptSPD(encryptedSPD, sessionKey: proof.sessionKey)
 		spd = try AppleIDPlist.object(from: decrypted)
 
-		let status = completed["Status"] as? [String: Any] ?? [:]
+		let status = second["Status"] as? [String: Any] ?? completed["Status"] as? [String: Any] ?? [:]
 		return Self.state(after: status)
 	}
 
@@ -417,7 +427,9 @@ final class AppleIDAuth {
 		}
 
 		let response = try AppleIDPlist.object(from: data)
-		let statusDictionary = response["Status"] as? [String: Any] ?? [:]
+		let statusDictionary = (response["Status"] as? [String: Any])
+			?? (response["Response"] as? [String: Any])?["Status"] as? [String: Any]
+			?? [:]
 		if let code = Self.int(statusDictionary["ec"]), code != 0 {
 			if code == -21669 {
 				throw AppleIDError.apple("The verification code is not correct. Try again.")
@@ -500,7 +512,11 @@ final class AppleIDAuth {
 			token: token.token,
 			tokenExpiry: token.expiry,
 			teams: [],
-			teamID: ""
+			teamID: "",
+			idmsToken: Self.string(spd["GsIdmsToken"]),
+			sessionKey: Self.data(spd["sk"]),
+			context: Self.data(spd["c"]),
+			anisetteIdentity: anisette.identity
 		)
 	}
 
@@ -523,7 +539,7 @@ final class AppleIDAuth {
 				"app": [app],
 				"c": context,
 				"checksum": Data(checksum),
-				"cpd": clientProvidedData(from: anisetteData),
+				"cpd": Self.clientProvidedData(from: anisetteData),
 				"o": "apptokens",
 				"t": authToken,
 				"u": adsid
@@ -536,6 +552,9 @@ final class AppleIDAuth {
 		guard let encrypted = Self.data(result["et"]) else {
 			throw AppleIDError.apple("Apple did not send a developer token.")
 		}
+
+		// Apple gives the expiry in milliseconds since 1970, or as a duration
+		// in seconds. Both are read.
 
 		let decrypted = try Self.decryptGCM(encrypted, key: sessionKey)
 		let tokenPlist = try AppleIDPlist.object(from: decrypted)
@@ -553,7 +572,8 @@ final class AppleIDAuth {
 			throw AppleIDError.apple("Apple did not send a developer token.")
 		}
 
-		let expiry = Self.int(appEntry["expiry"]).map { Date(timeIntervalSince1970: TimeInterval($0)) }
+		let expiry = Self.expiryDate(from: Self.int(appEntry["expiry"]))
+			?? Self.int(appEntry["duration"]).flatMap { $0 > 0 ? Date().addingTimeInterval(TimeInterval($0)) : nil }
 		return (token, expiry)
 	}
 
@@ -600,7 +620,7 @@ final class AppleIDAuth {
 
 	// MARK: Requests
 
-	private func clientProvidedData(from anisette: AnisetteHeaders) -> [String: Any] {
+	static func clientProvidedData(from anisette: AnisetteHeaders) -> [String: Any] {
 		[
 			"bootstrap": "true",
 			"icscrec": "true",
@@ -685,7 +705,11 @@ final class AppleIDAuth {
 
 	/// The `Response` dictionary of a GrandSlam answer, or Apple's error.
 	private func response(of plist: [String: Any], isLoginStep: Bool) throws -> [String: Any] {
-		if let status = plist["Status"] as? [String: Any], let code = Self.int(status["ec"]), code != 0 {
+		let response = plist["Response"] as? [String: Any]
+		let status = (plist["Status"] as? [String: Any])
+			?? (response?["Status"] as? [String: Any])
+
+		if let status, let code = Self.int(status["ec"]), code != 0 {
 			let message = Self.string(status["em"]) ?? "Apple refused the sign-in (error \(code))."
 			if isLoginStep, code == -20101 || code == -20100 {
 				throw AppleIDError.invalidCredentials(message)
@@ -693,7 +717,7 @@ final class AppleIDAuth {
 			throw AppleIDError.apple(message)
 		}
 
-		guard let response = plist["Response"] as? [String: Any] else {
+		guard let response else {
 			throw AppleIDError.apple("Apple sent an answer that could not be read.")
 		}
 
@@ -757,6 +781,19 @@ final class AppleIDAuth {
 		if let int = value as? Int { return int }
 		if let number = value as? NSNumber { return number.intValue }
 		if let string = value as? String { return Int(string) }
+		return nil
+	}
+
+	/// An app token's `expiry` as a date. Apple sends it in milliseconds since
+	/// 1970; a value in seconds is read too.
+	static func expiryDate(from value: Int?) -> Date? {
+		guard let value else { return nil }
+		if value >= 100_000_000_000 {
+			return Date(timeIntervalSince1970: TimeInterval(value) / 1000)
+		}
+		if value >= 1_000_000_000 {
+			return Date(timeIntervalSince1970: TimeInterval(value))
+		}
 		return nil
 	}
 

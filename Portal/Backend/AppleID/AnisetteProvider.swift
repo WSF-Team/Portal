@@ -133,13 +133,21 @@ final class AnisetteProvider {
 extension AnisetteProvider {
 	/// Anisette headers for one request. Provisions the identity first when
 	/// there is none, or when the server will not take the stored one.
-	func headers() async throws -> AnisetteHeaders {
+	///
+	/// With `using`, the identity that signed in is used and kept, even when
+	/// its client info differs from what the server reports now: Apple ties
+	/// a developer token to the identity it was issued to.
+	func headers(using preferred: AnisetteIdentity? = nil) async throws -> AnisetteHeaders {
 		let client = try await clientInfo()
 		let server = serverURL
 
-		if let identity = identity, identity.provisionedAs == client.clientInfo {
+		let active = preferred ?? identity
+		if let active, preferred != nil || active.provisionedAs == client.clientInfo {
+			if identity?.identifier != active.identifier {
+				setIdentity(active)
+			}
 			do {
-				return try await headerData(for: identity, client: client, server: server)
+				return try await headerData(for: active, client: client, server: server)
 			} catch AppleIDError.anisette(let message) where Self.isNotProvisioned(message) {
 				invalidateIdentity()
 			}

@@ -18,15 +18,25 @@ struct AppleIDCertificate {
 }
 
 final class AppleDeveloperService {
-	private let _session: AppleIDAuthSession
+	private var _session: AppleIDAuthSession
 	private let _anisette: AnisetteProvider
+	/// Renews the developer token when Apple says the session expired.
+	private let _refresh: (@MainActor (AppleIDAuthSession) async throws -> AppleIDAuthSession)?
 
 	/// The team that signs. Falls back to the first team the account is on.
 	var teamID: String
 
-	init(session: AppleIDAuthSession, anisette: AnisetteProvider) {
+	private static let _sessionExpired = "Apple session expired."
+	private static let _expiredMessage = "Your Apple session has expired. Sign out, then sign in again with your Apple ID."
+
+	init(
+		session: AppleIDAuthSession,
+		anisette: AnisetteProvider,
+		refresh: (@MainActor (AppleIDAuthSession) async throws -> AppleIDAuthSession)? = nil
+	) {
 		self._session = session
 		self._anisette = anisette
+		self._refresh = refresh
 		self.teamID = session.teamID
 	}
 
@@ -356,6 +366,36 @@ extension AppleDeveloperService {
 		body: [String: Any]? = nil,
 		deviceType: String = "ios"
 	) async throws -> [String: Any] {
+		// Renew a token that is about to run out before Apple refuses it.
+		if let expiry = _session.tokenExpiry, expiry.timeIntervalSinceNow < 600 {
+			try? await _renewSession()
+		}
+
+		do {
+			return try await _performSend(name, body: body, deviceType: deviceType)
+		} catch AppleIDError.developer(let message) where message == Self._sessionExpired {
+			try await _renewSession()
+			return try await _performSend(name, body: body, deviceType: deviceType)
+		}
+	}
+
+	private func _renewSession() async throws {
+		guard let refresh = _refresh else {
+			throw AppleIDError.developer(.localized(Self._expiredMessage))
+		}
+		do {
+			_session = try await refresh(_session)
+		} catch {
+			let detail = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+			throw AppleIDError.developer("\(Self._expiredMessage) (\(detail))")
+		}
+	}
+
+	private func _performSend(
+		_ name: String,
+		body: [String: Any]?,
+		deviceType: String
+	) async throws -> [String: Any] {
 		var payload: [String: Any] = [
 			"clientId": "XABBG36SBA",
 			"protocolVersion": "QH65B2",
@@ -377,12 +417,19 @@ extension AppleDeveloperService {
 
 		let (responseData, http) = try await AppleIDHTTP.data(for: request)
 		guard (200..<300).contains(http.statusCode) else {
+			if http.statusCode == 401 {
+				throw AppleIDError.developer(Self._sessionExpired)
+			}
 			throw AppleIDError.developer(.localized("Apple's developer service answered HTTP \(http.statusCode)."))
 		}
 
 		let response = try AppleIDPlist.object(from: responseData)
 
 		if let code = Self._integer(response["resultCode"]), code != 0 {
+			// 1100: Apple no longer takes the developer token.
+			if code == 1100 {
+				throw AppleIDError.developer(Self._sessionExpired)
+			}
 			let result = (response["resultString"] as? String) ?? ""
 			let userMessage = (response["userString"] as? String) ?? result
 			throw AppleIDError.developer(Self._message(userMessage, code: code))
@@ -394,8 +441,10 @@ extension AppleDeveloperService {
 	/// The anisette headers Apple's developer service expects, plus the token
 	/// of the developer session and the account it belongs to.
 	private func _applyHeaders(to request: inout URLRequest) async throws {
-		let headers = try await _anisette.headers()
+		let headers = try await _anisette.headers(using: _session.anisetteIdentity)
 		headers.apply(to: &request)
+		request.setValue("14.2 (14C18)", forHTTPHeaderField: "X-Xcode-Version")
+		request.setValue("com.apple.gs.xcode.auth", forHTTPHeaderField: "X-Apple-App-Info")
 		request.setValue(_session.token, forHTTPHeaderField: "X-Apple-GS-Token")
 		request.setValue(_session.adsid, forHTTPHeaderField: "X-Apple-I-Identity-Id")
 		request.setValue("text/x-xml-plist", forHTTPHeaderField: "Content-Type")

@@ -171,7 +171,8 @@ enum AppleIDPlist {
 
 	/// Reads a `Status`/`Error` style answer and throws Apple's own message.
 	static func checkStatus(_ response: [String: Any]) throws {
-		if let status = response["Status"] as? [String: Any] {
+		let nested = (response["Response"] as? [String: Any])?["Status"] as? [String: Any]
+		if let status = (response["Status"] as? [String: Any]) ?? nested {
 			let code = (status["ec"] as? Int) ?? Int((status["ec"] as? String) ?? "0") ?? 0
 			guard code != 0 else { return }
 			let message = status["em"] as? String ?? "Apple refused the request (error \(code))."
