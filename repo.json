@@ -35,10 +35,10 @@
         {
           "version": "1.1.0",
           "buildVersion": "1.1.0",
-          "date": "2026-12-21T05:52:31Z",
+          "date": "2026-12-21T06:11:41Z",
           "localizedDescription": "- General fixes and improvements.",
           "downloadURL": "https://github.com/WSF-Team/Portal/releases/download/1.1.0/Portal.ipa",
-          "size": 13227252,
+          "size": 13249443,
           "minOSVersion": "16.0"
         }
       ],
@@ -47,10 +47,10 @@
         "privacy": {}
       },
       "version": "1.1.0",
-      "versionDate": "2026-12-21T05:52:31Z",
+      "versionDate": "2026-12-21T06:11:41Z",
       "versionDescription": "- General fixes and improvements.",
       "downloadURL": "https://github.com/WSF-Team/Portal/releases/download/1.1.0/Portal.ipa",
-      "size": 13227252
+      "size": 13249443
     }
   ],
   "news": [
