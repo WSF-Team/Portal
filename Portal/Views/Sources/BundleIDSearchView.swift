@@ -13,7 +13,7 @@ struct BundleIDSearchView: View {
 	var body: some View {
 		Form {
 			NBSection(.localized("Search")) {
-				TextField(.localized("App Name or Bundle ID"), text: $_query)
+				TextField(.localized("Search Apps"), text: $_query)
 					.keyboardType(.URL)
 					.textInputAutocapitalization(.never)
 					.autocorrectionDisabled()
@@ -84,7 +84,7 @@ extension BundleIDSearchView {
 			
 			if let urlString = app.trackViewUrl, let url = URL(string: urlString) {
 				Link(destination: url) {
-					Label(.localized("Open in App Store"), systemImage: "arrow.up.right.square")
+					Label(.localized("Open App Store"), systemImage: "arrow.up.right.square")
 				}
 			}
 		}

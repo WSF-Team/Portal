@@ -23,7 +23,7 @@ struct SigningTweaksView: View {
 				)
 				
 				Toggle(isOn: $options.injectIntoExtensions) {
-					Label(.localized("Inject into Extensions"), systemImage: "syringe")
+					Label(.localized("Inject Into Extensions"), systemImage: "syringe")
 				}
 			}
 			
@@ -33,7 +33,7 @@ struct SigningTweaksView: View {
 						_file(tweak: tweak)
 					}
 				} else {
-					Text(verbatim: .localized("No files chosen."))
+					Text(verbatim: .localized("No Files Chosen"))
 						.font(.footnote)
 						.foregroundColor(.disabled())
 				}

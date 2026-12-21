@@ -78,7 +78,7 @@ extension LibraryInfoView {
 			NavigationLink(.localized("Alternative Icons")) {
 				SigningAlternativeIconView(app: app, appIcon: .constant(nil), isModifing: .constant(false))
 			}
-			NavigationLink(.localized("Frameworks & PlugIns")) {
+			NavigationLink(.localized("Frameworks & Plugins")) {
 				SigningFrameworksView(app: app, options: .constant(nil))
 			}
 		}

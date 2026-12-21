@@ -13,7 +13,7 @@ struct AutomaticDylibsView: View {
 						_file(dylib)
 					}
 				} else {
-					Text(verbatim: .localized("No dylibs added."))
+					Text(verbatim: .localized("No Dylibs Added"))
 						.font(.footnote)
 						.foregroundColor(.disabled())
 				}

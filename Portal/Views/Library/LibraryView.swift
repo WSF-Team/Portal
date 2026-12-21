@@ -188,10 +188,10 @@ struct LibraryView: View {
 extension LibraryView {
 	@ViewBuilder
 	private func _importActions() -> some View {
-		Button(.localized("Import from Files"), systemImage: "folder") {
+		Button(.localized("Import File"), systemImage: "folder") {
 			_isImportingPresenting = true
 		}
-		Button(.localized("Import from URL"), systemImage: "globe") {
+		Button(.localized("Import URL"), systemImage: "globe") {
 			_isDownloadingPresenting = true
 		}
 	}

@@ -142,8 +142,8 @@ extension SigningView {
 		NBSection(.localized("Customization")) {
 			Menu {
 				Button(.localized("Select Alternative Icon"), systemImage: "app.dashed") { _isAltPickerPresenting = true }
-				Button(.localized("Choose from Files"), systemImage: "folder") { _isFilePickerPresenting = true }
-				Button(.localized("Choose from Photos"), systemImage: "photo") { _isImagePickerPresenting = true }
+				Button(.localized("Choose Files"), systemImage: "folder") { _isFilePickerPresenting = true }
+				Button(.localized("Choose Photos"), systemImage: "photo") { _isImagePickerPresenting = true }
 			} label: {
 				if let icon = appIcon {
 					Image(uiImage: icon)
@@ -182,14 +182,14 @@ extension SigningView {
 		NBSection(.localized("Signing")) {
 			if _temporaryOptions.signingOption == .appleID {
 				if let cert = _appleIDManager.certificate {
-					LabeledContent(.localized("Apple ID Signing")) {
+					LabeledContent(.localized("Apple Account Signing")) {
 						Text(cert.nickname ?? .localized("Certificate"))
 					}
 				} else {
 					NavigationLink {
 						AppleIDSigningView()
 					} label: {
-						Text(.localized("Set Up Apple ID Signing"))
+						Text(.localized("Set Up Apple Account Signing"))
 							.font(.footnote)
 							.foregroundColor(.disabled())
 					}
@@ -221,7 +221,7 @@ extension SigningView {
 					)
 				}
 				
-				NavigationLink(.localized("Frameworks & PlugIns")) {
+				NavigationLink(.localized("Frameworks & Plugins")) {
 					SigningFrameworksView(
 						app: app,
 						options: $_temporaryOptions.optional()
@@ -275,7 +275,7 @@ extension SigningView {
 		else {
 			UIAlertController.showAlertWithOk(
 				title: .localized("No Certificate"),
-				message: .localized("Please go to settings and import a valid certificate"),
+				message: .localized("Please go to Settings and import a certificate."),
 				isCancel: true
 			)
 			return
@@ -293,8 +293,8 @@ extension SigningView {
 	private func _startAppleIDSigning() {
 		guard _appleIDManager.isSignedIn else {
 			UIAlertController.showAlertWithOk(
-				title: .localized("Apple ID Signing"),
-				message: .localized("Sign in with your Apple ID in Settings › Certificates first."),
+				title: .localized("Apple Accopunt Signing"),
+				message: .localized("Sign in with your Apple Account in Settings › Certificates first."),
 				isCancel: true
 			)
 			return
@@ -303,7 +303,7 @@ extension SigningView {
 		guard let cert = _appleIDManager.certificate else {
 			UIAlertController.showAlertWithOk(
 				title: .localized("No Certificate"),
-				message: .localized("Create a certificate for your Apple ID in Settings › Certificates first."),
+				message: .localized("Create a certificate for your Apple Account in Settings › Certificates first."),
 				isCancel: true
 			)
 			return
@@ -322,7 +322,7 @@ extension SigningView {
 			} catch {
 				_isSigning = false
 				UIAlertController.showAlertWithOk(
-					title: .localized("Apple ID Signing"),
+					title: .localized("Apple Account Signing"),
 					message: error.localizedDescription
 				)
 			}

@@ -85,7 +85,7 @@ extension CertificatesView {
 				.frame(width: 28)
 
 			VStack(alignment: .leading, spacing: 2) {
-				Text(.localized("Apple ID Signing"))
+				Text(.localized("Apple Account Signing"))
 					.font(.headline)
 				Text(_appleIDManager.isSignedIn
 					 ? (_appleIDManager.appleID ?? .localized("Signed In"))

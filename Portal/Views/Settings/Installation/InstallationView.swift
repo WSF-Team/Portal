@@ -10,7 +10,7 @@ struct InstallationView: View {
 			Section {
 				Toggle(.localized("Show Sheet when Exporting"), systemImage: "square.and.arrow.up", isOn: $_useShareSheet)
 			} footer: {
-				Text(.localized("Toggling show sheet will present a share sheet after exporting to your files."))
+				Text(.localized("Toggling show sheet will present the share sheet after exporting to your files."))
 			}
 		}
 	}

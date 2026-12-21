@@ -21,6 +21,7 @@ struct AppleIDSigningView: View {
 
 	@State private var _isBusy = false
 	@State private var _showCodeAlert = false
+	@State private var _showSignOutAlert = false
 	@State private var _showOtherCodeSheet = false
 
 	var body: some View {
@@ -47,8 +48,8 @@ struct AppleIDSigningView: View {
 				_showCodeAlert = true
 			}
 		}
-		.alert(.localized("Two-Factor Code"), isPresented: $_showCodeAlert) {
-			TextField(.localized("Six-Digit Code"), text: $_code)
+		.alert(.localized("2FA Code"), isPresented: $_showCodeAlert) {
+			TextField(.localized("Enter Code"), text: $_code)
 				.keyboardType(.numberPad)
 				.textContentType(.oneTimeCode)
 
@@ -74,8 +75,8 @@ struct AppleIDSigningView: View {
 extension AppleIDSigningView {
 	@ViewBuilder
 	private var _signInSection: some View {
-		NBSection(.localized("Apple ID")) {
-			TextField(.localized("Apple ID Email"), text: $_email)
+		NBSection(.localized("Apple Account")) {
+			TextField(.localized("Email"), text: $_email)
 				.textContentType(.username)
 				.keyboardType(.emailAddress)
 				.textInputAutocapitalization(.never)
@@ -100,7 +101,7 @@ extension AppleIDSigningView {
 				}
 			}
 		} footer: {
-			Text(.localized("Your Apple ID is used on this device only, to ask Apple for a certificate. Portal never sends it anywhere else."))
+			Text(.localized("Your Apple Account is used on this device only, to ask Apple for a certificate. Portal never sends it anywhere else."))
 		}
 
 		if _manager.challenge != nil && !_showCodeAlert {
@@ -111,7 +112,7 @@ extension AppleIDSigningView {
 	@ViewBuilder
 	private var _twoFactorSection: some View {
 		if let challenge = _manager.challenge {
-			NBSection(.localized("Two-Factor Code")) {
+			NBSection(.localized("2FA Code")) {
 				if let error = challenge.lastError {
 					Text(error)
 						.font(.footnote)
@@ -202,7 +203,7 @@ extension AppleIDSigningView {
 	@ViewBuilder
 	private var _accountSection: some View {
 		NBSection(.localized("Signed In")) {
-			LabeledContent(.localized("Apple ID")) {
+			LabeledContent(.localized("Apple Account")) {
 				Text(_manager.appleID ?? .localized("Unknown"))
 			}
 			LabeledContent(.localized("Team")) {
@@ -239,7 +240,7 @@ extension AppleIDSigningView {
 
 		NBSection(.localized("Device")) {
 			if udid.isEmpty {
-				TextField(.localized("Device UDID"), text: $_udid)
+				TextField(.localized("UDID"), text: $_udid)
 					.font(.system(.footnote, design: .monospaced))
 					.textInputAutocapitalization(.characters)
 					.autocorrectionDisabled()
@@ -275,7 +276,7 @@ extension AppleIDSigningView {
 				Button {
 					_run { try await _manager.createCertificate() }
 				} label: {
-					Label(.localized("Make a New Certificate"), systemImage: "arrow.clockwise")
+					Label(.localized("Make New Certificate"), systemImage: "arrow.clockwise")
 				}
 				.disabled(_isBusy)
 			} else {
@@ -311,7 +312,7 @@ extension AppleIDSigningView {
 		Section {
 			Toggle(.localized("Automatic Certificates"), isOn: $_automaticCertificates)
 		} footer: {
-			Text(.localized("When your certificate has one day left, Portal makes a new one in the background using this Apple ID."))
+			Text(.localized("When your certificate has one day left, Portal makes a new one in the background using this Apple Account."))
 		}
 	}
 
@@ -328,11 +329,19 @@ extension AppleIDSigningView {
 	private var _signOutSection: some View {
 		Section {
 			Button(.localized("Sign Out"), systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) {
-				_manager.signOut()
-				_password = ""
-				_code = ""
-				_showCodeAlert = false
-				_showOtherCodeSheet = false
+				_showSignOutAlert = true
+			}
+			.alert(.localized("Sign Out"), isPresented: $_showSignOutAlert) {
+				Button(.localized("Cancel"), role: .cancel) {}
+				Button(.localized("Sign Out"), role: .destructive) {
+					_manager.signOut()
+					_password = ""
+					_code = ""
+					_showCodeAlert = false
+					_showOtherCodeSheet = false
+				}
+			} message: {
+				Text("Do you want to sign out of your Apple Account in Portal?")
 			}
 		}
 	}
@@ -359,7 +368,7 @@ extension AppleIDSigningView {
 				// Keep the code alert up so the code can be tried again.
 				_showCodeAlert = true
 				UIAlertController.showAlertWithOk(
-					title: .localized("Apple ID Signing"),
+					title: .localized("Apple Account Signing"),
 					message: error.localizedDescription
 				)
 			}
@@ -378,7 +387,7 @@ extension AppleIDSigningView {
 				try await action()
 			} catch {
 				UIAlertController.showAlertWithOk(
-					title: .localized("Apple ID Signing"),
+					title: .localized("Apple Account Signing"),
 					message: error.localizedDescription
 				)
 			}
