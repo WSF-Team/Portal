@@ -170,12 +170,16 @@ extension DownloadManager: URLSessionDownloadDelegate {
 	
 	func handlePachageFile(url: URL, dl: Download) throws {
 		FR.handlePackageFile(url, download: dl) { err in
-			if err != nil {
-				let generator = UINotificationFeedbackGenerator()
-				generator.notificationOccurred(.error)
-			}
-			
 			DispatchQueue.main.async {
+				if let err {
+					let generator = UINotificationFeedbackGenerator()
+					generator.notificationOccurred(.error)
+					UIAlertController.showAlertWithOk(
+						title: .localized("Import Failed"),
+						message: err.localizedDescription
+					)
+				}
+
 				if let index = DownloadManager.shared.getDownloadIndex(by: dl.id) {
 					DownloadManager.shared.downloads.remove(at: index)
 					

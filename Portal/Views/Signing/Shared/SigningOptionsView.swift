@@ -1,9 +1,11 @@
 import SwiftUI
 import NimbleViews
+import LegacyKit
 
 struct SigningOptionsView: View {
 	@Binding var options: Options
 	var temporaryOptions: Options?
+	@StateObject private var _runtimeAssets = LegacyRuntimeAssetsModel()
 	
 	var body: some View {
 		if (temporaryOptions == nil) {
@@ -75,6 +77,47 @@ struct SigningOptionsView: View {
 			}
 		}
 		
+		if (temporaryOptions == nil) {
+			NBSection(.localized("Legacy App Support")) {
+				_toggle(
+					.localized("Enable Legacy App Support"),
+					systemImage: "cpu",
+					isOn: Binding(
+						get: { options.legacyAppSupport },
+						set: { newValue in
+							options.legacyAppSupport = newValue
+							if newValue {
+								_runtimeAssets.installIfNeeded()
+							}
+						}
+					),
+					temporaryValue: temporaryOptions?.legacyAppSupport
+				)
+				if _runtimeAssets.isInstalling {
+					HStack(spacing: 10) {
+						ProgressView()
+						Text(.localized("Installing Assets..."))
+							.foregroundStyle(.secondary)
+					}
+				} else if let error = _runtimeAssets.error {
+					VStack(alignment: .leading, spacing: 6) {
+						Label(error, systemImage: "exclamationmark.triangle.fill")
+							.font(.footnote)
+							.foregroundStyle(.red)
+						Button(.localized("Retry")) {
+							_runtimeAssets.installIfNeeded()
+						}
+						.font(.footnote)
+					}
+				}
+			}
+			.onAppear {
+				if options.legacyAppSupport {
+					_runtimeAssets.installIfNeeded()
+				}
+			}
+		}
+
 		NBSection(.localized("App Features")) {
 			_toggle(
 				.localized("File Sharing"),

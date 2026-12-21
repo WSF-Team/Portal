@@ -3,7 +3,7 @@ import NimbleViews
 
 struct CertificatesView: View {
 	@AppStorage("portal.selectedCert") private var _storedSelectedCert: Int = 0
-	@StateObject private var _appleIDManager = AppleIDSigningManager.shared
+	@StateObject private var _appleAccountManager = AppleAccountSigningManager.shared
 	
 	@State private var _isAddingPresenting = false
 	@State private var _isSelectedInfoPresenting: CertificatePair?
@@ -27,9 +27,9 @@ struct CertificatesView: View {
 		NBGrid {
 			if _bindingSelectedCert == nil {
 				NavigationLink {
-					AppleIDSigningView()
+					AppleAccountSigningView()
 				} label: {
-					_appleIDCell
+					_appleAccountCell
 				}
 				.buttonStyle(.plain)
 			}
@@ -69,7 +69,7 @@ struct CertificatesView: View {
 }
 
 extension CertificatesView {
-	private var _appleIDCell: some View {
+	private var _appleAccountCell: some View {
 		let cornerRadius = {
 			if #available(iOS 26.0, *) {
 				28.0
@@ -87,8 +87,8 @@ extension CertificatesView {
 			VStack(alignment: .leading, spacing: 2) {
 				Text(.localized("Apple Account Signing"))
 					.font(.headline)
-				Text(_appleIDManager.isSignedIn
-					 ? (_appleIDManager.appleID ?? .localized("Signed In"))
+				Text(_appleAccountManager.isSignedIn
+					 ? (_appleAccountManager.appleAccount ?? .localized("Signed In"))
 					 : .localized("Not Signed In"))
 					.font(.footnote)
 					.foregroundStyle(.secondary)

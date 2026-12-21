@@ -80,6 +80,8 @@ struct Options: Codable, Equatable {
 	var injectIntoExtensions: Bool
 	var mergeEntitlements: Bool
 
+	var legacyAppSupport: Bool
+
 	var experiment_supportLiquidGlass: Bool
 	var experiment_disableLiquidGlass: Bool
 	var experiment_replaceSubstrateWithEllekit: Bool
@@ -115,6 +117,8 @@ struct Options: Codable, Equatable {
 		injectIntoExtensions: false,
 		mergeEntitlements: false,
 		
+		legacyAppSupport: false,
+
 		experiment_supportLiquidGlass: false,
 		experiment_disableLiquidGlass: false,
 		experiment_replaceSubstrateWithEllekit: false,
@@ -160,13 +164,13 @@ struct Options: Codable, Equatable {
 	enum SigningOption: String, Codable, CaseIterable, LocalizedDescribable {
 		case `default`
 		case onlyModify
-		case appleID
+		case appleAccount = "appleID"
 
 		var localizedDescription: String {
 			switch self {
 			case .default: .localized("Default")
 			case .onlyModify: .localized("Modify")
-			case .appleID: .localized("Apple ID Signing")
+			case .appleAccount: .localized("Apple Account Signing")
 			}
 		}
 	}

@@ -1,4 +1,5 @@
 import Foundation
+import OSLog
 import Zip
 import SwiftUI
 import Zsign
@@ -54,25 +55,33 @@ final class AppFileHandler: NSObject, @unchecked Sendable {
 		try await withCheckedThrowingContinuation { continuation in
 			DispatchQueue.global(qos: .utility).async {
 				do {
-					try Zip.unzipFile(
-						self._ipa,
-						destination: self._uniqueWorkDir,
-						overwrite: true,
-						password: nil,
-						progress: { progress in
-							if let download = download {
-								DispatchQueue.main.async {
-									download.unpackageProgress = progress
-									
-									#if !targetEnvironment(macCatalyst)
-									if #available(iOS 26.0, *) {
-										BackgroundTaskManager.shared.updateProgress(for: download.id, progress: download.overallProgress)
+					do {
+						try Zip.unzipFile(
+							self._ipa,
+							destination: self._uniqueWorkDir,
+							overwrite: true,
+							password: nil,
+							progress: { progress in
+								if let download = download {
+									DispatchQueue.main.async {
+										download.unpackageProgress = progress
+										
+										#if !targetEnvironment(macCatalyst)
+										if #available(iOS 26.0, *) {
+											BackgroundTaskManager.shared.updateProgress(for: download.id, progress: download.overallProgress)
+										}
+										#endif
 									}
-									#endif
 								}
 							}
-						}
-					)
+						)
+					} catch {
+						// Minizip rejects some valid archives (data descriptors,
+						// prepended data, unusual flags). Retry with the tolerant
+						// extractor before giving up.
+						Logger.misc.warning("[\(self._uuid)] Zip.unzipFile failed (\(error)); trying tolerant extractor")
+						try TolerantZipExtractor.extract(zipAt: self._ipa, to: self._uniqueWorkDir)
+					}
 					
 					self.uniqueWorkDirPayload = self._uniqueWorkDir.appendingPathComponent("Payload")
 					continuation.resume()

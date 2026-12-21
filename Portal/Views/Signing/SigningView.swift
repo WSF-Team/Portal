@@ -1,11 +1,12 @@
 import SwiftUI
 import PhotosUI
 import NimbleViews
+import LegacyKit
 
 struct SigningView: View {
 	@Environment(\.dismiss) var dismiss
 	@StateObject private var _optionsManager = OptionsManager.shared
-	@StateObject private var _appleIDManager = AppleIDSigningManager.shared
+	@StateObject private var _appleAccountManager = AppleAccountSigningManager.shared
 	
 	@State private var _temporaryOptions: Options = OptionsManager.shared.options
 	@State private var _temporaryCertificate: Int
@@ -13,6 +14,7 @@ struct SigningView: View {
 	@State private var _isFilePickerPresenting = false
 	@State private var _isImagePickerPresenting = false
 	@State private var _isSigning = false
+	@State private var _installingAssets = false
 	@State private var _selectedPhoto: PhotosPickerItem? = nil
 	@State var appIcon: UIImage?
 	
@@ -65,6 +67,17 @@ struct SigningView: View {
 						}
 				}
 				.ignoresSafeArea(edges: .bottom)
+			}
+			.overlay {
+				if _installingAssets {
+					VStack(spacing: 12) {
+						ProgressView()
+						Text(.localized("Installing Assets..."))
+							.font(.headline)
+					}
+					.padding(24)
+					.background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+				}
 			}
 
 			.toolbar {
@@ -180,14 +193,14 @@ extension SigningView {
 	@ViewBuilder
 	private func _cert() -> some View {
 		NBSection(.localized("Signing")) {
-			if _temporaryOptions.signingOption == .appleID {
-				if let cert = _appleIDManager.certificate {
+			if _temporaryOptions.signingOption == .appleAccount {
+				if let cert = _appleAccountManager.certificate {
 					LabeledContent(.localized("Apple Account Signing")) {
 						Text(cert.nickname ?? .localized("Certificate"))
 					}
 				} else {
 					NavigationLink {
-						AppleIDSigningView()
+						AppleAccountSigningView()
 					} label: {
 						Text(.localized("Set Up Apple Account Signing"))
 							.font(.footnote)
@@ -239,6 +252,12 @@ extension SigningView {
 						options: $_temporaryOptions
 					)
 				}
+				
+				if _temporaryOptions.legacyAppSupport {
+					NavigationLink("Legacy Compatibility") {
+						LegacyCompatibilityView(app: app)
+					}
+				}
 			}
 			
 			NavigationLink(.localized("Properties")) {
@@ -265,8 +284,30 @@ extension SigningView {
 
 	extension SigningView {
 	private func _start() {
-		if _temporaryOptions.signingOption == .appleID {
-			_startAppleIDSigning()
+		if _temporaryOptions.legacyAppSupport && !LegacyRuntimeInstaller.isInstalled {
+			_installingAssets = true
+			Task {
+				do {
+					try await LegacyRuntimeInstaller.installIfNeeded()
+					await MainActor.run {
+						_installingAssets = false
+						_start()
+					}
+				} catch {
+					await MainActor.run {
+						_installingAssets = false
+						UIAlertController.showAlertWithOk(
+							title: .localized("Legacy App Support"),
+							message: error.localizedDescription
+						)
+					}
+				}
+			}
+			return
+		}
+
+		if _temporaryOptions.signingOption == .appleAccount {
+			_startAppleAccountSigning()
 			return
 		}
 
@@ -288,19 +329,19 @@ extension SigningView {
 		_sign(with: _selectedCert())
 	}
 
-	/// Signs with the Apple ID's certificate, after Apple's provisioning profile
+	/// Signs with the Apple Account's certificate, after Apple's provisioning profile
 	/// for this app's identifier has been fetched.
-	private func _startAppleIDSigning() {
-		guard _appleIDManager.isSignedIn else {
+	private func _startAppleAccountSigning() {
+		guard _appleAccountManager.isSignedIn else {
 			UIAlertController.showAlertWithOk(
-				title: .localized("Apple Accopunt Signing"),
+				title: .localized("Apple Account Signing"),
 				message: .localized("Sign in with your Apple Account in Settings › Certificates first."),
 				isCancel: true
 			)
 			return
 		}
 
-		guard let cert = _appleIDManager.certificate else {
+		guard let cert = _appleAccountManager.certificate else {
 			UIAlertController.showAlertWithOk(
 				title: .localized("No Certificate"),
 				message: .localized("Create a certificate for your Apple Account in Settings › Certificates first."),
@@ -309,7 +350,7 @@ extension SigningView {
 			return
 		}
 
-		let identifier = _appleIDManager.signingIdentifier(
+		let identifier = _appleAccountManager.signingIdentifier(
 			for: _temporaryOptions.appIdentifier ?? (app.identifier ?? "")
 		)
 		_temporaryOptions.appIdentifier = identifier
@@ -317,7 +358,7 @@ extension SigningView {
 
 		Task {
 			do {
-				try await _appleIDManager.provisionProfile(for: identifier, cert: cert)
+				try await _appleAccountManager.provisionProfile(for: identifier, cert: cert)
 				_sign(with: cert)
 			} catch {
 				_isSigning = false

@@ -30,7 +30,7 @@ struct PortalApp: App {
 			.onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
 				Task { await updateChecker.checkForUpdate() }
 				Task { @MainActor in
-					await AppleIDSigningManager.shared.generateNewFreeCertificate()
+					await AppleAccountSigningManager.shared.generateNewFreeCertificate()
 				}
 			}
 			.onAppear {
@@ -124,13 +124,24 @@ struct PortalApp: App {
 			}
 		} else {
 			if url.pathExtension == "ipa" || url.pathExtension == "tipa" {
-				if FileManager.default.isFileFromFileProvider(at: url) {
+				let isSecurityScoped = FileManager.default.isFileFromFileProvider(at: url)
+				if isSecurityScoped {
 					guard url.startAccessingSecurityScopedResource() else { return }
-					FR.handlePackageFile(url) { _ in }
-				} else {
-					FR.handlePackageFile(url) { _ in }
 				}
-				
+				FR.handlePackageFile(url) { err in
+					if isSecurityScoped {
+						url.stopAccessingSecurityScopedResource()
+					}
+					if let err {
+						DispatchQueue.main.async {
+							UIAlertController.showAlertWithOk(
+								title: .localized("Import Failed"),
+								message: err.localizedDescription
+							)
+						}
+					}
+				}
+
 				return
 			}
 		}
@@ -151,15 +162,15 @@ class AppDelegate: NSObject, UIApplicationDelegate {
 		addUserCert()
 		Storage.shared.ensureDefaultSource()
 		_updateSSLCertificates()
-		_renewAppleIDCertificateIfNeeded()
+		_renewAppleAccountCertificateIfNeeded()
 		return true
 	}
 
-	/// Renews the Apple ID signing certificate in the background when the
+	/// Renews the Apple Account signing certificate in the background when the
 	/// Automatic Certificates toggle is on and it is about to expire.
-	private func _renewAppleIDCertificateIfNeeded() {
+	private func _renewAppleAccountCertificateIfNeeded() {
 		Task { @MainActor in
-			await AppleIDSigningManager.shared.generateNewFreeCertificate()
+			await AppleAccountSigningManager.shared.generateNewFreeCertificate()
 		}
 	}
 	

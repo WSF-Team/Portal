@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		103CE1B58F8983F75D2D7E85 /* LegacyKit in Frameworks */ = {isa = PBXBuildFile; productRef = 063E9C1AEF3CBCE0B6A692F1 /* LegacyKit */; };
 		3305BBAC2DB8944200660D45 /* Vapor in Frameworks */ = {isa = PBXBuildFile; productRef = 3305BBAB2DB8944200660D45 /* Vapor */; };
 		330F68FC2DBF7C8600D8C35D /* NimbleExtensions in Frameworks */ = {isa = PBXBuildFile; productRef = 330F68FB2DBF7C8600D8C35D /* NimbleExtensions */; };
 		330F68FE2DBF7C8600D8C35D /* NimbleViews in Frameworks */ = {isa = PBXBuildFile; productRef = 330F68FD2DBF7C8600D8C35D /* NimbleViews */; };
@@ -27,7 +28,7 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		3371F6492DA92A1800281AC6 /* Exceptions for "Portal" folder in "Portal" target */ = {
+		3371F6492DA92A1800281AC6 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Resources/ellekit.deb,
@@ -38,7 +39,7 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet section */
-		33CF134C2DB5B9BC0021D4C5 /* Exceptions for "Portal" folder in "Copy Bundle Resources" phase from "Portal" target */ = {
+		33CF134C2DB5B9BC0021D4C5 /* PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet */ = {
 			isa = PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet;
 			buildPhase = 3379C1B72DA869A1004372DA /* Resources */;
 			membershipExceptions = (
@@ -48,15 +49,7 @@
 /* End PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		3379C1BB2DA869A1004372DA /* Portal */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-				3371F6492DA92A1800281AC6 /* Exceptions for "Portal" folder in "Portal" target */,
-				33CF134C2DB5B9BC0021D4C5 /* Exceptions for "Portal" folder in "Copy Bundle Resources" phase from "Portal" target */,
-			);
-			path = Portal;
-			sourceTree = "<group>";
-		};
+		3379C1BB2DA869A1004372DA /* Portal */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (3371F6492DA92A1800281AC6 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 33CF134C2DB5B9BC0021D4C5 /* PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet */, ); path = Portal; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -75,6 +68,7 @@
 				330F69032DC03DF500D8C35D /* NimbleViews in Frameworks */,
 				3305BBAC2DB8944200660D45 /* Vapor in Frameworks */,
 				3346F83B2DC6C6D100C7D508 /* NukeUI in Frameworks */,
+				103CE1B58F8983F75D2D7E85 /* LegacyKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -137,6 +131,7 @@
 				3346F83A2DC6C6D100C7D508 /* NukeUI */,
 				3346F8482DC6D64800C7D508 /* NimbleJSON */,
 				33693A072DC8BF5B00730215 /* AltSourceKit */,
+				063E9C1AEF3CBCE0B6A692F1 /* LegacyKit */,
 			);
 			productName = Portal;
 			productReference = 3379C1B92DA869A1004372DA /* Portal.app */;
@@ -176,7 +171,7 @@
 				et,
 				fa,
 				fi,
-				"fil",
+				fil,
 				fr,
 				he,
 				hi,
@@ -211,13 +206,14 @@
 			mainGroup = 3379C1B02DA869A1004372DA;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				3371F5152DA91FDC00281AC6 /* XCLocalSwiftPackageReference "Zsign" */,
 				3371F6F52DA9EBA500281AC6 /* XCRemoteSwiftPackageReference "Zip" */,
 				33CF13372DB5ACFB0021D4C5 /* XCRemoteSwiftPackageReference "SWCompression" */,
 				3305BBAA2DB8944200660D45 /* XCRemoteSwiftPackageReference "vapor" */,
-				330F68FF2DC03DF400D8C35D /* XCLocalSwiftPackageReference "NimbleKit" */,
 				3346F8372DC6C68300C7D508 /* XCRemoteSwiftPackageReference "Nuke" */,
+				3371F5152DA91FDC00281AC6 /* XCLocalSwiftPackageReference "Zsign" */,
+				330F68FF2DC03DF400D8C35D /* XCLocalSwiftPackageReference "NimbleKit" */,
 				33693A062DC8BF5B00730215 /* XCLocalSwiftPackageReference "AltSourceKit" */,
+				A384836448909F8285532033 /* XCLocalSwiftPackageReference "LegacyKit" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 3379C1BA2DA869A1004372DA /* Products */;
@@ -480,7 +476,7 @@
 				);
 				MACOSX_DEPLOYMENT_TARGET = 15.2;
 				MARKETING_VERSION = 1.1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "$(PORTAL_PRODUCT_BUNDLE_IDENTIFIER)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(PORTAL_PRODUCT_BUNDLE_IDENTIFIER)$(PORTAL_DISAMBIGUATOR)";
 				PRODUCT_NAME = Portal;
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SDKROOT = auto;
@@ -535,6 +531,10 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Zsign;
 		};
+		A384836448909F8285532033 /* XCLocalSwiftPackageReference "LegacyKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = LegacyKit;
+		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCRemoteSwiftPackageReference section */
@@ -573,6 +573,10 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		063E9C1AEF3CBCE0B6A692F1 /* LegacyKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = LegacyKit;
+		};
 		3305BBAB2DB8944200660D45 /* Vapor */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 3305BBAA2DB8944200660D45 /* XCRemoteSwiftPackageReference "vapor" */;

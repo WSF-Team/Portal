@@ -53,18 +53,19 @@ final class ArchiveHandler: NSObject {
 			let zipUrl = self._uniqueWorkDir.appendingPathComponent("Archive.zip")
 			let ipaUrl = self._uniqueWorkDir.appendingPathComponent("Archive.ipa")
 			
-			try await Zip.zipFiles(
-				paths: [payloadUrl],
-				zipFilePath: zipUrl,
-				password: nil,
-				compression: .BestCompression,
+			// Fast archiver: raw deflate level 1 in parallel instead of
+			// single-threaded level 9 compression.
+			try await FastZipArchiver.archive(
+				payloadURL: payloadUrl,
+				to: ipaUrl,
+				workDirectory: self._uniqueWorkDir,
 				progress: { progress in
 					Task { @MainActor in
 						self.viewModel.packageProgress = progress
 					}
-				})
+				}
+			)
 			
-			try FileManager.default.moveItem(at: zipUrl, to: ipaUrl)
 			return ipaUrl
 		}.value
 	}
