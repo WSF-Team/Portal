@@ -61,16 +61,18 @@ final class AnisetteProvider {
 	/// Servers known to run a library Apple still accepts a sign-in through,
 	/// most likely to work first. The pool picks a server for each identity.
 	static let servers: [(name: String, url: String)] = [
-		("SideStore (New)", "https://new.ani.sidestore.io"),
+		("lillq (pool)", "https://anisette.lillq.me"),
 		("StikStore (Mac ADI)", "https://ani3.stikstore.app"),
 		("StikStore 2 (Mac ADI)", "https://ani2.stikstore.app"),
 		("iLoader (Mac ADI)", "https://ani.iloader.app"),
+		("iLoader 2 (Mac ADI)", "https://ani2.iloader.app"),
 		("jkcoxson (Mac ADI)", "https://mac-ani.jkcoxson.com"),
-		("SideStore", "https://ani.sidestore.io"),
-		("lillq (pool)", "https://anisette.lillq.me")
+		("jkcoxson (Mac ADI 2)", "https://ani.jkcoxson.com"),
+		("SideStore (New)", "https://new.ani.sidestore.io"),
+		("SideStore", "https://ani.sidestore.io")
 	]
 
-	static let defaultServerURL = "https://new.ani.sidestore.io"
+	static let defaultServerURL = "https://anisette.lillq.me"
 
 	private static let identityKey = "portal.anisette.identity"
 
@@ -138,26 +140,40 @@ extension AnisetteProvider {
 	/// its client info differs from what the server reports now: Apple ties
 	/// a developer token to the identity it was issued to.
 	func headers(using preferred: AnisetteIdentity? = nil) async throws -> AnisetteHeaders {
-		let client = try await clientInfo()
-		let server = serverURL
-
-		let active = preferred ?? identity
-		if let active, preferred != nil || active.provisionedAs == client.clientInfo {
-			if identity?.identifier != active.identifier {
-				setIdentity(active)
+		// Try servers in order until one works, like SideInstaller does
+		var lastError: Error?
+		for (_, url) in Self.servers {
+			serverURL = url
+			let client = try? await clientInfo()
+			guard let client else { continue }
+			
+			let active = preferred ?? identity
+			if let active, preferred != nil || active.provisionedAs == client.clientInfo {
+				if identity?.identifier != active.identifier {
+					setIdentity(active)
+				}
+				do {
+					return try await headerData(for: active, client: client, server: serverURL)
+				} catch AppleAccountError.anisette(let message) where Self.isNotProvisioned(message) {
+					invalidateIdentity()
+				} catch {
+					lastError = error
+					continue
+				}
 			}
+
+			// A machine Apple must see as this client: provision a new identity.
 			do {
-				return try await headerData(for: active, client: client, server: server)
-			} catch AppleAccountError.anisette(let message) where Self.isNotProvisioned(message) {
-				invalidateIdentity()
+				let identity = try await provision(client: client, server: serverURL)
+				setIdentity(identity)
+				return try await headerData(for: identity, client: client, server: serverURL)
+			} catch {
+				lastError = error
+				continue
 			}
 		}
-
-		// A machine Apple must see as this client: provision a new identity.
-		let identity = try await provision(client: client, server: server)
-		setIdentity(identity)
-
-		return try await headerData(for: identity, client: client, server: server)
+		
+		throw lastError ?? AppleAccountError.anisette(.localized("No anisette servers available"))
 	}
 
 	/// What the server says it is used to making data for, resolved to a

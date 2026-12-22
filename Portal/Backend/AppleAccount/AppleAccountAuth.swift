@@ -95,7 +95,39 @@ final class AppleAccountAuth {
 
 	// MARK: Public flow
 
+	private func signInWithServers(appleAccount: String, password: String) async throws -> AppleAccountSignInResult {
+		// Try each anisette server in order until one works
+		var lastError: Error?
+		for (_, serverURL) in AnisetteProvider.servers {
+			anisette.serverURL = serverURL
+			
+			do {
+				return try await performSignIn(appleAccount: appleAccount, password: password)
+			} catch AppleAccountError.anisette(let message) where message.contains("404") || message.contains("503") {
+				lastError = AppleAccountError.anisette(message)
+				continue
+			} catch AppleAccountError.anisette(let message) where message.contains("timed out") || message.contains("network") {
+				lastError = AppleAccountError.anisette(message)
+				continue
+			} catch AppleAccountError.anisette(let message) where message.contains("provision") || message.contains("identifier") {
+				lastError = AppleAccountError.anisette(message)
+				continue
+			} catch AppleAccountError.invalidCredentials {
+				throw AppleAccountError.invalidCredentials(nil)
+			} catch {
+				lastError = error
+				continue
+			}
+		}
+		
+		throw lastError ?? AppleAccountError.anisette(.localized("Sign-in failed with all anisette servers"))
+	}
+	
 	func signIn(appleAccount: String, password: String) async throws -> AppleAccountSignInResult {
+		return try await signInWithServers(appleAccount: appleAccount, password: password)
+	}
+
+	private func performSignIn(appleAccount: String, password: String) async throws -> AppleAccountSignInResult {
 		// Apple's SRP proof hashes the email in lower case. One typed with a
 		// capital is turned down as a wrong password.
 		self.appleAccount = appleAccount.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
