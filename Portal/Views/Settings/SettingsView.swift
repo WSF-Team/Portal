@@ -108,13 +108,13 @@ struct SettingsView: View {
 	}
 	
 	private var _deviceCardUDID: String? {
+		if let udid = _provisionedUDID, !udid.isEmpty {
+			return udid
+		}
 		if let udid = _appleAccountManager.account?.deviceUDID, !udid.isEmpty {
 			return udid
 		}
-		if let udid = _appleAccountManager.pendingUDID, !udid.isEmpty {
-			return udid
-		}
-		return _provisionedUDID
+		return _appleAccountManager.pendingUDID?.isEmpty == false ? _appleAccountManager.pendingUDID : nil
 	}
 	
 	private var _provisionedUDID: String? {
