@@ -12,10 +12,12 @@ final class ArchiveHandler: NSObject {
 	
 	private var _app: AppInfoPresentable
 	private let _uniqueWorkDir: URL
+	private let _activityID: String?
 	
-	init(app: AppInfoPresentable, viewModel: InstallerStatusViewModel) {
+	init(app: AppInfoPresentable, viewModel: InstallerStatusViewModel, activityID: String? = nil) {
 		self.viewModel = viewModel
 		self._app = app
+		self._activityID = activityID
 		self._uniqueWorkDir = _fileManager.temporaryDirectory
 			.appendingPathComponent("PortalInstall_\(_uuid)", isDirectory: true)
 		
@@ -61,6 +63,11 @@ final class ArchiveHandler: NSObject {
 				progress: { progress in
 					Task { @MainActor in
 						self.viewModel.packageProgress = progress
+						#if !targetEnvironment(macCatalyst)
+						if let activityID = self._activityID {
+							await PortalLiveActivityManager.shared.update(downloadID: activityID, progress: self.viewModel.overallProgress, status: "Packaging")
+						}
+						#endif
 					}
 				})
 			

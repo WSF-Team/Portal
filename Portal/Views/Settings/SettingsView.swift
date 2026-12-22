@@ -18,6 +18,18 @@ struct SettingsView: View {
 					NavigationLink(destination: CertificatesView()) {
 						Label(.localized("Certificates"), systemImage: "checkmark.seal")
 					}
+					NavigationLink(destination: FilesView()) {
+						Label("Files", systemImage: "folder")
+					}
+					NavigationLink(destination: NotificationsView()) {
+						Label("Notifications", systemImage: "bell.badge")
+					}
+					NavigationLink(destination: RefreshDownloadsView()) {
+						Label("Refresh & Downloads", systemImage: "arrow.clockwise.circle")
+					}
+					NavigationLink(destination: BackupRestoreView()) {
+						Label("Backup & Restore", systemImage: "externaldrive")
+					}
 					NavigationLink(destination: ConfigurationView()) {
 						Label(.localized("Signing Options"), systemImage: "signature")
 					}

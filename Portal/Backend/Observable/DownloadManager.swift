@@ -48,6 +48,7 @@ class DownloadManager: NSObject, ObservableObject {
 	}
 	
 	private var _session: URLSession!
+	private var _cellularSettingsObservation: AnyCancellable?
 	
 	#if !targetEnvironment(macCatalyst)
 	private func _updateBackgroundAudioState() {
@@ -63,7 +64,19 @@ class DownloadManager: NSObject, ObservableObject {
 	
 	override init() {
 		super.init()
+		_configureSession()
+		_cellularSettingsObservation = RefreshDownloadsSettings.shared.$allowsCellularDownloads
+			.dropFirst()
+			.sink { [weak self] _ in self?._configureSession() }
+	}
+	
+	private func _configureSession() {
 		let configuration = URLSessionConfiguration.default
+		configuration.allowsCellularAccess = RefreshDownloadsSettings.shared.allowsCellularDownloads
+		configuration.waitsForConnectivity = true
+		if _session != nil {
+			_session.finishTasksAndInvalidate()
+		}
 		_session = URLSession(configuration: configuration, delegate: self, delegateQueue: nil)
 	}
 	
@@ -87,6 +100,9 @@ class DownloadManager: NSObject, ObservableObject {
 		task.resume()
 		
 		downloads.append(download)
+		#if !targetEnvironment(macCatalyst)
+		Task { @MainActor in await PortalLiveActivityManager.shared.start(downloadID: download.id, title: download.fileName) }
+		#endif
 		
 		#if !targetEnvironment(macCatalyst)
 		if #available(iOS 26.0, *) {
@@ -138,6 +154,9 @@ class DownloadManager: NSObject, ObservableObject {
 		
 		if let index = downloads.firstIndex(where: { $0.id == download.id }) {
 			downloads.remove(at: index)
+			#if !targetEnvironment(macCatalyst)
+			Task { @MainActor in await PortalLiveActivityManager.shared.finish(downloadID: download.id, succeeded: false) }
+			#endif
 			
 			#if !targetEnvironment(macCatalyst)
 			_updateBackgroundAudioState()
@@ -173,7 +192,12 @@ extension DownloadManager: URLSessionDownloadDelegate {
 			if err != nil {
 				let generator = UINotificationFeedbackGenerator()
 				generator.notificationOccurred(.error)
+			} else {
+				PortalNotificationManager.shared.notifyDownloadCompleted(dl.fileName)
 			}
+			#if !targetEnvironment(macCatalyst)
+			Task { @MainActor in await PortalLiveActivityManager.shared.finish(downloadID: dl.id, succeeded: err == nil) }
+			#endif
 			
 			DispatchQueue.main.async {
 				if let index = DownloadManager.shared.getDownloadIndex(by: dl.id) {
@@ -221,6 +245,9 @@ extension DownloadManager: URLSessionDownloadDelegate {
 			: 0
 			download.bytesDownloaded = totalBytesWritten
 			download.totalBytes = totalBytesExpectedToWrite
+			#if !targetEnvironment(macCatalyst)
+			Task { @MainActor in await PortalLiveActivityManager.shared.update(downloadID: download.id, progress: download.overallProgress) }
+			#endif
 			
 			#if !targetEnvironment(macCatalyst)
 			if #available(iOS 26.0, *) {
@@ -243,6 +270,9 @@ extension DownloadManager: URLSessionDownloadDelegate {
 			if let index = self.getDownloadIndex(by: download.id) {
 				self.downloads.remove(at: index)
 			}
+			#if !targetEnvironment(macCatalyst)
+			Task { @MainActor in await PortalLiveActivityManager.shared.finish(downloadID: download.id, succeeded: false) }
+			#endif
 		}
 	}
 }

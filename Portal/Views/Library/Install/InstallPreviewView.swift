@@ -8,6 +8,8 @@ struct InstallPreviewView: View {
 	@AppStorage("Portal.useShareSheetForArchiving") private var _useShareSheet: Bool = false
 	@AppStorage("Portal.serverMethod") private var _serverMethod: Int = 1
 	@State private var progressTask: Task<Void, Never>?
+	@State private var activityID: String?
+	@State private var activityFinished = false
 
 	var app: AppInfoPresentable
 	@StateObject var viewModel: InstallerStatusViewModel
@@ -61,16 +63,30 @@ struct InstallPreviewView: View {
 			}
 
 			switch newStatus {
-			case .completed, .broken(_):
+			case .completed(let result):
 				progressTask?.cancel()
 				progressTask = nil
+				if case .success = result {
+					finishInstallActivity(succeeded: true)
+				} else {
+					finishInstallActivity(succeeded: false)
+				}
+				#if !targetEnvironment(macCatalyst)
+				BackgroundAudioManager.shared.stop()
+				#endif
+			case .broken:
+				progressTask?.cancel()
+				progressTask = nil
+				finishInstallActivity(succeeded: false)
 				#if !targetEnvironment(macCatalyst)
 				BackgroundAudioManager.shared.stop()
 				#endif
 			default:
-				break
+				updateInstallActivity()
 			}
 		}
+		.onReceive(viewModel.$packageProgress) { _ in updateInstallActivity() }
+		.onReceive(viewModel.$installProgress) { _ in updateInstallActivity() }
 		.onAppear(perform: _install)
 
 		#if !targetEnvironment(macCatalyst)
@@ -82,6 +98,7 @@ struct InstallPreviewView: View {
 		.onDisappear {
 			progressTask?.cancel()
 			progressTask = nil
+			finishInstallActivity(succeeded: false)
 
 			#if !targetEnvironment(macCatalyst)
 			BackgroundAudioManager.shared.stop()
@@ -115,6 +132,31 @@ struct InstallPreviewView: View {
 		.animation(.easeInOut(duration: 0.3), value: viewModel.isCompleted)
 	}
 
+	private func updateInstallActivity() {
+		#if !targetEnvironment(macCatalyst)
+		guard let activityID else { return }
+		let progress = viewModel.overallProgress
+		let status = viewModel.statusLabel
+		Task { @MainActor in
+			await PortalLiveActivityManager.shared.update(
+				downloadID: activityID,
+				progress: progress,
+				status: status
+			)
+		}
+		#endif
+	}
+
+	private func finishInstallActivity(succeeded: Bool) {
+		#if !targetEnvironment(macCatalyst)
+		guard let activityID, !activityFinished else { return }
+		activityFinished = true
+		Task { @MainActor in
+			await PortalLiveActivityManager.shared.finish(downloadID: activityID, succeeded: succeeded)
+		}
+		#endif
+	}
+
 	private func _install() {
 		guard isSharing || app.identifier != Bundle.main.bundleIdentifier! else {
 			UIAlertController.showAlertWithOk(
@@ -124,9 +166,19 @@ struct InstallPreviewView: View {
 			return
 		}
 
+		let activityID = UUID().uuidString
+		self.activityID = activityID
+
 		Task.detached {
 			do {
-				let handler = await ArchiveHandler(app: app, viewModel: viewModel)
+				#if !targetEnvironment(macCatalyst)
+				await PortalLiveActivityManager.shared.start(
+					downloadID: activityID,
+					title: app.name ?? app.identifier ?? "Portal",
+					status: "Preparing"
+				)
+				#endif
+				let handler = await ArchiveHandler(app: app, viewModel: viewModel, activityID: activityID)
 				try await handler.move()
 
 				let packageUrl = try await handler.archive()
@@ -149,6 +201,7 @@ struct InstallPreviewView: View {
 					}
 				} else {
 					let package = try await handler.moveToArchive(packageUrl, shouldOpen: !_useShareSheet)
+					await MainActor.run { finishInstallActivity(succeeded: true) }
 
 					if await !_useShareSheet {
 						await MainActor.run {
@@ -164,6 +217,7 @@ struct InstallPreviewView: View {
 					}
 				}
 			} catch {
+				await MainActor.run { finishInstallActivity(succeeded: false) }
 				await progressTask?.cancel()
 
 				await MainActor.run {

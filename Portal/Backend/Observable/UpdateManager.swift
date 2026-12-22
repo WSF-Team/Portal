@@ -1,7 +1,6 @@
 import AltSourceKit
 import CoreData
 import Foundation
-import NimbleJSON
 
 struct AppUpdate: Identifiable, Equatable {
 	let id: String
@@ -24,8 +23,6 @@ final class UpdateManager: ObservableObject {
 	@Published private(set) var updates: [String: AppUpdate] = [:]
 	@Published private(set) var isChecking = false
 	@Published private(set) var lastCheckedDate: Date?
-	
-	private let _dataService = NBFetchService()
 	
 	private init() {}
 	
@@ -52,33 +49,20 @@ final class UpdateManager: ObservableObject {
 	
 	private func _fetchRepositories(from sources: [AltSource]) async -> [(AltSource, ASRepository)] {
 		var repositories: [(AltSource, ASRepository)] = []
+		let cache = SourceRepositoryCache.shared
+		let maxAge = RefreshDownloadsSettings.shared.sourceCacheLifetime
 		
 		for source in sources {
-			guard let url = source.sourceURL else {
+			guard
+				let url = source.sourceURL,
+				let cached = await cache.repository(for: url, maxAge: maxAge)
+			else {
 				continue
 			}
-			
-			guard let repository = await _fetchRepository(from: url) else {
-				continue
-			}
-			
-			repositories.append((source, repository))
+			repositories.append((source, cached.repository))
 		}
 		
 		return repositories
-	}
-	
-	private func _fetchRepository(from url: URL) async -> ASRepository? {
-		await withCheckedContinuation { continuation in
-			_dataService.fetch(from: url) { (result: RepositoryDataHandler) in
-				switch result {
-				case .success(let repository):
-					continuation.resume(returning: repository)
-				case .failure:
-					continuation.resume(returning: nil)
-				}
-			}
-		}
 	}
 	
 	private func _findUpdates(

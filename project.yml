@@ -1,0 +1,159 @@
+name: Portal
+options:
+  xcodeVersion: "16.2"
+  bundleIdPrefix: com.wsfteam.portal
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+
+packages:
+  NimbleKit:
+    path: NimbleKit
+  AltSourceKit:
+    path: AltSourceKit
+  Zsign:
+    path: Zsign
+  Zip:
+    url: https://github.com/marmelroy/Zip
+    exactVersion: 2.1.2
+  SWCompression:
+    url: https://github.com/tsolomko/SWCompression
+    exactVersion: 4.8.7
+  Vapor:
+    url: https://github.com/vapor/vapor
+    exactVersion: 4.104.0
+  Nuke:
+    url: https://github.com/kean/Nuke
+    exactVersion: 12.8.0
+
+targets:
+  Portal:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: Portal
+        excludes:
+          - Resources/Info.plist
+          - Resources/ellekit.deb
+          - PortalLiveActivity
+          - Supporting Files/Portal.entitlements
+          - Supporting Files/Portal-Bridging-Header.h
+    dependencies:
+      - target: PortalLiveActivity
+      - package: NimbleKit
+        product: NimbleExtensions
+      - package: NimbleKit
+        product: NimbleJSON
+      - package: NimbleKit
+        product: NimbleViews
+      - package: AltSourceKit
+        product: AltSourceKit
+      - package: Zsign
+        product: Zsign
+      - package: Zip
+        product: Zip
+      - package: SWCompression
+        product: SWCompression
+      - package: Vapor
+        product: Vapor
+      - package: Nuke
+        product: NukeUI
+    configFiles:
+      Debug: Portal.xcconfig
+      Release: Portal.xcconfig
+    settings:
+      base:
+        CLANG_CXX_LANGUAGE_STANDARD: gnu++20
+        GCC_C_LANGUAGE_STANDARD: gnu17
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: ""
+        CODE_SIGN_ENTITLEMENTS: Portal/Supporting Files/Portal.entitlements
+        CODE_SIGN_STYLE: Automatic
+        COMPRESS_PNG_FILES: NO
+        CURRENT_PROJECT_VERSION: $(PORTAL_PROJECT_VERSION)
+        DEVELOPMENT_ASSET_PATHS: ""
+        ENABLE_PREVIEWS: YES
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_FILE: Portal/Resources/Info.plist
+        INFOPLIST_KEY_CFBundleDisplayName: Portal
+        INFOPLIST_KEY_NSHumanReadableCopyright: Copyright (c) 2024 Samara M
+        INFOPLIST_KEY_UILaunchStoryboardName: Launch Screen.storyboard
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown
+        INFOPLIST_KEY_UISupportsDocumentBrowser: YES
+        IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+        LD_RUNPATH_SEARCH_PATHS: "@executable_path/Frameworks"
+        LIBRARY_SEARCH_PATHS:
+          - $(inherited)
+          - $(PROJECT_DIR)/Portal/Resources
+          - $(PROJECT_DIR)/Portal/Resources/idevice
+        PRODUCT_BUNDLE_IDENTIFIER: $(PORTAL_PRODUCT_BUNDLE_IDENTIFIER)$(PORTAL_DISAMBIGUATOR)
+        PRODUCT_NAME: Portal
+        SDKROOT: auto
+        STRIP_INSTALLED_PRODUCT: NO
+        STRIP_PNG_TEXT: NO
+        SUPPORTED_PLATFORMS: iphoneos iphonesimulator
+        SUPPORTS_MACCATALYST: YES
+        SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: NO
+        SWIFT_OBJC_BRIDGING_HEADER: Portal/Supporting Files/Portal-Bridging-Header.h
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+      configs:
+        Debug:
+          CODE_SIGN_IDENTITY: Apple Development
+          DEVELOPMENT_TEAM: 3Z586KMX37
+          MARKETING_VERSION: 1.1.0-debug
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG $(inherited)
+          SWIFT_EMIT_LOC_STRINGS: NO
+          SWIFT_OPTIMIZATION_LEVEL: -Onone
+        Release:
+          CODE_SIGN_IDENTITY: ""
+          CODE_SIGN_STYLE: Manual
+          DEAD_CODE_STRIPPING: YES
+          DEPLOYMENT_POSTPROCESSING: YES
+          DEVELOPMENT_TEAM: ""
+          MARKETING_VERSION: 1.1.0
+          STRIPFLAGS: -rSTx
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: ""
+
+  PortalLiveActivity:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "16.1"
+    sources:
+      - path: Portal/PortalLiveActivity
+    settings:
+      base:
+        APPLICATION_EXTENSION_API_ONLY: YES
+        CODE_SIGN_STYLE: Automatic
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: PortalLiveActivity
+        INFOPLIST_KEY_NSExtensionPointIdentifier: com.apple.widgetkit-extension
+        IPHONEOS_DEPLOYMENT_TARGET: "16.1"
+        PRODUCT_BUNDLE_IDENTIFIER: com.wsfteam.portal.liveactivity
+        PRODUCT_NAME: $(TARGET_NAME)
+        SKIP_INSTALL: YES
+        SUPPORTED_PLATFORMS: iphoneos iphonesimulator
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+      configs:
+        Debug:
+          CODE_SIGN_IDENTITY: Apple Development
+          DEVELOPMENT_TEAM: 3Z586KMX37
+        Release:
+          CODE_SIGN_IDENTITY: ""
+          CODE_SIGN_STYLE: Manual
+          DEVELOPMENT_TEAM: ""
+
+schemes:
+  Portal:
+    build:
+      targets:
+        Portal: all
+        PortalLiveActivity: all
+    run:
+      config: Debug
+    archive:
+      config: Release

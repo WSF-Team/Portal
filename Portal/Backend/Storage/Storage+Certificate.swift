@@ -24,6 +24,7 @@ extension Storage {
 		new.isDefault = isDefault
 		new.importedCert = importedCert
 		saveContext()
+		PortalNotificationManager.shared.scheduleCertificateReminders()
 		generator.impactOccurred()
 		completion(nil)
 	}
@@ -35,6 +36,7 @@ extension Storage {
 		}
 		context.delete(cert)
 		saveContext()
+		PortalNotificationManager.shared.scheduleCertificateReminders()
 	}
 	
 	func getCertificate(for index: Int) -> CertificatePair? {

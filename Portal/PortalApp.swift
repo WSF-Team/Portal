@@ -8,6 +8,7 @@ struct PortalApp: App {
 
 	@StateObject var downloadManager = DownloadManager.shared
 	@StateObject var updateChecker = PortalUpdateChecker.shared
+	@StateObject var refreshSettings = RefreshDownloadsSettings.shared
 	@AppStorage(LanguageManager.storageKey) private var _appLanguage: String = LanguageManager.systemCode
 	let storage = Storage.shared
 	
@@ -25,10 +26,16 @@ struct PortalApp: App {
 			}
 			.animation(.smooth, value: downloadManager.manualDownloads.description)
 			.task {
-				await updateChecker.checkForUpdate()
+				await _checkForUpdatesIfEnabled()
+			}
+			.onChange(of: refreshSettings.automaticUpdateChecksEnabled) { enabled in
+				if enabled { Task { await _checkForUpdatesIfEnabled() } }
+				else { updateChecker.dismiss() }
 			}
 			.onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
-				Task { await updateChecker.checkForUpdate() }
+				if refreshSettings.automaticUpdateChecksEnabled {
+					Task { await _checkForUpdatesIfEnabled() }
+				}
 				Task { @MainActor in
 					await AppleIDSigningManager.shared.generateNewFreeCertificate()
 				}
@@ -41,6 +48,16 @@ struct PortalApp: App {
 				UIApplication.topViewController()?.view.window?.tintColor = UIColor(Color(hex: UserDefaults.standard.string(forKey: "Portal.userTintColor") ?? "#848ef9"))
 			}
 		}
+	}
+	
+	@MainActor
+	private func _checkForUpdatesIfEnabled() async {
+		guard refreshSettings.automaticUpdateChecksEnabled else { return }
+		await updateChecker.checkForUpdate()
+		await UpdateManager.shared.checkForUpdates(
+			sources: Storage.shared.getSources(),
+			localApps: Storage.shared.getApps()
+		)
 	}
 	
 	private func _handleURL(_ url: URL) {
@@ -150,10 +167,22 @@ class AppDelegate: NSObject, UIApplicationDelegate {
 		_addDefaultCertificates()
 		addUserCert()
 		Storage.shared.ensureDefaultSource()
+		_ = PortalNotificationManager.shared
+		PortalNotificationManager.shared.scheduleCertificateReminders()
+		#if !targetEnvironment(macCatalyst)
+		PortalBackgroundRefreshManager.shared.register()
+		PortalBackgroundRefreshManager.shared.scheduleNextRefresh()
+		#endif
 		_updateSSLCertificates()
 		_renewAppleIDCertificateIfNeeded()
 		return true
 	}
+	
+	#if !targetEnvironment(macCatalyst)
+	func applicationDidEnterBackground(_ application: UIApplication) {
+		PortalBackgroundRefreshManager.shared.scheduleNextRefresh()
+	}
+	#endif
 
 	/// Renews the Apple ID signing certificate in the background when the
 	/// Automatic Certificates toggle is on and it is about to expire.

@@ -63,6 +63,9 @@ final class AppFileHandler: NSObject, @unchecked Sendable {
 							if let download = download {
 								DispatchQueue.main.async {
 									download.unpackageProgress = progress
+									#if !targetEnvironment(macCatalyst)
+									Task { @MainActor in await PortalLiveActivityManager.shared.update(downloadID: download.id, progress: download.overallProgress, status: "Preparing") }
+									#endif
 									
 									#if !targetEnvironment(macCatalyst)
 									if #available(iOS 26.0, *) {

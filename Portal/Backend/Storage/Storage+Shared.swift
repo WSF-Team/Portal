@@ -1,6 +1,14 @@
 import CoreData
 
 extension Storage {
+	func getApps() -> [AppInfoPresentable] {
+		let signedRequest: NSFetchRequest<Signed> = Signed.fetchRequest()
+		let importedRequest: NSFetchRequest<Imported> = Imported.fetchRequest()
+		let signed = (try? context.fetch(signedRequest)) ?? []
+		let imported = (try? context.fetch(importedRequest)) ?? []
+		return signed.map { $0 as AppInfoPresentable } + imported.map { $0 as AppInfoPresentable }
+	}
+	
 	func getUuidDirectory(for app: AppInfoPresentable) -> URL? {
 		guard let uuid = app.uuid else { return nil }
 		return app.isSigned
