@@ -1,5 +1,8 @@
 import Foundation
 import ZsignC
+import LegacyKit
+import LegacyRuntime
+import SWCompression
 import UIKit
 import OSLog
 
@@ -86,15 +89,25 @@ final class SigningHandler: NSObject {
 		
 		try await _locateMachosAndFixupArm64eSlice(for: movedAppPath)
 		
-		if _options.mergeEntitlements && _options.appEntitlementsFile == nil {
-			try await _mergeEntitlements(for: movedAppPath, with: _options)
+		if _options.legacyAppSupport {
+			try await _prepareLegacySupport(for: movedAppPath)
 		}
-		
-		let handler = ZsignHandler(appUrl: movedAppPath, options: _options, cert: appCertificate)
+
+		// _prepareLegacySupport may have repointed _movedAppPath at the
+		// compatibility-host bundle — everything below must operate on it.
+		guard let signingAppPath = _movedAppPath else {
+			throw SigningFileHandlerError.appNotFound
+		}
+
+		if _options.mergeEntitlements && _options.appEntitlementsFile == nil {
+			try await _mergeEntitlements(for: signingAppPath, with: _options)
+		}
+
+		let handler = ZsignHandler(appUrl: signingAppPath, options: _options, cert: appCertificate)
 		try await handler.disinject()
 		
 		if
-			_options.signingOption == .default || _options.signingOption == .appleID,
+			_options.signingOption == .default || _options.signingOption == .appleAccount,
 			appCertificate != nil
 		{
 			try await handler.sign()
@@ -122,6 +135,8 @@ final class SigningHandler: NSObject {
 		
 		destinationURL = destinationURL.appendingPathComponent(movedAppPath.lastPathComponent)
 		
+		// Replace any old copy so the move never fails with "item already exists".
+		try _fileManager.removeFileIfNeeded(at: destinationURL)
 		try _fileManager.moveItem(at: movedAppPath, to: destinationURL)
 		Logger.misc.info("[\(self._uuid)] Moved App to: \(destinationURL.path)")
 		
@@ -528,6 +543,8 @@ enum SigningFileHandlerError: Error, LocalizedError {
 	case disinjectFailed
 	case signFailed
 	case insufficientStorage
+	case legacyUnsupported(String)
+	case legacyRuntimeUnavailable
 
 	var errorDescription: String? {
 		switch self {
@@ -537,6 +554,122 @@ enum SigningFileHandlerError: Error, LocalizedError {
 		case .disinjectFailed: "Removing mach-O load paths failed."
 		case .signFailed: "Signing failed."
 		case .insufficientStorage: "Not enough free storage to package this app."
+		case .legacyUnsupported(let reason): "Legacy app cannot be prepared: \(reason)"
+		case .legacyRuntimeUnavailable: "The LegacyKit runtime is not built. Run LegacyKit/Scripts/build-xcframework.sh."
 		}
+	}
+}
+
+extension SigningHandler {
+	/// Analyzes the app for legacy (32-bit ARM) executables and, when Legacy
+	/// App Support is enabled, embeds the guest payload so a compatibility
+	/// host can launch it. Native ARM64 apps pass through untouched.
+	private func _prepareLegacySupport(for appURL: URL) async throws {
+		let analyzer = LKCompatibilityAnalyzer()
+		let report = try analyzer.analyzeAppBundle(at: appURL)
+
+		Logger.misc.info("[\(self._uuid)] LegacyKit analysis: \(report.status.rawValue)")
+
+		// Nothing to do for purely native apps.
+		guard report.hasEmulatableSlice else {
+			if !report.hasNativeSlice && !report.executables.isEmpty {
+				throw SigningFileHandlerError.legacyUnsupported(
+					"no ARM64 or emulatable ARM32 slice found"
+				)
+			}
+			return
+		}
+
+		if report.status == .unsupported {
+			let reasons = report.findings
+				.filter { $0.severity == .error }
+				.map(\.message)
+				.joined(separator: "; ")
+			throw SigningFileHandlerError.legacyUnsupported(
+				reasons.isEmpty ? "unsupported dependencies" : reasons
+			)
+		}
+
+		// Replace the guest's 32-bit executable with the ARM64 compatibility
+		// host so iOS can install the signed bundle. The host embeds the guest
+		// under LegacyResources/OriginalApplication and launches it through
+		// the LegacyKit runtime.
+		try await _installCompatibilityHost(for: appURL)
+	}
+
+	/// Stages an ARM64 compatibility-host .app containing the guest bundle
+	/// and repoints `_movedAppPath` at it, so the rest of the signing
+	/// pipeline (disinject, sign, move) operates on the host.
+	private func _installCompatibilityHost(for appURL: URL) async throws {
+		guard let hostResource = LegacyRuntimeResources.hostBinaryResource,
+		      _fileManager.fileExists(atPath: hostResource.path) else {
+			throw SigningFileHandlerError.legacyRuntimeUnavailable
+		}
+
+		// The host binary ships gzipped so no loose Mach-O sits inside
+		// Portal's own bundle.
+		let hostBinary = _uniqueWorkDir.appendingPathComponent("CompatibilityHost")
+		let hostData = try GzipArchive.unarchive(archive: Data(contentsOf: hostResource))
+		try hostData.write(to: hostBinary)
+		try _fileManager.setAttributes(
+			[.posixPermissions: 0o755], ofItemAtPath: hostBinary.path
+		)
+
+		let guestInfo = LegacyGuestMetadata.read(appBundleURL: appURL)
+		let guestName = appURL.deletingPathExtension().lastPathComponent
+		let staging = _uniqueWorkDir
+			.appendingPathComponent("LegacyHost_\(self._uuid)", isDirectory: true)
+
+		let builder = LKIPABuilder()
+		let result = try builder.build(
+			appBundleURL: appURL,
+			host: .init(
+				url: hostBinary,
+				executableName: "CompatibilityHost",
+				bundleIdentifier: guestInfo.bundleIdentifier ?? "com.legacykit.host",
+				displayName: guestInfo.displayName ?? guestName
+			),
+			outputURL: _uniqueWorkDir.appendingPathComponent("host.ipa"),
+			stagingDirectory: staging,
+			configuration: .default,
+			runtimeResourcesDirectory: nil,
+			// The staged app is signed next; writing host.ipa here would only
+			// duplicate the whole bundle and slow down packaging.
+			writeIPA: false
+		)
+
+		let hostApp = result.appBundleURL
+
+		// The Rust core reads bundled fonts as ./Fonts relative to the app
+		// bundle (its working directory), and dylibs are embedded in the
+		// host binary already.
+		if let fontFiles = LegacyRuntimeResources.fontFilesDirectory,
+		   _fileManager.fileExists(atPath: fontFiles.path) {
+			let fontsDest = hostApp.appendingPathComponent("Fonts", isDirectory: true)
+			try _fileManager.createDirectory(at: fontsDest, withIntermediateDirectories: true)
+			for file in try _fileManager.contentsOfDirectory(atPath: fontFiles.path) {
+				try _fileManager.copyItem(
+					at: fontFiles.appendingPathComponent(file),
+					to: fontsDest.appendingPathComponent(file)
+				)
+			}
+		}
+		if let optionsFile = LegacyRuntimeResources.defaultOptionsResource,
+		   _fileManager.fileExists(atPath: optionsFile.path) {
+			try? _fileManager.copyItem(
+				at: optionsFile,
+				to: hostApp.appendingPathComponent("DefaultOptions.txt")
+			)
+		}
+
+		// Move the host app into the signing work dir and continue the
+		// pipeline with it.
+		let destination = _uniqueWorkDir.appendingPathComponent(hostApp.lastPathComponent)
+		// The copied guest app in the work dir has the same name as the host
+		// app. Remove it so the move replaces it instead of failing.
+		try _fileManager.removeFileIfNeeded(at: destination)
+		try _fileManager.moveItem(at: hostApp, to: destination)
+		_movedAppPath = destination
+		Logger.misc.info("[\(self._uuid)] Installed compatibility host at: \(destination.path)")
 	}
 }

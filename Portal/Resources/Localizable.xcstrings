@@ -20712,61 +20712,61 @@
         }
       }
     },
-    "Enabling any protection will append a random string to the bundleidentifiers of the apps you sign, this is to ensure your Apple ID does not get flagged by Apple. However, when using a signing service you can ignore this.": {
+    "Enabling any protection will append a random string to the bundleidentifiers of the apps you sign, this is to ensure your Apple Account does not get flagged by Apple. However, when using a signing service you can ignore this.": {
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "عند تفعيل أي نوع من الحماية، سيتم إضافة نص عشوائي إلى معرّفات الحزمة للتطبيقات التي تقوم بتوقيعها. الهدف من ذلك هو تقليل احتمال تمييز Apple ID الخاص بك من قبل Apple. لكن إذا كنت تستخدم خدمة توقيع، يمكنك تجاهل هذا الخيار."
+            "value": "عند تفعيل أي نوع من الحماية، سيتم إضافة نص عشوائي إلى معرّفات الحزمة للتطبيقات التي تقوم بتوقيعها. الهدف من ذلك هو تقليل احتمال تمييز Apple Account الخاص بك من قبل Apple. لكن إذا كنت تستخدم خدمة توقيع، يمكنك تجاهل هذا الخيار."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Включването на която и да е защита ще добави случаен низ към bundleidentifiers на приложенията, които подписвате, за да се гарантира, че Apple няма да маркира вашия Apple ID. Въпреки това, когато използвате услуга за подписване, можете да пренебрегнете това."
+            "value": "Включването на която и да е защита ще добави случаен низ към bundleidentifiers на приложенията, които подписвате, за да се гарантира, че Apple няма да маркира вашия Apple Account. Въпреки това, когато използвате услуга за подписване, можете да пренебрегнете това."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "যেকোনো সুরক্ষা সক্রিয় করলে আপনার সাইন করা অ্যাপগুলোর bundleidentifier-এ একটি র‍্যান্ডম স্ট্রিং যোগ হবে, এটি নিশ্চিত করে যে আপনার Apple ID অ্যাপল দ্বারা ফ্ল্যাগ না হয়। তবে সাইনিং পরিষেবা ব্যবহার করলে আপনি এটি উপেক্ষা করতে পারেন।"
+            "value": "যেকোনো সুরক্ষা সক্রিয় করলে আপনার সাইন করা অ্যাপগুলোর bundleidentifier-এ একটি র‍্যান্ডম স্ট্রিং যোগ হবে, এটি নিশ্চিত করে যে আপনার Apple Account অ্যাপল দ্বারা ফ্ল্যাগ না হয়। তবে সাইনিং পরিষেবা ব্যবহার করলে আপনি এটি উপেক্ষা করতে পারেন।"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Activar qualsevol protecció afegirà una cadena aleatòria als bundleidentifiers de les apps que signis, per assegurar que el teu Apple ID no sigui marcat per Apple. Però, si utilitzes un servei de signatura, pots ignorar-ho."
+            "value": "Activar qualsevol protecció afegirà una cadena aleatòria als bundleidentifiers de les apps que signis, per assegurar que el teu Apple Account no sigui marcat per Apple. Però, si utilitzes un servei de signatura, pots ignorar-ho."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zapnutí jakékoliv ochrany přidá náhodné znaky na konec Bundle ID aplikací které podepíšete, kvůli snížení šance označení vašeho Apple ID jako špatného. Pří používání podepisovací služby toto můžete ignorovat."
+            "value": "Zapnutí jakékoliv ochrany přidá náhodné znaky na konec Bundle ID aplikací které podepíšete, kvůli snížení šance označení vašeho Apple Account jako špatného. Pří používání podepisovací služby toto můžete ignorovat."
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hvis du aktiverer nogen form for beskyttelse, tilføjes en tilfældig streng til bundleidentifikatorerne for de apps, du signerer. Det gør man for at sikre, at dit Apple ID ikke bliver markeret af Apple. Hvis du bruger en signeringstjeneste, kan du dog ignorere dette."
+            "value": "Hvis du aktiverer nogen form for beskyttelse, tilføjes en tilfældig streng til bundleidentifikatorerne for de apps, du signerer. Det gør man for at sikre, at dit Apple Account ikke bliver markeret af Apple. Hvis du bruger en signeringstjeneste, kan du dog ignorere dette."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wenn eine Schutzfunktion aktiviert wird, wird eine zufällige Zeichenkette an die Bundle ID der von dir signierten Apps angehängt. Dies dient dazu, sicherzustellen, dass deine Apple ID von Apple nicht gesperrt wird. Bei der Nutzung eines Signierungsdienstes kannst du dies jedoch ignorieren."
+            "value": "Wenn eine Schutzfunktion aktiviert wird, wird eine zufällige Zeichenkette an die Bundle ID der von dir signierten Apps angehängt. Dies dient dazu, sicherzustellen, dass deine Apple Account von Apple nicht gesperrt wird. Bei der Nutzung eines Signierungsdienstes kannst du dies jedoch ignorieren."
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Η ενεργοποίηση οποιασδήποτε προστασίας θα προσθέσει μια τυχαία συμβολοσειρά στα αναγνωριστικά πακέτου των εφαρμογών που υπογράφετε, για να διασφαλιστεί ότι το Apple ID σας δεν θα επισημανθεί από την Apple. Ωστόσο, όταν χρησιμοποιείτε υπηρεσία υπογραφής μπορείτε να το αγνοήσετε."
+            "value": "Η ενεργοποίηση οποιασδήποτε προστασίας θα προσθέσει μια τυχαία συμβολοσειρά στα αναγνωριστικά πακέτου των εφαρμογών που υπογράφετε, για να διασφαλιστεί ότι το Apple Account σας δεν θα επισημανθεί από την Apple. Ωστόσο, όταν χρησιμοποιείτε υπηρεσία υπογραφής μπορείτε να το αγνοήσετε."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enabling any protection will append a random string to the bundleidentifiers of the apps you sign, this is to ensure your Apple ID does not get flagged by Apple. However, when using a signing service you can ignore this."
+            "value": "Enabling any protection will append a random string to the bundleidentifiers of the apps you sign, this is to ensure your Apple Account does not get flagged by Apple. However, when using a signing service you can ignore this."
           }
         },
         "es": {
@@ -20778,25 +20778,25 @@
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mis tahes kaitse lubamisel lisatakse allkirjastatavate rakenduste bundleidentifiers lõppu juhuslik string, et Apple ei märgistaks sinu Apple ID-d. Allkirjastamisteenuse kasutamisel võid seda aga eirata."
+            "value": "Mis tahes kaitse lubamisel lisatakse allkirjastatavate rakenduste bundleidentifiers lõppu juhuslik string, et Apple ei märgistaks sinu Apple Account-d. Allkirjastamisteenuse kasutamisel võid seda aga eirata."
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "فعال کردن هر نوع محافظت، یک رشته تصادفی به bundleidentifiers برنامه‌هایی که امضا می‌کنید اضافه می‌کند؛ این کار تضمین می‌کند که Apple ID شما توسط Apple علامت‌گذاری نشود. با این حال، هنگام استفاده از سرویس امضا می‌توانید آن را نادیده بگیرید."
+            "value": "فعال کردن هر نوع محافظت، یک رشته تصادفی به bundleidentifiers برنامه‌هایی که امضا می‌کنید اضافه می‌کند؛ این کار تضمین می‌کند که Apple Account شما توسط Apple علامت‌گذاری نشود. با این حال، هنگام استفاده از سرویس امضا می‌توانید آن را نادیده بگیرید."
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Minkä tahansa suojauksen käyttöönotto lisää satunnaisen merkkijonon allekirjoitettavien sovellusten bundle-tunnisteisiin. Tämä varmistaa, ettei Apple merkitse Apple ID:täsi. Allekirjoituspalvelua käytettäessä voit kuitenkin jättää tämän huomiotta."
+            "value": "Minkä tahansa suojauksen käyttöönotto lisää satunnaisen merkkijonon allekirjoitettavien sovellusten bundle-tunnisteisiin. Tämä varmistaa, ettei Apple merkitse Apple Account:täsi. Allekirjoituspalvelua käytettäessä voit kuitenkin jättää tämän huomiotta."
           }
         },
         "fil": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ang pagpapagana ng anumang proteksyon ay magdadagdag ng random na string sa mga bundleidentifier ng mga app na iyong isinasign, para matiyak na hindi mafa-flag ng Apple ang iyong Apple ID. Gayunpaman, kapag gumagamit ng serbisyo sa pag-sign ay maaari mong balewalain ito."
+            "value": "Ang pagpapagana ng anumang proteksyon ay magdadagdag ng random na string sa mga bundleidentifier ng mga app na iyong isinasign, para matiyak na hindi mafa-flag ng Apple ang iyong Apple Account. Gayunpaman, kapag gumagamit ng serbisyo sa pag-sign ay maaari mong balewalain ito."
           }
         },
         "fr": {
@@ -20808,31 +20808,31 @@
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "הפעלת כל הגנה תוסיף מחרוזת אקראית למזהי החבילה של האפליקציות שאתה חותם עליהן, כדי להבטיח שה-Apple ID שלך לא יסומן על ידי Apple. עם זאת, בעת שימוש בשירות חתימה ניתן להתעלם מכך."
+            "value": "הפעלת כל הגנה תוסיף מחרוזת אקראית למזהי החבילה של האפליקציות שאתה חותם עליהן, כדי להבטיח שה-Apple Account שלך לא יסומן על ידי Apple. עם זאת, בעת שימוש בשירות חתימה ניתן להתעלם מכך."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "कोई भी सुरक्षा सक्षम करने से आपके द्वारा साइन किए गए ऐप्स के bundleidentifiers में एक रैंडम स्ट्रिंग जोड़ी जाएगी, ताकि आपकी Apple ID Apple द्वारा फ़्लैग न हो। हालाँकि, साइनिंग सेवा का उपयोग करते समय आप इसे अनदेखा कर सकते हैं।"
+            "value": "कोई भी सुरक्षा सक्षम करने से आपके द्वारा साइन किए गए ऐप्स के bundleidentifiers में एक रैंडम स्ट्रिंग जोड़ी जाएगी, ताकि आपकी Apple Account Apple द्वारा फ़्लैग न हो। हालाँकि, साइनिंग सेवा का उपयोग करते समय आप इसे अनदेखा कर सकते हैं।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Omogućavanje bilo kakve zaštite dodaje nasumičan niz identifikatorima paketa aplikacija koje potpisujete, kako bi se osiguralo da Apple ne označi vaš Apple ID. No, kada koristite uslugu potpisivanja, to možete zanemariti."
+            "value": "Omogućavanje bilo kakve zaštite dodaje nasumičan niz identifikatorima paketa aplikacija koje potpisujete, kako bi se osiguralo da Apple ne označi vaš Apple Account. No, kada koristite uslugu potpisivanja, to možete zanemariti."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bármely védelem engedélyezése véletlenszerű karakterláncot fűz az aláírt alkalmazások bundle-azonosítóihoz, hogy az Apple ne jelölje meg az Apple ID-ját. Aláírási szolgáltatás használatakor azonban ezt figyelmen kívül hagyhatja."
+            "value": "Bármely védelem engedélyezése véletlenszerű karakterláncot fűz az aláírt alkalmazások bundle-azonosítóihoz, hogy az Apple ne jelölje meg az Apple Account-ját. Aláírási szolgáltatás használatakor azonban ezt figyelmen kívül hagyhatja."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mengaktifkan perlindungan apa pun akan menambahkan string acak ke identitas bundle dari aplikasi yang Anda tanda tangani, ini untuk memastikan Apple ID Anda tidak ditandai oleh Apple. Namun, saat menggunakan layanan penandatanganan, Anda bisa mengabaikan ini."
+            "value": "Mengaktifkan perlindungan apa pun akan menambahkan string acak ke identitas bundle dari aplikasi yang Anda tanda tangani, ini untuk memastikan Apple Account Anda tidak ditandai oleh Apple. Namun, saat menggunakan layanan penandatanganan, Anda bisa mengabaikan ini."
           }
         },
         "it": {
@@ -20844,7 +20844,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "保護を有効にすると、署名するアプリのバンドル ID にランダムな文字列が追加され、Apple ID が Apple にフラグ付けされないようにします。ただし、署名サービスを使用する場合は無視できます。"
+            "value": "保護を有効にすると、署名するアプリのバンドル ID にランダムな文字列が追加され、Apple Account が Apple にフラグ付けされないようにします。ただし、署名サービスを使用する場合は無視できます。"
           }
         },
         "ko": {
@@ -20856,31 +20856,31 @@
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Įjungus bet kokią apsaugą, prie pasirašomų programų bundleidentifiers bus pridėta atsitiktinė eilutė, kad Apple nepastebėtų jūsų Apple ID. Tačiau naudodami pasirašymo paslaugą galite į tai nekreipti dėmesio."
+            "value": "Įjungus bet kokią apsaugą, prie pasirašomų programų bundleidentifiers bus pridėta atsitiktinė eilutė, kad Apple nepastebėtų jūsų Apple Account. Tačiau naudodami pasirašymo paslaugą galite į tai nekreipti dėmesio."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Iespējojot jebkuru aizsardzību, parakstīto lietotņu bundleidentifiers tiks pievienota nejauša virkne, lai nodrošinātu, ka Apple neatzīmē jūsu Apple ID. Tomēr, izmantojot parakstīšanas pakalpojumu, varat to ignorēt."
+            "value": "Iespējojot jebkuru aizsardzību, parakstīto lietotņu bundleidentifiers tiks pievienota nejauša virkne, lai nodrošinātu, ka Apple neatzīmē jūsu Apple Account. Tomēr, izmantojot parakstīšanas pakalpojumu, varat to ignorēt."
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mengaktifkan sebarang perlindungan akan menambahkan rentetan rawak pada pengecam bundel aplikasi yang anda tandatangani, ini untuk memastikan Apple ID anda tidak ditandakan oleh Apple. Walau bagaimanapun, apabila menggunakan perkhidmatan tandatangan anda boleh mengabaikannya."
+            "value": "Mengaktifkan sebarang perlindungan akan menambahkan rentetan rawak pada pengecam bundel aplikasi yang anda tandatangani, ini untuk memastikan Apple Account anda tidak ditandakan oleh Apple. Walau bagaimanapun, apabila menggunakan perkhidmatan tandatangan anda boleh mengabaikannya."
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hvis du aktiverer noen form for beskyttelse, legges en tilfeldig streng til i bundleidentifikatorene til appene du signerer. Dette for å sikre at Apple ID-en din ikke blir flagget av Apple. Hvis du bruker en signeringstjeneste, kan du imidlertid ignorere dette."
+            "value": "Hvis du aktiverer noen form for beskyttelse, legges en tilfeldig streng til i bundleidentifikatorene til appene du signerer. Dette for å sikre at Apple Account-en din ikke blir flagget av Apple. Hvis du bruker en signeringstjeneste, kan du imidlertid ignorere dette."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bescherming inschakelen voegt een willekeurige tekenreeks toe aan de bundle-identificaties van de apps die u ondertekent, zodat uw Apple ID niet door Apple wordt gemarkeerd. Bij gebruik van een ondertekeningsdienst kunt u dit negeren."
+            "value": "Bescherming inschakelen voegt een willekeurige tekenreeks toe aan de bundle-identificaties van de apps die u ondertekent, zodat uw Apple Account niet door Apple wordt gemarkeerd. Bij gebruik van een ondertekeningsdienst kunt u dit negeren."
           }
         },
         "pl": {
@@ -20892,7 +20892,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ativar qualquer proteção anexa uma string aleatória aos identificadores de pacote dos aplicativos que você assina, para garantir que seu Apple ID não seja sinalizado pela Apple. Porém, ao usar um serviço de assinatura, você pode ignorar isso."
+            "value": "Ativar qualquer proteção anexa uma string aleatória aos identificadores de pacote dos aplicativos que você assina, para garantir que seu Apple Account não seja sinalizado pela Apple. Porém, ao usar um serviço de assinatura, você pode ignorar isso."
           }
         },
         "ro": {
@@ -20904,49 +20904,49 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Включение любой защиты добавляет случайную строку к bundle identifier подписываемых приложений, чтобы Apple не отметила ваш Apple ID. Однако при использовании сервиса подписи это можно игнорировать."
+            "value": "Включение любой защиты добавляет случайную строку к bundle identifier подписываемых приложений, чтобы Apple не отметила ваш Apple Account. Однако при использовании сервиса подписи это можно игнорировать."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zapnutie akejkoľvek ochrany pridá náhodný reťazec k identifikátorom balíkov podpisovaných aplikácií, aby Apple neoznačil váš Apple ID. Pri použití podpisovej služby to však môžete ignorovať."
+            "value": "Zapnutie akejkoľvek ochrany pridá náhodný reťazec k identifikátorom balíkov podpisovaných aplikácií, aby Apple neoznačil váš Apple Account. Pri použití podpisovej služby to však môžete ignorovať."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Omogočanje katere koli zaščite doda naključni niz identifikatorjem paketov aplikacij, ki jih podpišete, da Apple ne označi vašega Apple ID. Ko uporabljate storitev podpisovanja, lahko to prezrete."
+            "value": "Omogočanje katere koli zaščite doda naključni niz identifikatorjem paketov aplikacij, ki jih podpišete, da Apple ne označi vašega Apple Account. Ko uporabljate storitev podpisovanja, lahko to prezrete."
           }
         },
         "sr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uključivanje bilo koje zaštite dodaje nasumičan niz na bundleidentifi aplikacija koje potpisujete, kako Apple ne bi označio vaš Apple ID. Međutim, kada koristite uslugu potpisivanja, ovo možete zanemariti."
+            "value": "Uključivanje bilo koje zaštite dodaje nasumičan niz na bundleidentifi aplikacija koje potpisujete, kako Apple ne bi označio vaš Apple Account. Međutim, kada koristite uslugu potpisivanja, ovo možete zanemariti."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Om du aktiverar något skydd läggs en slumpmässig sträng till i bundleidentifierarna för de appar du signerar. Detta för att ditt Apple ID inte ska flaggas av Apple. Men om du använder en signeringstjänst kan du ignorera detta."
+            "value": "Om du aktiverar något skydd läggs en slumpmässig sträng till i bundleidentifierarna för de appar du signerar. Detta för att ditt Apple Account inte ska flaggas av Apple. Men om du använder en signeringstjänst kan du ignorera detta."
           }
         },
         "sw": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kuwasha ulinzi wowote kutaongeza mfuatano nasibu kwenye bundleidentifiers za programu unazotia sahihi, hili ni kuhakikisha Apple ID yako haigunduliwi na Apple. Hata hivyo, unapotumia huduma ya kutia sahihi unaweza kupuuza hili."
+            "value": "Kuwasha ulinzi wowote kutaongeza mfuatano nasibu kwenye bundleidentifiers za programu unazotia sahihi, hili ni kuhakikisha Apple Account yako haigunduliwi na Apple. Hata hivyo, unapotumia huduma ya kutia sahihi unaweza kupuuza hili."
           }
         },
         "ta": {
           "stringUnit": {
             "state": "translated",
-            "value": "எந்தப் பாதுகாப்பையும் இயக்கினால் நீங்கள் கையொப்பமிடும் செயலிகளின் bundleidentifiers-இல் சீரற்ற சரம் சேர்க்கப்படும். இது உங்கள் Apple ID ஆப்பிளால் கொடியிடப்படாமல் இருக்க உதவும். ஆனால், கையொப்பமிடல் சேவையைப் பயன்படுத்தினால் இதைப் புறக்கணிக்கலாம்."
+            "value": "எந்தப் பாதுகாப்பையும் இயக்கினால் நீங்கள் கையொப்பமிடும் செயலிகளின் bundleidentifiers-இல் சீரற்ற சரம் சேர்க்கப்படும். இது உங்கள் Apple Account ஆப்பிளால் கொடியிடப்படாமல் இருக்க உதவும். ஆனால், கையொப்பமிடல் சேவையைப் பயன்படுத்தினால் இதைப் புறக்கணிக்கலாம்."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "การเปิดใช้งานการป้องกันใดๆ จะเพิ่มสตริงสุ่มต่อท้ายตัวระบุบันเดิลของแอปที่คุณลงนาม เพื่อให้แน่ใจว่า Apple ID ของคุณจะไม่ถูก Apple ตั้งค่าสถานะ อย่างไรก็ตาม เมื่อใช้บริการลงนาม คุณสามารถเพิกเฉยต่อสิ่งนี้ได้"
+            "value": "การเปิดใช้งานการป้องกันใดๆ จะเพิ่มสตริงสุ่มต่อท้ายตัวระบุบันเดิลของแอปที่คุณลงนาม เพื่อให้แน่ใจว่า Apple Account ของคุณจะไม่ถูก Apple ตั้งค่าสถานะ อย่างไรก็ตาม เมื่อใช้บริการลงนาม คุณสามารถเพิกเฉยต่อสิ่งนี้ได้"
           }
         },
         "tr": {
@@ -20958,25 +20958,25 @@
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Увімкнення будь-якого захисту додасть випадковий рядок до bundleidentifiers застосунків, які ви підписуєте, щоб ваша Apple ID не була позначена Apple. Однак під час використання служби підписування це можна ігнорувати."
+            "value": "Увімкнення будь-якого захисту додасть випадковий рядок до bundleidentifiers застосунків, які ви підписуєте, щоб ваша Apple Account не була позначена Apple. Однак під час використання служби підписування це можна ігнорувати."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "کوئی بھی تحفظ فعال کرنے سے آپ کی دستخط کردہ ایپس کے bundleidentifiers میں ایک بے ترتیب سٹرنگ شامل ہو جائے گی، اس سے یہ یقینی ہوتا ہے کہ آپ کی Apple ID کو Apple کی طرف سے فلیگ نہیں کیا جائے گا۔ تاہم، سائننگ سروس استعمال کرتے وقت آپ اسے نظر انداز کر سکتے ہیں۔"
+            "value": "کوئی بھی تحفظ فعال کرنے سے آپ کی دستخط کردہ ایپس کے bundleidentifiers میں ایک بے ترتیب سٹرنگ شامل ہو جائے گی، اس سے یہ یقینی ہوتا ہے کہ آپ کی Apple Account کو Apple کی طرف سے فلیگ نہیں کیا جائے گا۔ تاہم، سائننگ سروس استعمال کرتے وقت آپ اسے نظر انداز کر سکتے ہیں۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bật bất kỳ biện pháp bảo vệ nào sẽ thêm một chuỗi ngẫu nhiên vào bundleidentifiers của các ứng dụng bạn ký, điều này để đảm bảo Apple ID của bạn không bị Apple gắn cờ. Tuy nhiên, khi sử dụng dịch vụ ký, bạn có thể bỏ qua điều này."
+            "value": "Bật bất kỳ biện pháp bảo vệ nào sẽ thêm một chuỗi ngẫu nhiên vào bundleidentifiers của các ứng dụng bạn ký, điều này để đảm bảo Apple Account của bạn không bị Apple gắn cờ. Tuy nhiên, khi sử dụng dịch vụ ký, bạn có thể bỏ qua điều này."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "为了保护你的Apple ID不被Apple标记，启用保护后，你的包标识符后面会被加入随机的字符串。如果你使用签名服务则可以忽略。"
+            "value": "为了保护你的Apple Account不被Apple标记，启用保护后，你的包标识符后面会被加入随机的字符串。如果你使用签名服务则可以忽略。"
           }
         }
       }

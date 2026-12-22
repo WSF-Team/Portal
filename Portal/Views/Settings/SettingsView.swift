@@ -4,6 +4,8 @@ import UIKit
 import Darwin
 
 struct SettingsView: View {
+	@StateObject private var _appleAccountManager = AppleAccountSigningManager.shared
+	
 	var body: some View {
 		NBNavigationView(.localized("Settings")) {
 			Form {
@@ -60,7 +62,7 @@ struct SettingsView: View {
 				Text("Portal \(_appVersion)")
 					.font(.subheadline)
 					.foregroundColor(.secondary)
-				if let udid = _provisionedUDID {
+				if let udid = _deviceCardUDID {
 					Text(udid)
 						.font(.system(.caption, design: .monospaced))
 						.foregroundColor(.secondary)
@@ -73,7 +75,7 @@ struct SettingsView: View {
 		.padding(.vertical, 8)
 		.contentShape(Rectangle())
 		.contextMenu {
-			if let udid = _provisionedUDID {
+			if let udid = _deviceCardUDID {
 				Button {
 					UIPasteboard.general.string = udid
 				} label: {
@@ -115,6 +117,16 @@ struct SettingsView: View {
 	
 	private var _appIcon: UIImage {
 		UIImage(named: "AppIcon60x60") ?? UIImage(named: "Glyph") ?? UIImage()
+	}
+	
+	private var _deviceCardUDID: String? {
+		if let udid = _provisionedUDID, !udid.isEmpty {
+			return udid
+		}
+		if let udid = _appleAccountManager.account?.deviceUDID, !udid.isEmpty {
+			return udid
+		}
+		return _appleAccountManager.pendingUDID?.isEmpty == false ? _appleAccountManager.pendingUDID : nil
 	}
 	
 	private var _provisionedUDID: String? {

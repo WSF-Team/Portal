@@ -11,6 +11,8 @@ packages:
     path: NimbleKit
   AltSourceKit:
     path: AltSourceKit
+  LegacyKit:
+    path: LegacyKit
   Zsign:
     path: Zsign
   Zip:
@@ -49,6 +51,8 @@ targets:
         product: NimbleViews
       - package: AltSourceKit
         product: AltSourceKit
+      - package: LegacyKit
+        product: LegacyKit
       - package: Zsign
         product: Zsign
       - package: Zip
@@ -85,6 +89,7 @@ targets:
         INFOPLIST_KEY_UISupportsDocumentBrowser: YES
         IPHONEOS_DEPLOYMENT_TARGET: "16.0"
         LD_RUNPATH_SEARCH_PATHS: "@executable_path/Frameworks"
+        MACOSX_DEPLOYMENT_TARGET: "15.2"
         LIBRARY_SEARCH_PATHS:
           - $(inherited)
           - $(PROJECT_DIR)/Portal/Resources
@@ -104,7 +109,7 @@ targets:
         Debug:
           CODE_SIGN_IDENTITY: Apple Development
           DEVELOPMENT_TEAM: 3Z586KMX37
-          MARKETING_VERSION: 1.1.0-debug
+          MARKETING_VERSION: 1.2.0-debug
           SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG $(inherited)
           SWIFT_EMIT_LOC_STRINGS: NO
           SWIFT_OPTIMIZATION_LEVEL: -Onone
@@ -114,7 +119,7 @@ targets:
           DEAD_CODE_STRIPPING: YES
           DEPLOYMENT_POSTPROCESSING: YES
           DEVELOPMENT_TEAM: ""
-          MARKETING_VERSION: 1.1.0
+          MARKETING_VERSION: 1.2.0
           STRIPFLAGS: -rSTx
           SWIFT_ACTIVE_COMPILATION_CONDITIONS: ""
 

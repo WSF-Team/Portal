@@ -200,6 +200,15 @@ extension DownloadManager: URLSessionDownloadDelegate {
 			#endif
 			
 			DispatchQueue.main.async {
+				if let err {
+					let generator = UINotificationFeedbackGenerator()
+					generator.notificationOccurred(.error)
+					UIAlertController.showAlertWithOk(
+						title: .localized("Import Failed"),
+						message: err.localizedDescription
+					)
+				}
+
 				if let index = DownloadManager.shared.getDownloadIndex(by: dl.id) {
 					DownloadManager.shared.downloads.remove(at: index)
 					
