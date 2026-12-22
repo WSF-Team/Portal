@@ -28,12 +28,19 @@ struct AppleAccountInfo: Codable {
 	}
 }
 
+/// Temporary storage for UDID before sign-in
+struct PendingUDID: Codable {
+	var udid: String
+	var timestamp: Date
+}
+
 @MainActor
 final class AppleAccountSigningManager: ObservableObject {
 	static let shared = AppleAccountSigningManager()
 
 	private let _key = "portal.appleAccount.account"
 	private let _legacyKey = "portal.appleID.account"
+	private let _pendingUDIDKey = "portal.appleAccount.pendingUDID"
 
 	@Published private(set) var account: AppleAccountInfo?
 	@Published private(set) var isWorking = false
@@ -41,6 +48,8 @@ final class AppleAccountSigningManager: ObservableObject {
 	/// The last certificate request's failure, kept so the view can show it
 	/// next to the Request Certificate button.
 	@Published private(set) var certificateError: String?
+	/// UDID entered before sign-in, to be saved when sign-in completes
+	@Published private(set) var pendingUDID: String?
 
 	let anisette = AnisetteProvider()
 
@@ -61,6 +70,12 @@ final class AppleAccountSigningManager: ObservableObject {
 				saved.session = nil
 			}
 			account = saved
+		}
+		
+		// Load pending UDID if exists
+		if let pendingData = UserDefaults.standard.data(forKey: _pendingUDIDKey),
+		   let pending = try? JSONDecoder().decode(PendingUDID.self, from: pendingData) {
+			pendingUDID = pending.udid
 		}
 	}
 
@@ -160,7 +175,7 @@ final class AppleAccountSigningManager: ObservableObject {
 
 		// Apple's developer service lists the teams this Apple Account can sign
 		// with. A free Apple Account is on one.
-		var service = _makeService(session)
+		let service = _makeService(session)
 		let teams = try await service.listTeams()
 		session.teams = teams
 
@@ -172,12 +187,21 @@ final class AppleAccountSigningManager: ObservableObject {
 		session.teamID = team.teamID
 		service.teamID = team.teamID
 
+		// Use pending UDID if available, otherwise use existing or automatic
+		var deviceUDID = account?.deviceUDID ?? Self.deviceUDID()
+		if let pending = pendingUDID, !pending.isEmpty {
+			deviceUDID = pending
+			// Clear pending UDID after using it
+			pendingUDID = nil
+			UserDefaults.standard.removeObject(forKey: _pendingUDIDKey)
+		}
+
 		account = AppleAccountInfo(
 			appleAccount: session.appleAccount,
 			teamID: team.teamID,
 			teamName: team.name,
 			certificateUUID: account?.certificateUUID,
-			deviceUDID: account?.deviceUDID ?? Self.deviceUDID(),
+			deviceUDID: deviceUDID,
 			session: session
 		)
 		_save()
@@ -222,13 +246,28 @@ final class AppleAccountSigningManager: ObservableObject {
 	}
 
 	func setDeviceUDID(_ udid: String) {
-		guard var account else { return }
-		// A UDID is set once: the provisioning profile is tied to it, so it
-		// can't be changed for this device afterwards.
-		if let existing = account.deviceUDID, !existing.isEmpty { return }
-		account.deviceUDID = udid.trimmingCharacters(in: .whitespacesAndNewlines)
-		self.account = account
-		_save()
+		let trimmedUDID = udid.trimmingCharacters(in: .whitespacesAndNewlines)
+		guard !trimmedUDID.isEmpty else { return }
+		
+		// If signed in, save directly to account
+		if var account {
+			// A UDID is set once: the provisioning profile is tied to it, so it
+			// can't be changed for this device afterwards.
+			if let existing = account.deviceUDID, !existing.isEmpty { return }
+			account.deviceUDID = trimmedUDID
+			self.account = account
+			_save()
+			pendingUDID = nil
+			UserDefaults.standard.removeObject(forKey: _pendingUDIDKey)
+			return
+		}
+		
+		// Not signed in yet - save as pending
+		pendingUDID = trimmedUDID
+		let pending = PendingUDID(udid: trimmedUDID, timestamp: Date())
+		if let data = try? JSONEncoder().encode(pending) {
+			UserDefaults.standard.set(data, forKey: _pendingUDIDKey)
+		}
 	}
 
 	func signOut() {
@@ -238,8 +277,10 @@ final class AppleAccountSigningManager: ObservableObject {
 		account = nil
 		challenge = nil
 		certificateError = nil
+		pendingUDID = nil
 		anisette.invalidateIdentity()
 		UserDefaults.standard.removeObject(forKey: _key)
+		UserDefaults.standard.removeObject(forKey: _pendingUDIDKey)
 	}
 
 	// MARK: - Certificate

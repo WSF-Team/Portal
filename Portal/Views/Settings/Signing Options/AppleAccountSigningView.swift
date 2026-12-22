@@ -29,19 +29,28 @@ struct AppleAccountSigningView: View {
 			if _manager.isSignedIn {
 				_accountSection
 				_teamSection
-				_deviceSection
 				_certificateSection
 				_automaticCertificatesSection
 				_signOutSection
 			} else {
 				_signInSection
-				_deviceSection
 			}
-
+			
+			_deviceSection
 			_creditsSection
 		}
 		.onAppear {
-			_udid = _manager.account?.deviceUDID ?? AppleAccountSigningManager.deviceUDID() ?? ""
+			_udid = _manager.account?.deviceUDID ?? _manager.pendingUDID ?? AppleAccountSigningManager.deviceUDID() ?? ""
+		}
+		.onChange(of: _manager.account?.deviceUDID) { newValue in
+			if let udid = newValue, !udid.isEmpty {
+				_udid = udid
+			}
+		}
+		.onChange(of: _manager.pendingUDID) { newValue in
+			if let udid = newValue, !udid.isEmpty {
+				_udid = udid
+			}
 		}
 		.onChange(of: _manager.challenge != nil) { needsCode in
 			if needsCode {
@@ -235,8 +244,9 @@ extension AppleAccountSigningView {
 	@ViewBuilder
 	private var _deviceSection: some View {
 		let storedUDID = _manager.account?.deviceUDID
+		let pendingUDID = _manager.pendingUDID
 		let automaticUDID = AppleAccountSigningManager.deviceUDID()
-		let udid = (storedUDID?.isEmpty == false ? storedUDID : automaticUDID) ?? ""
+		let udid = (storedUDID?.isEmpty == false ? storedUDID : (pendingUDID?.isEmpty == false ? pendingUDID : automaticUDID)) ?? ""
 
 		NBSection(.localized("Device")) {
 			if udid.isEmpty {
@@ -251,6 +261,12 @@ extension AppleAccountSigningView {
 					_saveUDID()
 				}
 				.disabled(_udid.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+				
+				if !_manager.isSignedIn {
+					Text(.localized("This UDID will be saved and used when you sign in."))
+						.font(.caption)
+						.foregroundStyle(.secondary)
+				}
 			} else {
 				LabeledContent(.localized("Device UDID")) {
 					Text(udid)
@@ -261,6 +277,8 @@ extension AppleAccountSigningView {
 		} footer: {
 			if udid.isEmpty {
 				Text(.localized("Portal couldn't read this device's UDID. Enter it manually — once a UDID is added, it can't be edited for this device."))
+			} else if !_manager.isSignedIn {
+				Text(.localized("This UDID will be saved permanently when you sign in with your Apple Account."))
 			} else {
 				Text(.localized("Apple puts this device's UDID in the provisioning profile. It is read from Portal's own profile when it can be."))
 			}
@@ -377,6 +395,18 @@ extension AppleAccountSigningView {
 
 	private func _saveUDID() {
 		_manager.setDeviceUDID(_udid)
+		// Show feedback based on sign-in state
+		if _manager.isSignedIn {
+			UIAlertController.showAlertWithOk(
+				title: .localized("UDID Saved"),
+				message: .localized("Device UDID has been saved permanently.")
+			)
+		} else {
+			UIAlertController.showAlertWithOk(
+				title: .localized("UDID Saved"),
+				message: .localized("Device UDID will be saved when you sign in with your Apple Account.")
+			)
+		}
 	}
 
 	private func _run(_ action: @escaping () async throws -> Void) {
