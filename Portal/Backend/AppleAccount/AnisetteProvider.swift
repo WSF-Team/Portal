@@ -61,16 +61,16 @@ final class AnisetteProvider {
 	/// Servers known to run a library Apple still accepts a sign-in through,
 	/// most likely to work first. The pool picks a server for each identity.
 	static let servers: [(name: String, url: String)] = [
-		("lillq (pool)", "https://anisette.lillq.me"),
+		("SideStore (New)", "https://new.ani.sidestore.io"),
 		("StikStore (Mac ADI)", "https://ani3.stikstore.app"),
 		("StikStore 2 (Mac ADI)", "https://ani2.stikstore.app"),
 		("iLoader (Mac ADI)", "https://ani.iloader.app"),
-		("SideStore (New)", "https://new.ani.sidestore.io"),
 		("jkcoxson (Mac ADI)", "https://mac-ani.jkcoxson.com"),
-		("SideStore", "https://ani.sidestore.io")
+		("SideStore", "https://ani.sidestore.io"),
+		("lillq (pool)", "https://anisette.lillq.me")
 	]
 
-	static let defaultServerURL = "https://anisette.lillq.me"
+	static let defaultServerURL = "https://new.ani.sidestore.io"
 
 	private static let identityKey = "portal.anisette.identity"
 
@@ -417,7 +417,7 @@ extension AnisetteProvider {
 // MARK: - URL bag
 
 /// GrandSlam's URL bag: the addresses sign-in and provisioning live at.
-private enum URLBag {
+enum URLBag {
 	static let lookup = "https://gsa.apple.com/grandslam/GsService2/lookup"
 
 	/// The addresses GrandSlam hands out, keyed as Apple names them.

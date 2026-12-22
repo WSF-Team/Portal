@@ -13,7 +13,6 @@ import Foundation
 enum AppleAccountTokenRefresher {
 	static let app = "com.apple.gs.xcode.auth"
 
-	private static let serviceURL = URL(string: "https://gsa.apple.com/grandslam/GsService2")!
 	static let expiredMessage = "Your Apple session has expired. Sign out, then sign in again with your Apple Account."
 
 	/// Asks Apple for a new developer token and returns the session with it.
@@ -43,6 +42,17 @@ enum AppleAccountTokenRefresher {
 				"u": session.adsid
 			]
 		]
+
+		// Use the URL bag to get the correct gsService endpoint, like the initial sign-in does
+		let urlBag = try await URLBag.fetch(
+			client: AppleAccountClientInfo.resolved(
+				clientInfo: anisetteData.clientInfo,
+				userAgent: anisetteData.userAgent
+			)
+		)
+		guard let gsServiceURL = urlBag["gsService"], let serviceURL = URL(string: gsServiceURL) else {
+			throw AppleAccountError.developer("Apple's sign-in lookup did not include gsService.")
+		}
 
 		var request = AppleAccountHTTP.post(
 			serviceURL,
