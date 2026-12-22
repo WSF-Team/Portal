@@ -56,10 +56,10 @@ cd Portal
 open Portal.xcworkspace
 ```
 
-Build an unsigned `.ipa` from the command line with Make.
+Build an unsigned `.ipa` from the command line with the build script.
 
 ```sh
-make iphoneos
+./build-ipa.sh
 ```
 
 The package is written to `packages/Portal.ipa`.

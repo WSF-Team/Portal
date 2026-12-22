@@ -102,7 +102,7 @@ enum PortalBackupManager {
 			defaults.removeObject(forKey: key)
 		}
 		defaults.removeObject(forKey: "portal.selectedCert")
-		defaults.removeObject(forKey: AppleIDSigningManager.automaticCertificatesKey)
+		defaults.removeObject(forKey: AppleAccountSigningManager.automaticCertificatesKey)
 		for (key, value) in manifest.settings {
 			defaults.set(value.foundationValue, forKey: key)
 		}
@@ -135,7 +135,7 @@ enum PortalBackupManager {
 		let defaults = UserDefaults.standard.dictionaryRepresentation()
 		let settings = defaults.compactMapValues(PortalBackupValue.init(settingValue:))
 			.filter { key, _ in
-				key.hasPrefix("Portal.") || key == "portal.selectedCert" || key == AppleIDSigningManager.automaticCertificatesKey
+				key.hasPrefix("Portal.") || key == "portal.selectedCert" || key == AppleAccountSigningManager.automaticCertificatesKey
 			}
 		return PortalBackupManifest(formatVersion: 1, createdAt: Date(), appVersion: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "unknown", records: records, settings: settings)
 	}
@@ -270,7 +270,7 @@ private enum PortalBackupValue: Codable, Sendable {
 	
 	func managedObjectValue(for type: NSAttributeType) -> Any {
 		if type == .URIAttributeType, case .url(let value) = self { return URL(string: value) ?? URL(fileURLWithPath: value) }
-		switch self {
+		return switch self {
 		case .string(let value): value
 		case .number(let value): NSNumber(value: value)
 		case .boolean(let value): NSNumber(value: value)

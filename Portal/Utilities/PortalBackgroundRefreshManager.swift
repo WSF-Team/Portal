@@ -43,7 +43,7 @@ final class PortalBackgroundRefreshManager {
 			}
 			if settings.automaticUpdateChecksEnabled {
 				let (sources, apps) = await MainActor.run {
-					(Storage.shared.getSources(), Storage.shared.getAllApps())
+					(Storage.shared.getSources(), Storage.shared.getApps())
 				}
 				await UpdateManager.shared.checkForUpdates(sources: sources, localApps: apps)
 				await PortalUpdateChecker.shared.checkForUpdate()

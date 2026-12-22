@@ -16,8 +16,7 @@ struct PortalActivityAttributes: ActivityAttributes {
 @MainActor
 final class PortalLiveActivityManager {
 	static let shared = PortalLiveActivityManager()
-	@available(iOS 16.1, *)
-	private var activities: [String: Activity<PortalActivityAttributes>] = [:]
+	private var activities: [String: Any] = [:]
 	
 	private init() {}
 	
@@ -36,13 +35,13 @@ final class PortalLiveActivityManager {
 	}
 	
 	func update(downloadID: String, progress: Double, status: String = "Downloading") async {
-		guard #available(iOS 16.1, *), let activity = activities[downloadID] else { return }
+		guard #available(iOS 16.1, *), let activity = activities[downloadID] as? Activity<PortalActivityAttributes> else { return }
 		let state = PortalActivityAttributes.ContentState(title: activity.contentState.title, progress: min(max(progress, 0), 1), status: status)
 		await activity.update(using: state)
 	}
 	
 	func finish(downloadID: String, succeeded: Bool) async {
-		guard #available(iOS 16.1, *), let activity = activities.removeValue(forKey: downloadID) else { return }
+		guard #available(iOS 16.1, *), let activity = activities.removeValue(forKey: downloadID) as? Activity<PortalActivityAttributes> else { return }
 		let state = PortalActivityAttributes.ContentState(title: activity.contentState.title, progress: succeeded ? 1 : activity.contentState.progress, status: succeeded ? "Ready" : "Stopped")
 		await activity.end(using: state, dismissalPolicy: .after(Date().addingTimeInterval(8)))
 	}

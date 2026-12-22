@@ -594,7 +594,7 @@ private struct FileBrowserView: View {
 	
 	private func _symbol(for item: ManagedFile) -> String {
 		if item.isDirectory { return item.fileExtension == "app" ? "app.badge" : "folder.fill" }
-		switch item.fileExtension {
+		return switch item.fileExtension {
 		case "zip", "ipa", "tipa", "deb": "doc.zipper"
 		case "p12", "mobileprovision": "checkmark.seal"
 		case "pdf": "doc.richtext"
