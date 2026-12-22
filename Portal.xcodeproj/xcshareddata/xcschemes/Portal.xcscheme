@@ -22,20 +22,6 @@
                ReferencedContainer = "container:Portal.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
-         <BuildActionEntry
-            buildForTesting = "YES"
-            buildForRunning = "YES"
-            buildForProfiling = "YES"
-            buildForArchiving = "YES"
-            buildForAnalyzing = "YES">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "077A517A7F9F650EF5C4FE2C"
-               BuildableName = "PortalLiveActivity.appex"
-               BlueprintName = "PortalLiveActivity"
-               ReferencedContainer = "container:Portal.xcodeproj">
-            </BuildableReference>
-         </BuildActionEntry>
       </BuildActionEntries>
    </BuildAction>
    <TestAction

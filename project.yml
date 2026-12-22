@@ -42,7 +42,6 @@ targets:
           - Supporting Files/Portal.entitlements
           - Supporting Files/Portal-Bridging-Header.h
     dependencies:
-      - target: PortalLiveActivity
       - package: NimbleKit
         product: NimbleExtensions
       - package: NimbleKit
@@ -114,11 +113,11 @@ targets:
           SWIFT_EMIT_LOC_STRINGS: NO
           SWIFT_OPTIMIZATION_LEVEL: -Onone
         Release:
-          CODE_SIGN_IDENTITY: ""
-          CODE_SIGN_STYLE: Manual
+          CODE_SIGN_IDENTITY: Apple Development
+          CODE_SIGN_STYLE: Automatic
           DEAD_CODE_STRIPPING: YES
           DEPLOYMENT_POSTPROCESSING: YES
-          DEVELOPMENT_TEAM: ""
+          DEVELOPMENT_TEAM: 3Z586KMX37
           MARKETING_VERSION: 1.2.0
           STRIPFLAGS: -rSTx
           SWIFT_ACTIVE_COMPILATION_CONDITIONS: ""
@@ -129,15 +128,20 @@ targets:
     deploymentTarget: "16.1"
     sources:
       - path: Portal/PortalLiveActivity
+        excludes:
+          - Info.plist
+    configFiles:
+      Debug: Portal.xcconfig
+      Release: Portal.xcconfig
     settings:
       base:
         APPLICATION_EXTENSION_API_ONLY: YES
         CODE_SIGN_STYLE: Automatic
         GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_FILE: Portal/PortalLiveActivity/Info.plist
         INFOPLIST_KEY_CFBundleDisplayName: PortalLiveActivity
-        INFOPLIST_KEY_NSExtensionPointIdentifier: com.apple.widgetkit-extension
         IPHONEOS_DEPLOYMENT_TARGET: "16.1"
-        PRODUCT_BUNDLE_IDENTIFIER: com.wsfteam.portal.liveactivity
+        PRODUCT_BUNDLE_IDENTIFIER: $(PORTAL_PRODUCT_BUNDLE_IDENTIFIER)$(PORTAL_DISAMBIGUATOR).liveactivity
         PRODUCT_NAME: $(TARGET_NAME)
         SKIP_INSTALL: YES
         SUPPORTED_PLATFORMS: iphoneos iphonesimulator
@@ -148,16 +152,15 @@ targets:
           CODE_SIGN_IDENTITY: Apple Development
           DEVELOPMENT_TEAM: 3Z586KMX37
         Release:
-          CODE_SIGN_IDENTITY: ""
-          CODE_SIGN_STYLE: Manual
-          DEVELOPMENT_TEAM: ""
+          CODE_SIGN_IDENTITY: Apple Development
+          CODE_SIGN_STYLE: Automatic
+          DEVELOPMENT_TEAM: 3Z586KMX37
 
 schemes:
   Portal:
     build:
       targets:
         Portal: all
-        PortalLiveActivity: all
     run:
       config: Debug
     archive:

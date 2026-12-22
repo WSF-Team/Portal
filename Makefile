@@ -45,8 +45,8 @@ $(PLATFORMS): deps
 	mkdir -p _build/Payload
 	cp -R _build/Applications/*.app _build/Payload/Portal.app
 	chmod -R 0755 _build/Payload/Portal.app
-	codesign --force --sign - --timestamp=none _build/Payload/Portal.app
 	cp deps/* _build/Payload/Portal.app/ || true
+	codesign --force --sign - --timestamp=none _build/Payload/Portal.app
 
 	mkdir -p packages
 
