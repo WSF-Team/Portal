@@ -249,7 +249,7 @@ extension AppleAccountSigningView {
 		let udid = (storedUDID?.isEmpty == false ? storedUDID : (pendingUDID?.isEmpty == false ? pendingUDID : automaticUDID)) ?? ""
 
 		NBSection(.localized("Device")) {
-			if udid.isEmpty {
+			if udid.isEmpty || !_manager.isSignedIn {
 				TextField(.localized("UDID"), text: $_udid)
 					.font(.system(.footnote, design: .monospaced))
 					.textInputAutocapitalization(.characters)
@@ -261,7 +261,7 @@ extension AppleAccountSigningView {
 					_saveUDID()
 				}
 				.disabled(_udid.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-				
+
 				if !_manager.isSignedIn {
 					Text(.localized("This UDID will be saved and used when you sign in."))
 						.font(.caption)

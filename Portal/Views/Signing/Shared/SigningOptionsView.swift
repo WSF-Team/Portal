@@ -6,6 +6,7 @@ struct SigningOptionsView: View {
 	@Binding var options: Options
 	var temporaryOptions: Options?
 	@StateObject private var _runtimeAssets = LegacyRuntimeAssetsModel()
+	@State private var _assetError: String?
 	
 	var body: some View {
 		if (temporaryOptions == nil) {
@@ -99,22 +100,28 @@ struct SigningOptionsView: View {
 						Text(.localized("Installing Assets..."))
 							.foregroundStyle(.secondary)
 					}
-				} else if let error = _runtimeAssets.error {
-					VStack(alignment: .leading, spacing: 6) {
-						Label(error, systemImage: "exclamationmark.triangle.fill")
-							.font(.footnote)
-							.foregroundStyle(.red)
-						Button(.localized("Retry")) {
-							_runtimeAssets.installIfNeeded()
-						}
-						.font(.footnote)
-					}
 				}
 			}
 			.onAppear {
 				if options.legacyAppSupport {
 					_runtimeAssets.installIfNeeded()
 				}
+			}
+			.onChange(of: _runtimeAssets.error) { error in
+				if let error {
+					_assetError = error
+				}
+			}
+			.alert(.localized("Legacy App Support"), isPresented: Binding(
+				get: { _assetError != nil },
+				set: { if !$0 { _assetError = nil } }
+			)) {
+				Button(.localized("Retry")) {
+					_runtimeAssets.installIfNeeded()
+				}
+				Button(.localized("OK"), role: .cancel) {}
+			} message: {
+				Text(_assetError ?? "")
 			}
 		}
 
@@ -260,6 +267,42 @@ struct SigningOptionsView: View {
 				}
 			} icon: {
 				Image(systemName: systemImage)
+			}
+		}
+	}
+}
+
+/// Downloads the LegacyKit runtime assets when Legacy App Support is enabled.
+@MainActor
+final class LegacyRuntimeAssetsModel: ObservableObject {
+	@Published private(set) var isInstalling = false
+	@Published private(set) var isInstalled = LegacyRuntimeInstaller.isInstalled
+	@Published private(set) var progress: Double = 0
+	@Published var error: String?
+
+	private var installTask: Task<Void, Never>?
+
+	/// Starts the runtime assets download if they are not installed yet.
+	func installIfNeeded() {
+		guard !isInstalled, !isInstalling else { return }
+		error = nil
+		progress = 0
+		isInstalling = true
+		installTask = Task { [weak self] in
+			do {
+				try await LegacyRuntimeInstaller.installIfNeeded { value in
+					Task { @MainActor in self?.progress = value }
+				}
+				await MainActor.run {
+					self?.isInstalled = LegacyRuntimeInstaller.isInstalled
+					self?.progress = 1
+					self?.isInstalling = false
+				}
+			} catch {
+				await MainActor.run {
+					self?.error = error.localizedDescription
+					self?.isInstalling = false
+				}
 			}
 		}
 	}

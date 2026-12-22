@@ -252,12 +252,6 @@ extension SigningView {
 						options: $_temporaryOptions
 					)
 				}
-				
-				if _temporaryOptions.legacyAppSupport {
-					NavigationLink("Legacy Compatibility") {
-						LegacyCompatibilityView(app: app)
-					}
-				}
 			}
 			
 			NavigationLink(.localized("Properties")) {
