@@ -13,7 +13,7 @@ import Foundation
 enum AppleAccountTokenRefresher {
 	static let app = "com.apple.gs.xcode.auth"
 
-	private static let serviceURL = URL(string: "https://gsa.apple.com/grandslams/GsService2")!
+	private static let serviceURL = URL(string: "https://gsa.apple.com/grandslam/GsService2")!
 	static let expiredMessage = "Your Apple session has expired. Sign out, then sign in again with your Apple Account."
 
 	/// Asks Apple for a new developer token and returns the session with it.
