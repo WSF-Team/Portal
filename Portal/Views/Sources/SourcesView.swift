@@ -80,7 +80,6 @@ struct SourcesView: View {
 					}
 				}
 			}
-			.searchable(text: $_searchText, placement: .platform(), prompt: "")
 			.overlay {
 				if _filteredSources.isEmpty {
 					if #available(iOS 17, *) {

@@ -87,7 +87,6 @@ struct LibraryView: View {
 					}
 				}
 			}
-			.searchable(text: $_searchText, placement: .platform(), prompt: "")
 			.safeAreaInset(edge: .top) {
 				Picker("", selection: $_selectedScope) {
 					ForEach(Scope.allCases, id: \.displayName) { scope in
