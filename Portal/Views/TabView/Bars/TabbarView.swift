@@ -3,10 +3,10 @@ import SwiftUI
 struct TabbarView: View {
 	@AppStorage("Portal.hideTabLabels") private var _hideTabLabels: Bool = false
 	@StateObject private var _tabPreferences = TabBarPreferences.shared
-	@State private var selectedTab: TabEnum = .sources
+	@State private var selectedTab: TabEnum = .home
 
 	private var _tabs: [TabEnum] {
-		TabEnum.visibleTabs(hidden: _tabPreferences.hiddenTabs)
+		TabEnum.visibleTabs(hidden: _tabPreferences.hiddenTabs, order: _tabPreferences.tabOrder)
 	}
 
 	var body: some View {

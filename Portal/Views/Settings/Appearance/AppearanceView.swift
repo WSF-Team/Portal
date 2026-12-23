@@ -68,7 +68,7 @@ struct AppearanceView: View {
 					Label(.localized("Customize Tab Bar"), systemImage: "rectangle.split.3x1")
 				}
 			} footer: {
-				Text("Choose which tabs are shown. Settings and at least one other tab are always shown.")
+				Text("Choose which tabs are shown and reorder them. Settings and at least one other tab are always shown.")
 			}
 			
 			if #available(iOS 18.0, *) {
@@ -100,7 +100,7 @@ struct CustomizeTabBarView: View {
 	var body: some View {
 		List {
 			Section {
-				ForEach(TabEnum.allCases, id: \.self) { tab in
+				ForEach(_preferences.tabOrder, id: \.self) { tab in
 					HStack(spacing: 12) {
 						Image(systemName: tab.icon)
 							.frame(width: 26)
@@ -121,11 +121,17 @@ struct CustomizeTabBarView: View {
 						}
 					}
 				}
+				.onMove { source, destination in
+					_preferences.move(from: source, to: destination)
+				}
 			} footer: {
-				Text("Settings and at least one other tab are always shown, so the tab bar has two items or more. The default tabs are Sources, Library and Settings.")
+				Text("Tap Edit, then drag the rows to change the tab order. Settings is always shown, and at least one other tab is kept visible.")
 			}
 		}
 		.navigationTitle("Customize Tab Bar")
 		.navigationBarTitleDisplayMode(.inline)
+		.toolbar {
+			EditButton()
+		}
 	}
 }

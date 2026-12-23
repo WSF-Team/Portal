@@ -32,7 +32,7 @@ struct ExtendedTabbarView: View {
 		
 	var body: some View {
 		TabView {
-			ForEach(TabEnum.visibleTabs(hidden: _tabPreferences.hiddenTabs), id: \.hashValue) { tab in
+			ForEach(TabEnum.visibleTabs(hidden: _tabPreferences.hiddenTabs, order: _tabPreferences.tabOrder), id: \.hashValue) { tab in
 				Tab(
 					_hideTabLabels && horizontalSizeClass == .compact ? "" : tab.title,
 					systemImage: tab.icon

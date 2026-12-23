@@ -38,16 +38,6 @@ private enum FilesSortOption: String, CaseIterable, Identifiable {
 	var title: String { rawValue.capitalized }
 }
 
-struct FilesView: View {
-	var body: some View {
-		NavigationStack {
-			FileBrowserView(directory: URL.documentsDirectory)
-				.navigationTitle("Files")
-				.navigationBarTitleDisplayMode(.inline)
-		}
-	}
-}
-
 struct FileBrowserView: View {
 	let directory: URL
 	@State private var items = [ManagedFile]()

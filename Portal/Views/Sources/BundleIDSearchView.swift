@@ -52,13 +52,6 @@ struct BundleIDSearchView: View {
 			}
 			
 			if let result = _result {
-				Section {
-					Button {
-						_result = nil
-					} label: {
-						Label(.localized("Back to Results"), systemImage: "chevron.left")
-					}
-				}
 				_resultContent(result)
 			} else if !_results.isEmpty {
 				NBSection(.localized("Results")) {
@@ -75,6 +68,19 @@ struct BundleIDSearchView: View {
 		}
 		.navigationTitle(.localized("Search Bundle ID"))
 		.navigationBarTitleDisplayMode(.inline)
+		.navigationBarBackButtonHidden(_result != nil)
+		.toolbar {
+			if _result != nil {
+				ToolbarItem(placement: .topBarLeading) {
+					Button {
+						withAnimation(.default) { _result = nil }
+					} label: {
+						Image(systemName: "chevron.left")
+					}
+					.accessibilityLabel(.localized("Back to Results"))
+				}
+			}
+		}
 		.animation(.default, value: _results.count)
 		.animation(.default, value: _result?.trackId)
 		.animation(.default, value: _errorMessage)
