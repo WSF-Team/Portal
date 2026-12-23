@@ -281,6 +281,8 @@ struct FileBrowserView: View {
 		.fullScreenCover(item: $editor) { target in
 			switch target.kind {
 			case .text: ManagedTextEditor(fileURL: target.url, isPropertyList: false)
+			case .markdown: MarkdownEditorView(fileURL: target.url)
+			case .markdownPreview: MarkdownEditorView(fileURL: target.url, initialMode: .preview)
 			case .propertyList: ManagedTextEditor(fileURL: target.url, isPropertyList: true)
 			case .hexadecimal: ManagedHexViewer(fileURL: target.url)
 			}
@@ -330,9 +332,14 @@ struct FileBrowserView: View {
 	@ViewBuilder
 	private func _fileActions(_ item: ManagedFile) -> some View {
 		if !item.isDirectory {
-			Button { previewURL = item.url } label: { Label("Preview", systemImage: "eye") }
-			if _isTextFile(item) {
-				Button { editor = ManagedFileEditor(kind: .text, url: item.url) } label: { Label("Text Editor", systemImage: "doc.plaintext") }
+			if _isMarkdownFile(item) {
+				Button { editor = ManagedFileEditor(kind: .markdownPreview, url: item.url) } label: { Label("Preview", systemImage: "eye") }
+				Button { editor = ManagedFileEditor(kind: .markdown, url: item.url) } label: { Label("Markdown", systemImage: "textformat") }
+			} else {
+				Button { previewURL = item.url } label: { Label("Preview", systemImage: "eye") }
+				if _isTextFile(item) {
+					Button { editor = ManagedFileEditor(kind: .text, url: item.url) } label: { Label("Text Editor", systemImage: "doc.plaintext") }
+				}
 			}
 			if item.fileExtension == "plist" {
 				Button { editor = ManagedFileEditor(kind: .propertyList, url: item.url) } label: { Label("Plist Editor", systemImage: "list.bullet.rectangle") }
@@ -598,8 +605,12 @@ struct FileBrowserView: View {
 			: String(folder.path.dropFirst(documentsRoot.path.count + 1))
 	}
 	
+	private func _isMarkdownFile(_ item: ManagedFile) -> Bool {
+		["md", "markdown", "mdown", "mkd"].contains(item.fileExtension)
+	}
+	
 	private func _isTextFile(_ item: ManagedFile) -> Bool {
-		["txt", "md", "json", "xml", "html", "css", "js", "ts", "swift", "c", "cpp", "h", "m", "mm", "py", "rb", "sh", "yml", "yaml"].contains(item.fileExtension)
+		["txt", "json", "xml", "html", "css", "js", "ts", "swift", "c", "cpp", "h", "m", "mm", "py", "rb", "sh", "yml", "yaml"].contains(item.fileExtension)
 	}
 	
 	private func _symbol(for item: ManagedFile) -> String {
@@ -609,7 +620,8 @@ struct FileBrowserView: View {
 		case "p12", "mobileprovision": "checkmark.seal"
 		case "pdf": "doc.richtext"
 		case "png", "jpg", "jpeg", "gif", "bmp", "heic", "tiff": "photo"
-		case "txt", "md", "json", "xml", "html", "css", "js", "swift", "plist": "doc.text"
+		case "md", "markdown", "mdown", "mkd": "textformat"
+		case "txt", "json", "xml", "html", "css", "js", "swift", "plist": "doc.text"
 		default: "doc"
 		}
 	}

@@ -4,6 +4,8 @@ import SwiftUI
 struct ManagedFileEditor: Identifiable {
 	enum Kind: String {
 		case text
+		case markdown
+		case markdownPreview
 		case propertyList
 		case hexadecimal
 	}
