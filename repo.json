@@ -35,10 +35,10 @@
         {
           "version": "1.2.2",
           "buildVersion": "1.2.2",
-          "date": "2026-12-23T04:21:30Z",
+          "date": "2026-12-23T04:45:39Z",
           "localizedDescription": "- Fixed a random crash when starting signing.\n- Added an in-app Logs screen with JSON and plist export.\n- Added a Files tab, App Store availability info and download badges.",
           "downloadURL": "https://github.com/WSF-Team/Portal/releases/download/1.2.2/Portal.ipa",
-          "size": 16987141,
+          "size": 17099038,
           "minOSVersion": "16.0"
         }
       ],
@@ -47,10 +47,10 @@
         "privacy": {}
       },
       "version": "1.2.2",
-      "versionDate": "2026-12-23T04:21:30Z",
+      "versionDate": "2026-12-23T04:45:39Z",
       "versionDescription": "- Fixed a random crash when starting signing.\n- Added an in-app Logs screen with JSON and plist export.\n- Added a Files tab, App Store availability info and download badges.",
       "downloadURL": "https://github.com/WSF-Team/Portal/releases/download/1.2.2/Portal.ipa",
-      "size": 16987141
+      "size": 17099038
     }
   ],
   "news": [
