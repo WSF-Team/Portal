@@ -4,6 +4,7 @@ import UniformTypeIdentifiers
 import QuickLook
 import UIKit
 import NimbleExtensions
+import NimbleViews
 import Zip
 import SWCompression
 
@@ -182,7 +183,16 @@ struct FileBrowserView: View {
 			if isWorking { ProgressView().padding(24).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14)) }
 		}
 		.onAppear(perform: _reload)
-		.fileImporter(isPresented: $isImporting, allowedContentTypes: [.item], allowsMultipleSelection: true, onCompletion: _importFiles)
+		.sheet(isPresented: $isImporting) {
+			FileImporterRepresentableView(
+				allowedContentTypes: [.item],
+				allowsMultipleSelection: true,
+				onDocumentsPicked: { urls in
+					_importFiles(.success(urls))
+				}
+			)
+			.ignoresSafeArea()
+		}
 		.alert("New Folder", isPresented: $isCreatingFolder) {
 			TextField("Folder name", text: $folderName)
 			Button("Create", action: _createFolder)

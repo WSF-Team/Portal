@@ -1,6 +1,7 @@
 import SwiftUI
 import UniformTypeIdentifiers
 import MultipeerConnectivity
+import NimbleViews
 
 struct BackupRestoreView: View {
 	@StateObject private var _deviceShare = PortalDeviceShareService.shared
@@ -44,7 +45,15 @@ struct BackupRestoreView: View {
 			}
 		}
 		.navigationTitle("Backup & Restore")
-		.fileImporter(isPresented: $_showFileImporter, allowedContentTypes: [.zip], allowsMultipleSelection: false, onCompletion: _selectedBackupFile)
+		.sheet(isPresented: $_showFileImporter) {
+			FileImporterRepresentableView(
+				allowedContentTypes: [.zip],
+				onDocumentsPicked: { urls in
+					_selectedBackupFile(.success(urls))
+				}
+			)
+			.ignoresSafeArea()
+		}
 		.sheet(isPresented: $_showExportPassword) { _passwordSheet(title: "Protect Backup", prompt: "Create a password for this backup.", password: $_exportPassword, actionTitle: "Create") { _createBackup(password: _exportPassword) } }
 		.sheet(isPresented: $_showRestorePassword) { _passwordSheet(title: "Unlock Backup", prompt: "Enter the password used when this backup was created.", password: $_restorePassword, actionTitle: "Continue") { _showRestorePassword = false; _showRestoreConfirmation = true } }
 		.sheet(isPresented: $_showDeviceShare) {

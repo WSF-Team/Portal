@@ -62,6 +62,13 @@ struct AppearanceView: View {
 			
 			Section {
 				Toggle(.localized("Hide Tab Labels"), isOn: $_hideTabLabels)
+				NavigationLink {
+					CustomizeTabBarView()
+				} label: {
+					Label(.localized("Customize Tab Bar"), systemImage: "rectangle.split.3x1")
+				}
+			} footer: {
+				Text("Choose which tabs are shown. Settings and at least one other tab are always shown.")
 			}
 			
 			if #available(iOS 18.0, *) {
@@ -84,5 +91,41 @@ struct AppearanceView: View {
 		.sheet(isPresented: $_isShowingLanguagePicker) {
 			LanguagePickerView()
 		}
+	}
+}
+
+struct CustomizeTabBarView: View {
+	@StateObject private var _preferences = TabBarPreferences.shared
+
+	var body: some View {
+		List {
+			Section {
+				ForEach(TabEnum.allCases, id: \.self) { tab in
+					HStack(spacing: 12) {
+						Image(systemName: tab.icon)
+							.frame(width: 26)
+							.foregroundStyle(Color.accentColor)
+						Text(tab.title)
+						Spacer()
+						if tab == TabBarPreferences.lockedTab {
+							Text("Always Shown")
+								.font(.caption)
+								.foregroundStyle(.secondary)
+						} else {
+							Toggle("", isOn: Binding(
+								get: { _preferences.isVisible(tab) },
+								set: { _preferences.setVisible($0, for: tab) }
+							))
+							.labelsHidden()
+							.disabled(_preferences.isVisible(tab) && _preferences.visibleOtherTabCount() <= 1)
+						}
+					}
+				}
+			} footer: {
+				Text("Settings and at least one other tab are always shown, so the tab bar has two items or more. The default tabs are Sources, Library and Settings.")
+			}
+		}
+		.navigationTitle("Customize Tab Bar")
+		.navigationBarTitleDisplayMode(.inline)
 	}
 }

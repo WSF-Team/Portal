@@ -7,6 +7,7 @@ struct ExtendedTabbarView: View {
 	@AppStorage("Portal.tabCustomization") var customization = TabViewCustomization()
 	@AppStorage("Portal.hideTabLabels") private var _hideTabLabels: Bool = false
 	@StateObject var viewModel = SourcesViewModel.shared
+	@StateObject private var _tabPreferences = TabBarPreferences.shared
 	
 	@State private var _isAddingPresenting = false
 	
@@ -31,23 +32,13 @@ struct ExtendedTabbarView: View {
 		
 	var body: some View {
 		TabView {
-			ForEach(TabEnum.defaultTabs, id: \.hashValue) { tab in
+			ForEach(TabEnum.visibleTabs(hidden: _tabPreferences.hiddenTabs), id: \.hashValue) { tab in
 				Tab(
 					_hideTabLabels && horizontalSizeClass == .compact ? "" : tab.title,
 					systemImage: tab.icon
 				) {
 					TabEnum.view(for: tab)
 				}
-			}
-			
-			ForEach(TabEnum.customizableTabs, id: \.hashValue) { tab in
-				Tab(tab.title, systemImage: tab.icon) {
-					TabEnum.view(for: tab)
-				}
-				.customizationID("tab.\(tab.rawValue)")
-				.defaultVisibility(.hidden, for: .tabBar)
-				.customizationBehavior(.reorderable, for: .tabBar, .sidebar)
-				.hidden(horizontalSizeClass == .compact)
 			}
 			
 			TabSection("Sources") {

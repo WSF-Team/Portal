@@ -2,11 +2,16 @@ import SwiftUI
 
 struct TabbarView: View {
 	@AppStorage("Portal.hideTabLabels") private var _hideTabLabels: Bool = false
-	@State private var selectedTab: TabEnum = .home
+	@StateObject private var _tabPreferences = TabBarPreferences.shared
+	@State private var selectedTab: TabEnum = .sources
+
+	private var _tabs: [TabEnum] {
+		TabEnum.visibleTabs(hidden: _tabPreferences.hiddenTabs)
+	}
 
 	var body: some View {
 		TabView(selection: $selectedTab) {
-			ForEach(TabEnum.defaultTabs, id: \.hashValue) { tab in
+			ForEach(_tabs, id: \.hashValue) { tab in
 				TabEnum.view(for: tab)
 					.tabItem {
 						if _hideTabLabels {
@@ -16,6 +21,16 @@ struct TabbarView: View {
 						}
 					}
 					.tag(tab)
+			}
+		}
+		.onAppear {
+			if !_tabs.contains(selectedTab) {
+				selectedTab = _tabs.first ?? .settings
+			}
+		}
+		.onChange(of: _tabPreferences.hiddenTabs) { _ in
+			if !_tabs.contains(selectedTab) {
+				selectedTab = _tabs.first ?? .settings
 			}
 		}
 	}
