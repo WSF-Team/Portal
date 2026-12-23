@@ -47,7 +47,7 @@ struct FilesView: View {
 	}
 }
 
-private struct FileBrowserView: View {
+struct FileBrowserView: View {
 	let directory: URL
 	@State private var items = [ManagedFile]()
 	@State private var searchText = ""

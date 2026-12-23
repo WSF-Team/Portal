@@ -2,7 +2,7 @@ import SwiftUI
 
 struct TabbarView: View {
 	@AppStorage("Portal.hideTabLabels") private var _hideTabLabels: Bool = false
-	@State private var selectedTab: TabEnum = .sources
+	@State private var selectedTab: TabEnum = .home
 
 	var body: some View {
 		TabView(selection: $selectedTab) {
