@@ -26,7 +26,7 @@ struct NotificationsView: View {
 						Task {
 							if _notificationManager.authorizationStatus == .denied {
 								if let url = URL(string: UIApplication.openSettingsURLString) {
-									UIApplication.shared.open(url)
+									await UIApplication.shared.open(url)
 								}
 							} else {
 								_ = try? await _notificationManager.requestAuthorization()
