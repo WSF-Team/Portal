@@ -50,20 +50,38 @@ enum FR {
 			let appName = app.name ?? "unknown"
 			LoggingManager.info("Preparing to sign \(appName) (\(app.identifier ?? "unknown"))", category: "Signing")
 			
-			guard let appSnapshot = SigningAppSnapshot(app: app) else {
-				let error = SigningFileHandlerError.appNotFound
-				LoggingManager.error(error, category: "Signing", context: "Signing failed")
-				completion(error)
-				return
-			}
+					guard let appSnapshot = SigningAppSnapshot(app: app) else {
+			let error = SigningFileHandlerError.appNotFound
+			LoggingManager.error(error, category: "Signing", context: "Signing failed")
+			completion(error)
+			return
+		}
 			let certificateSnapshot = certificate.flatMap { SigningCertificateSnapshot(cert: $0) }
+			
+			#if !targetEnvironment(macCatalyst)
+			if #available(iOS 16.1, *) {
+				_ = await PortalLiveActivityManager.shared.beginSigning(appID: appSnapshot.uuid, title: appName)
+			}
+			#endif
 			
 			let result: Result<SigningHandler.Result, Error> = await Task.detached(priority: .userInitiated) {
 				let handler = SigningHandler(app: appSnapshot, options: options, certificate: certificateSnapshot)
 				handler.appIcon = icon
+				handler.progressHandler = { progress, status in
+					#if !targetEnvironment(macCatalyst)
+					if #available(iOS 16.1, *) {
+						await PortalLiveActivityManager.shared.updateSigning(appID: appSnapshot.uuid, progress: progress, status: status)
+					}
+					#endif
+				}
 				
 				do {
 					try await handler.copy()
+					#if !targetEnvironment(macCatalyst)
+					if #available(iOS 16.1, *) {
+						await PortalLiveActivityManager.shared.updateSigning(appID: appSnapshot.uuid, progress: 0.15, status: "Preparing")
+					}
+					#endif
 					try await handler.modify()
 					let output = handler.output()
 					try? await handler.clean()
@@ -94,9 +112,33 @@ enum FR {
 					kind: .signed
 				)
 				LoggingManager.info("Signing finished for \(output.appName ?? appName)", category: "Signing")
+				#if !targetEnvironment(macCatalyst)
+				if #available(iOS 16.1, *) {
+					await PortalLiveActivityManager.shared.finishSigning(
+						appID: appSnapshot.uuid,
+						signedAppID: output.uuid,
+						title: output.appName ?? appName,
+						succeeded: true,
+						willInstall: options.post_installAppAfterSigned
+					)
+				}
+				#endif
+				PortalNotificationManager.shared.notifySigningCompleted(appName: output.appName ?? appName, appIdentifier: output.appIdentifier)
 				completion(nil)
 			case .failure(let error):
 				LoggingManager.error(error, category: "Signing", context: "Signing failed")
+				#if !targetEnvironment(macCatalyst)
+				if #available(iOS 16.1, *) {
+					await PortalLiveActivityManager.shared.finishSigning(
+						appID: appSnapshot.uuid,
+						signedAppID: nil,
+						title: appName,
+						succeeded: false,
+						willInstall: false
+					)
+				}
+				#endif
+				PortalNotificationManager.shared.notifySigningFailed(appName: appName, error: error.localizedDescription)
 				completion(error)
 			}
 		}

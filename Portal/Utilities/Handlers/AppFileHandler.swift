@@ -66,12 +66,15 @@ final class AppFileHandler: NSObject, @unchecked Sendable {
 									DispatchQueue.main.async {
 										download.unpackageProgress = progress
 										#if !targetEnvironment(macCatalyst)
-										Task { @MainActor in await PortalLiveActivityManager.shared.update(downloadID: download.id, progress: download.overallProgress, status: "Preparing") }
-										#endif
-										
-										#if !targetEnvironment(macCatalyst)
-										if #available(iOS 26.0, *) {
-											BackgroundTaskManager.shared.updateProgress(for: download.id, progress: download.overallProgress)
+										Task { @MainActor in
+											if #available(iOS 16.1, *) {
+												await PortalLiveActivityManager.shared.update(
+													downloadID: download.id,
+													progress: download.overallProgress,
+													status: "Preparing",
+													symbol: "shippingbox.fill"
+												)
+											}
 										}
 										#endif
 									}
@@ -179,6 +182,14 @@ final class AppFileHandler: NSObject, @unchecked Sendable {
 				kind: .imported,
 				provenance: sourceProvenance
 			)
+		}
+		
+		if let download = _download {
+			#if !targetEnvironment(macCatalyst)
+			if #available(iOS 16.1, *) {
+				await PortalLiveActivityManager.shared.importedAppIsReady(appID: _uuid, downloadID: download.id)
+			}
+			#endif
 		}
 	}
 	

@@ -23,6 +23,7 @@ final class SigningHandler: NSObject {
 	private let _uniqueWorkDir: URL
 	private let _certificate: SigningCertificateSnapshot?
 	var appIcon: UIImage?
+	var progressHandler: ((Double, String) async -> Void)?
 	
 	init(
 		app: SigningAppSnapshot,
@@ -57,6 +58,7 @@ final class SigningHandler: NSObject {
 			throw SigningFileHandlerError.appNotFound
 		}
 		
+		await progressHandler?(0.3, "Modifying")
 		let infoPlistURL = movedAppPath.appendingPathComponent("Info.plist")
 		guard
 			_fileManager.fileExists(atPath: infoPlistURL.path),
@@ -120,6 +122,7 @@ final class SigningHandler: NSObject {
 			try await _mergeEntitlements(for: signingAppPath, with: _options)
 		}
 
+		await progressHandler?(0.6, "Signing")
 		let handler = ZsignHandler(appUrl: signingAppPath, options: _options, certificate: _certificate)
 		try await handler.disinject()
 		
@@ -135,6 +138,7 @@ final class SigningHandler: NSObject {
 			throw SigningFileHandlerError.missingCertifcate
 		}
 		
+		await progressHandler?(0.85, "Finalizing")
 		try await self.move()
 		
 		if let error = handler.hadError {

@@ -1,7 +1,6 @@
 import Foundation
 import Combine
-import UIKit.UIImpactFeedbackGenerator
-import BackgroundTasks
+import UIKit
 
 class Download: Identifiable, @unchecked Sendable {
 	@Published var progress: Double = 0.0
@@ -43,19 +42,22 @@ class DownloadManager: NSObject, ObservableObject {
 	
 	@Published var downloads: [Download] = []
 	
+	/// Completion handler from `application(_:handleEventsForBackgroundURLSession:completionHandler:)`.
+	var backgroundSessionCompletionHandler: (() -> Void)?
+	
 	var manualDownloads: [Download] {
 		downloads.filter { isManualDownload($0.id) }
 	}
 	
 	private var _session: URLSession!
-	private var _cellularSettingsObservation: AnyCancellable?
+	private static let _backgroundMapKey = "Portal.backgroundDownloads"
 	
 	#if !targetEnvironment(macCatalyst)
 	private func _updateBackgroundAudioState() {
-		if #unavailable(iOS 26.0){
+		if #unavailable(iOS 26.0) {
 			if !downloads.isEmpty {
 				BackgroundAudioManager.shared.start()
-			} else  {
+			} else {
 				BackgroundAudioManager.shared.stop()
 			}
 		}
@@ -65,19 +67,57 @@ class DownloadManager: NSObject, ObservableObject {
 	override init() {
 		super.init()
 		_configureSession()
-		_cellularSettingsObservation = RefreshDownloadsSettings.shared.$allowsCellularDownloads
-			.dropFirst()
-			.sink { [weak self] _ in self?._configureSession() }
 	}
 	
 	private func _configureSession() {
-		let configuration = URLSessionConfiguration.default
-		configuration.allowsCellularAccess = RefreshDownloadsSettings.shared.allowsCellularDownloads
+		let identifier = "\(Bundle.main.bundleIdentifier ?? "com.wsfteam.portal").downloads"
+		let configuration = URLSessionConfiguration.background(withIdentifier: identifier)
+		configuration.sessionSendsLaunchEvents = true
+		configuration.isDiscretionary = false
 		configuration.waitsForConnectivity = true
-		if _session != nil {
-			_session.finishTasksAndInvalidate()
-		}
+		configuration.allowsCellularAccess = true
 		_session = URLSession(configuration: configuration, delegate: self, delegateQueue: nil)
+	}
+	
+	private func _request(for url: URL) -> URLRequest {
+		var request = URLRequest(url: url)
+		request.allowsCellularAccess = RefreshDownloadsSettings.shared.allowsCellularDownloads
+		return request
+	}
+	
+	// MARK: - Persisted download IDs
+	
+	private func _rememberDownload(_ download: Download) {
+		var map = UserDefaults.standard.dictionary(forKey: Self._backgroundMapKey) as? [String: String] ?? [:]
+		map[download.id] = download.url.absoluteString
+		UserDefaults.standard.set(map, forKey: Self._backgroundMapKey)
+	}
+	
+	private func _forgetDownload(id: String) {
+		var map = UserDefaults.standard.dictionary(forKey: Self._backgroundMapKey) as? [String: String] ?? [:]
+		map.removeValue(forKey: id)
+		UserDefaults.standard.set(map, forKey: Self._backgroundMapKey)
+	}
+	
+	private func _resolveDownload(for downloadTask: URLSessionDownloadTask) -> Download? {
+		if let existing = getDownloadTask(by: downloadTask) {
+			return existing
+		}
+		let stored = UserDefaults.standard.dictionary(forKey: Self._backgroundMapKey) as? [String: String] ?? [:]
+		let urlString = downloadTask.originalRequest?.url?.absoluteString
+		let storedID = stored.first(where: { $0.value == urlString })?.key
+		guard let url = downloadTask.originalRequest?.url ?? URL(string: stored[downloadTask.taskDescription ?? ""] ?? "") else {
+			return nil
+		}
+		let id = downloadTask.taskDescription ?? storedID ?? "PortalDownload_\(UUID().uuidString)"
+		if let existing = downloads.first(where: { $0.id == id }) {
+			existing.task = downloadTask
+			return existing
+		}
+		let download = Download(id: id, url: url)
+		download.task = downloadTask
+		downloads.append(download)
+		return download
 	}
 	
 	func startDownload(
@@ -95,21 +135,24 @@ class DownloadManager: NSObject, ObservableObject {
 		
 		let download = Download(id: id, url: url, sourceProvenance: sourceProvenance)
 		
-		let task = _session.downloadTask(with: url)
+		let task = _session.downloadTask(with: _request(for: url))
+		task.taskDescription = download.id
 		download.task = task
 		task.resume()
 		
 		downloads.append(download)
+		_rememberDownload(download)
 		#if !targetEnvironment(macCatalyst)
-		Task { @MainActor in await PortalLiveActivityManager.shared.start(downloadID: download.id, title: download.fileName) }
+		Task { @MainActor in
+			if #available(iOS 16.1, *) {
+				await PortalLiveActivityManager.shared.start(downloadID: download.id, title: download.fileName)
+			}
+		}
 		#endif
+		PortalNotificationManager.shared.notifyDownloadStarted(download.fileName)
 		
 		#if !targetEnvironment(macCatalyst)
-		if #available(iOS 26.0, *) {
-			BackgroundTaskManager.shared.startTask(for: id, filename: url.lastPathComponent)
-		} else {
-			_updateBackgroundAudioState()
-		}
+		_updateBackgroundAudioState()
 		#endif
 		
 		return download
@@ -132,16 +175,20 @@ class DownloadManager: NSObject, ObservableObject {
 	func resumeDownload(_ download: Download) {
 		if let resumeData = download.resumeData {
 			let task = _session.downloadTask(withResumeData: resumeData)
+			task.taskDescription = download.id
 			download.task = task
 			task.resume()
+			_rememberDownload(download)
 			
 			#if !targetEnvironment(macCatalyst)
 			_updateBackgroundAudioState()
 			#endif
 		} else if let url = download.task?.originalRequest?.url {
-			let task = _session.downloadTask(with: url)
+			let task = _session.downloadTask(with: _request(for: url))
+			task.taskDescription = download.id
 			download.task = task
 			task.resume()
+			_rememberDownload(download)
 			
 			#if !targetEnvironment(macCatalyst)
 			_updateBackgroundAudioState()
@@ -151,19 +198,17 @@ class DownloadManager: NSObject, ObservableObject {
 	
 	func cancelDownload(_ download: Download) {
 		download.task?.cancel()
+		_forgetDownload(id: download.id)
 		
 		if let index = downloads.firstIndex(where: { $0.id == download.id }) {
 			downloads.remove(at: index)
 			#if !targetEnvironment(macCatalyst)
-			Task { @MainActor in await PortalLiveActivityManager.shared.finish(downloadID: download.id, succeeded: false) }
-			#endif
-			
-			#if !targetEnvironment(macCatalyst)
-			_updateBackgroundAudioState()
-
-			if #available(iOS 26.0, *) {
-				BackgroundTaskManager.shared.stopTask(for: download.id, success: false)
+			Task { @MainActor in
+				if #available(iOS 16.1, *) {
+					await PortalLiveActivityManager.shared.finish(downloadID: download.id, succeeded: false)
+				}
 			}
+			_updateBackgroundAudioState()
 			#endif
 		}
 	}
@@ -203,45 +248,55 @@ class DownloadManager: NSObject, ObservableObject {
 extension DownloadManager: URLSessionDownloadDelegate {
 	
 	func handlePachageFile(url: URL, dl: Download) throws {
-		FR.handlePackageFile(url, download: dl) { err in
-			if err != nil {
-				let generator = UINotificationFeedbackGenerator()
-				generator.notificationOccurred(.error)
-			} else {
-				self.markDownloadCompleted(dl)
-				PortalNotificationManager.shared.notifyDownloadCompleted(dl.fileName)
-			}
-			#if !targetEnvironment(macCatalyst)
-			Task { @MainActor in await PortalLiveActivityManager.shared.finish(downloadID: dl.id, succeeded: err == nil) }
-			#endif
-			
-			DispatchQueue.main.async {
-				if let err {
+		DispatchQueue.main.async {
+			let backgroundTask = UIApplication.shared.beginBackgroundTask(withName: "PortalImport")
+			FR.handlePackageFile(url, download: dl) { err in
+				DispatchQueue.main.async {
+					UIApplication.shared.endBackgroundTask(backgroundTask)
+				}
+				if err != nil {
 					let generator = UINotificationFeedbackGenerator()
 					generator.notificationOccurred(.error)
-					UIAlertController.showAlertWithOk(
-						title: .localized("Import Failed"),
-						message: err.localizedDescription
-					)
+				} else {
+					self.markDownloadCompleted(dl)
+					PortalNotificationManager.shared.notifyDownloadCompleted(dl.fileName, downloadURL: dl.url)
 				}
-
-				if let index = DownloadManager.shared.getDownloadIndex(by: dl.id) {
-					DownloadManager.shared.downloads.remove(at: index)
-					
-					#if !targetEnvironment(macCatalyst)
-					if #available(iOS 26.0, *) {
-						BackgroundTaskManager.shared.updateProgress(for: dl.id, progress: 1.0)
+				#if !targetEnvironment(macCatalyst)
+				if let err {
+					Task { @MainActor in
+						if #available(iOS 16.1, *) {
+							await PortalLiveActivityManager.shared.finish(downloadID: dl.id, succeeded: false)
+						}
+					}
+					PortalNotificationManager.shared.notifyDownloadFailed(dl.fileName, error: err.localizedDescription, downloadURL: dl.url)
+				}
+				#endif
+				
+				DispatchQueue.main.async {
+					if let err {
+						let generator = UINotificationFeedbackGenerator()
+						generator.notificationOccurred(.error)
+						UIAlertController.showAlertWithOk(
+							title: .localized("Import Failed"),
+							message: err.localizedDescription
+						)
 					}
 					
-					self._updateBackgroundAudioState()
-					#endif
+					self._forgetDownload(id: dl.id)
+					if let index = DownloadManager.shared.getDownloadIndex(by: dl.id) {
+						DownloadManager.shared.downloads.remove(at: index)
+						
+						#if !targetEnvironment(macCatalyst)
+						self._updateBackgroundAudioState()
+						#endif
+					}
 				}
 			}
 		}
 	}
 	
 	func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didFinishDownloadingTo location: URL) {
-		guard let download = getDownloadTask(by: downloadTask) else { return }
+		guard let download = _resolveDownload(for: downloadTask) else { return }
 		
 		let tempDirectory = FileManager.default.temporaryDirectory
 		let customTempDir = tempDirectory.appendingPathComponent("PortalDownloads", isDirectory: true)
@@ -262,7 +317,7 @@ extension DownloadManager: URLSessionDownloadDelegate {
 	}
 	
 	func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didWriteData bytesWritten: Int64, totalBytesWritten: Int64, totalBytesExpectedToWrite: Int64) {
-		guard let download = getDownloadTask(by: downloadTask) else { return }
+		guard let download = _resolveDownload(for: downloadTask) else { return }
 		
 		DispatchQueue.main.async {
 			download.progress = totalBytesExpectedToWrite > 0
@@ -271,12 +326,15 @@ extension DownloadManager: URLSessionDownloadDelegate {
 			download.bytesDownloaded = totalBytesWritten
 			download.totalBytes = totalBytesExpectedToWrite
 			#if !targetEnvironment(macCatalyst)
-			Task { @MainActor in await PortalLiveActivityManager.shared.update(downloadID: download.id, progress: download.overallProgress) }
-			#endif
-			
-			#if !targetEnvironment(macCatalyst)
-			if #available(iOS 26.0, *) {
-				BackgroundTaskManager.shared.updateProgress(for: download.id, progress: download.overallProgress)
+			Task { @MainActor in
+				if #available(iOS 16.1, *) {
+					await PortalLiveActivityManager.shared.update(
+						downloadID: download.id,
+						progress: download.overallProgress,
+						status: "Downloading",
+						symbol: "arrow.down.circle.fill"
+					)
+				}
 			}
 			#endif
 		}
@@ -284,20 +342,34 @@ extension DownloadManager: URLSessionDownloadDelegate {
 	
 	func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
 		guard
-			let _ = error,
+			let error,
 			let downloadTask = task as? URLSessionDownloadTask,
-			let download = getDownloadTask(by: downloadTask)
+			let download = _resolveDownload(for: downloadTask)
 		else {
 			return
 		}
 		
 		DispatchQueue.main.async {
+			self._forgetDownload(id: download.id)
 			if let index = self.getDownloadIndex(by: download.id) {
 				self.downloads.remove(at: index)
 			}
 			#if !targetEnvironment(macCatalyst)
-			Task { @MainActor in await PortalLiveActivityManager.shared.finish(downloadID: download.id, succeeded: false) }
+			Task { @MainActor in
+				if #available(iOS 16.1, *) {
+					await PortalLiveActivityManager.shared.finish(downloadID: download.id, succeeded: false)
+				}
+			}
+			self._updateBackgroundAudioState()
 			#endif
+			PortalNotificationManager.shared.notifyDownloadFailed(download.fileName, error: error.localizedDescription, downloadURL: download.url)
+		}
+	}
+	
+	func urlSessionDidFinishEvents(forBackgroundURLSession session: URLSession) {
+		DispatchQueue.main.async {
+			DownloadManager.shared.backgroundSessionCompletionHandler?()
+			DownloadManager.shared.backgroundSessionCompletionHandler = nil
 		}
 	}
 }

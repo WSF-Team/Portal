@@ -7,6 +7,7 @@ struct PortalActivityAttributes: ActivityAttributes {
 		var title: String
 		var progress: Double
 		var status: String
+		var symbol: String?
 	}
 	
 	var downloadID: String
@@ -20,10 +21,17 @@ struct PortalLiveActivityWidget: WidgetBundle {
 }
 
 struct PortalDownloadLiveActivity: Widget {
+	private func symbol(for state: PortalActivityAttributes.ContentState) -> String {
+		if let symbol = state.symbol, !symbol.isEmpty {
+			return symbol
+		}
+		return "arrow.down.circle.fill"
+	}
+	
 	var body: some WidgetConfiguration {
 		ActivityConfiguration(for: PortalActivityAttributes.self) { context in
 			HStack(spacing: 14) {
-				Image(systemName: "arrow.down.circle.fill")
+				Image(systemName: symbol(for: context.state))
 					.font(.title2)
 					.foregroundStyle(.tint)
 				VStack(alignment: .leading, spacing: 6) {
@@ -40,7 +48,7 @@ struct PortalDownloadLiveActivity: Widget {
 		} dynamicIsland: { context in
 			DynamicIsland {
 				DynamicIslandExpandedRegion(.leading) {
-					Image(systemName: "arrow.down.circle.fill").foregroundStyle(.tint)
+					Image(systemName: symbol(for: context.state)).foregroundStyle(.tint)
 				}
 				DynamicIslandExpandedRegion(.trailing) {
 					Text(context.state.progress, format: .percent.precision(.fractionLength(0))).font(.caption.monospacedDigit())
@@ -55,11 +63,11 @@ struct PortalDownloadLiveActivity: Widget {
 					}
 				}
 			} compactLeading: {
-				Image(systemName: "arrow.down.circle.fill")
+				Image(systemName: symbol(for: context.state))
 			} compactTrailing: {
 				Text(context.state.progress, format: .percent.precision(.fractionLength(0))).font(.caption2.monospacedDigit())
 			} minimal: {
-				Image(systemName: "arrow.down.circle.fill")
+				Image(systemName: symbol(for: context.state))
 			}
 		}
 	}

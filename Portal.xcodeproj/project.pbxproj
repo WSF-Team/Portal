@@ -151,7 +151,6 @@
 		FB8269ED5BFEE0E213B314BA /* AppVersionInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13115FEE95C29A4E34A42481 /* AppVersionInfo.swift */; };
 		FCDF984A2F839E301FA300AD /* UpdateBannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA68348CA644098011BA8498 /* UpdateBannerView.swift */; };
 		FD2CA1E1AAB207052E124C28 /* ServerInstaller.swift in Sources */ = {isa = PBXBuildFile; fileRef = D21A778BD1EAFED99FDF52E9 /* ServerInstaller.swift */; };
-		FD959EA9957CC28005E50809 /* BackgroundTaskManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94D00B0F11128AED2582DD18 /* BackgroundTaskManager.swift */; };
 		FFBF4FEC725B7F6A370338B3 /* CertificateModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74CAF002057EA4C613D1242C /* CertificateModel.swift */; };
 /* End PBXBuildFile section */
 
@@ -230,7 +229,6 @@
 		8EB8AD11CF901AC8A73BB80D /* AppleAccountSigningManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleAccountSigningManager.swift; sourceTree = "<group>"; };
 		91078A36329232DAFDA4FEB7 /* SourceAppsDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SourceAppsDetailView.swift; sourceTree = "<group>"; };
 		91EEEEECD5A31DD45A417DEC /* MachOUtils.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MachOUtils.m; sourceTree = "<group>"; };
-		94D00B0F11128AED2582DD18 /* BackgroundTaskManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundTaskManager.swift; sourceTree = "<group>"; };
 		9A456A58DA56B83B21EA0F19 /* AnyCodable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnyCodable.swift; sourceTree = "<group>"; };
 		9AE5E42F342C31AD745F0936 /* Storage+Shared.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Storage+Shared.swift"; sourceTree = "<group>"; };
 		9B2E311B8EEAEE486F2AC831 /* SigningFrameworksView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SigningFrameworksView.swift; sourceTree = "<group>"; };
@@ -330,7 +328,6 @@
 			children = (
 				9A456A58DA56B83B21EA0F19 /* AnyCodable.swift */,
 				9BF23CBA637E2AD6F0F4DEF6 /* BackgroundAudioManager.swift */,
-				94D00B0F11128AED2582DD18 /* BackgroundTaskManager.swift */,
 				F0A73EAFF24C195959EC96D0 /* DeviceMap.swift */,
 				493858ED7BE72A2EA5B3F5F9 /* FR.swift */,
 				FF709769FD11E6E4AB85E596 /* iconPoc.h */,
@@ -1068,7 +1065,6 @@
 				5592E42FABD9A9F0E7350AF7 /* ArchiveHandler.swift in Sources */,
 				63CCB918C381D26861726159 /* AutomaticDylibsView.swift in Sources */,
 				5EF5F520CDED0FF215E84DCA /* BackgroundAudioManager.swift in Sources */,
-				FD959EA9957CC28005E50809 /* BackgroundTaskManager.swift in Sources */,
 				772E69C2D269B6A61DBBF813 /* BackupRestoreView.swift in Sources */,
 				6EE903606F861C3E1E6305C5 /* BundleIDSearchView.swift in Sources */,
 				7F3A9C2E4B1D4E6A8C0F1B2E /* LoggingManager.swift in Sources */,

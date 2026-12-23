@@ -138,11 +138,14 @@ struct InstallPreviewView: View {
 		let progress = viewModel.overallProgress
 		let status = viewModel.statusLabel
 		Task { @MainActor in
-			await PortalLiveActivityManager.shared.update(
-				downloadID: activityID,
-				progress: progress,
-				status: status
-			)
+			if #available(iOS 16.1, *) {
+				await PortalLiveActivityManager.shared.update(
+					downloadID: activityID,
+					progress: progress,
+					status: status,
+					symbol: "shippingbox.fill"
+				)
+			}
 		}
 		#endif
 	}
@@ -152,7 +155,9 @@ struct InstallPreviewView: View {
 		guard let activityID, !activityFinished else { return }
 		activityFinished = true
 		Task { @MainActor in
-			await PortalLiveActivityManager.shared.finish(downloadID: activityID, succeeded: succeeded)
+			if #available(iOS 16.1, *) {
+				await PortalLiveActivityManager.shared.finish(downloadID: activityID, succeeded: succeeded)
+			}
 		}
 		#endif
 	}
@@ -166,18 +171,21 @@ struct InstallPreviewView: View {
 			return
 		}
 
-		let activityID = UUID().uuidString
-		self.activityID = activityID
-
+		let title = app.name ?? app.identifier ?? "Portal"
+		let appUUID = app.uuid ?? ""
+		Task { @MainActor in
+			#if !targetEnvironment(macCatalyst)
+			var activityID = UUID().uuidString
+			if #available(iOS 16.1, *) {
+				activityID = await PortalLiveActivityManager.shared.beginInstall(appID: appUUID, title: title)
+			}
+			self.activityID = activityID
+			#else
+			let activityID = UUID().uuidString
+			self.activityID = activityID
+			#endif
 		Task.detached {
 			do {
-				#if !targetEnvironment(macCatalyst)
-				await PortalLiveActivityManager.shared.start(
-					downloadID: activityID,
-					title: app.name ?? app.identifier ?? "Portal",
-					status: "Preparing"
-				)
-				#endif
 				let handler = await ArchiveHandler(app: app, viewModel: viewModel, activityID: activityID)
 				try await handler.move()
 
@@ -229,6 +237,7 @@ struct InstallPreviewView: View {
 						}
 					)
 				}
+			}
 			}
 		}
 	}

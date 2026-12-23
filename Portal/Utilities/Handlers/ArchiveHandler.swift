@@ -65,8 +65,8 @@ final class ArchiveHandler: NSObject {
 					Task { @MainActor in
 						self.viewModel.packageProgress = progress
 						#if !targetEnvironment(macCatalyst)
-						if let activityID = self._activityID {
-							await PortalLiveActivityManager.shared.update(downloadID: activityID, progress: self.viewModel.overallProgress, status: "Packaging")
+						if #available(iOS 16.1, *), let activityID = self._activityID {
+							await PortalLiveActivityManager.shared.update(downloadID: activityID, progress: self.viewModel.overallProgress, status: "Packaging", symbol: "shippingbox.fill")
 						}
 						#endif
 					}

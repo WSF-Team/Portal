@@ -168,6 +168,14 @@ struct PortalApp: App {
 class AppDelegate: NSObject, UIApplicationDelegate {
 	func application(
 		_ application: UIApplication,
+		handleEventsForBackgroundURLSession identifier: String,
+		completionHandler: @escaping () -> Void
+	) {
+		DownloadManager.shared.backgroundSessionCompletionHandler = completionHandler
+	}
+	
+	func application(
+		_ application: UIApplication,
 		didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
 	) -> Bool {
 		UserDefaults.standard.register(defaults: ["Portal.serverMethod": 1])
