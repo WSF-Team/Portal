@@ -5,6 +5,7 @@ import NukeUI
 struct BundleIDSearchView: View {
 	@State private var _query = ""
 	@State private var _isSearching = false
+	@State private var _results: [AppleStoreApp] = []
 	@State private var _result: AppleStoreApp?
 	@State private var _errorMessage: String?
 	@State private var _expandedTextID: String?
@@ -51,17 +52,62 @@ struct BundleIDSearchView: View {
 			}
 			
 			if let result = _result {
+				Section {
+					Button {
+						_result = nil
+					} label: {
+						Label(.localized("Back to Results"), systemImage: "chevron.left")
+					}
+				}
 				_resultContent(result)
+			} else if !_results.isEmpty {
+				NBSection(.localized("Results")) {
+					ForEach(_results) { app in
+						Button {
+							_result = app
+						} label: {
+							_resultRow(app)
+						}
+						.buttonStyle(.plain)
+					}
+				}
 			}
 		}
 		.navigationTitle(.localized("Search Bundle ID"))
 		.navigationBarTitleDisplayMode(.inline)
+		.animation(.default, value: _results.count)
 		.animation(.default, value: _result?.trackId)
 		.animation(.default, value: _errorMessage)
 	}
 }
 
 extension BundleIDSearchView {
+	private func _resultRow(_ app: AppleStoreApp) -> some View {
+		HStack(spacing: 12) {
+			_appIcon(app, size: 48)
+			VStack(alignment: .leading, spacing: 3) {
+				Text(app.trackName ?? .localized("Unknown"))
+					.font(.headline)
+					.foregroundStyle(.primary)
+				if let bundleId = app.bundleId {
+					Text(bundleId)
+						.font(.caption)
+						.foregroundStyle(.secondary)
+				}
+				if let artistName = app.artistName {
+					Text(artistName)
+						.font(.caption)
+						.foregroundStyle(.secondary)
+				}
+			}
+			.frame(maxWidth: .infinity, alignment: .leading)
+			Image(systemName: "chevron.right")
+				.font(.caption.weight(.semibold))
+				.foregroundStyle(.tertiary)
+		}
+		.padding(.vertical, 4)
+	}
+	
 	@ViewBuilder
 	private func _resultContent(_ app: AppleStoreApp) -> some View {
 		Section {
@@ -129,17 +175,17 @@ extension BundleIDSearchView {
 	}
 	
 	@ViewBuilder
-	private func _appIcon(_ app: AppleStoreApp) -> some View {
+	private func _appIcon(_ app: AppleStoreApp, size: CGFloat = 64) -> some View {
 		if let iconURL = app.iconURL {
 			LazyImage(url: iconURL) { state in
 				if let image = state.image {
-					image.appIconStyle(size: 64, isCircle: false)
+					image.appIconStyle(size: size, isCircle: false)
 				} else {
-					Image("App_Unknown").appIconStyle(size: 64, isCircle: false)
+					Image("App_Unknown").appIconStyle(size: size, isCircle: false)
 				}
 			}
 		} else {
-			Image("App_Unknown").appIconStyle(size: 64, isCircle: false)
+			Image("App_Unknown").appIconStyle(size: size, isCircle: false)
 		}
 	}
 	
@@ -147,6 +193,13 @@ extension BundleIDSearchView {
 	private func _infoRow(_ title: String, _ value: String?) -> some View {
 		if let value, !value.isEmpty {
 			LabeledContent(title, value: value)
+				.contextMenu {
+					Button {
+						UIPasteboard.general.string = value
+					} label: {
+						Label(.localized("Copy"), systemImage: "doc.on.doc")
+					}
+				}
 		}
 	}
 	
@@ -179,13 +232,14 @@ extension BundleIDSearchView {
 		_isBundleIDFocused = false
 		_isSearching = true
 		_errorMessage = nil
+		_results = []
 		_result = nil
 		
 		Task {
 			do {
-				let app = try await Self._lookup(query: query)
+				let apps = try await Self._lookup(query: query)
 				await MainActor.run {
-					_result = app
+					_results = apps
 					_isSearching = false
 				}
 			} catch {
@@ -197,9 +251,9 @@ extension BundleIDSearchView {
 		}
 	}
 	
-	private static func _lookup(query: String) async throws -> AppleStoreApp {
+	private static func _lookup(query: String) async throws -> [AppleStoreApp] {
 		if _looksLikeBundleID(query), let app = try? await _lookupByBundleID(query) {
-			return app
+			return [app]
 		}
 		
 		return try await _searchByName(query)
@@ -223,12 +277,12 @@ extension BundleIDSearchView {
 		return try await _fetchFirstApp(from: url)
 	}
 	
-	private static func _searchByName(_ name: String) async throws -> AppleStoreApp {
+	private static func _searchByName(_ name: String) async throws -> [AppleStoreApp] {
 		var components = URLComponents(string: "https://itunes.apple.com/search")
 		components?.queryItems = [
 			URLQueryItem(name: "term", value: name),
 			URLQueryItem(name: "entity", value: "software"),
-			URLQueryItem(name: "limit", value: "10"),
+			URLQueryItem(name: "limit", value: "50"),
 			URLQueryItem(name: "country", value: "us")
 		]
 		
@@ -236,10 +290,17 @@ extension BundleIDSearchView {
 			throw BundleIDLookupError.notFound
 		}
 		
-		return try await _fetchFirstApp(from: url)
+		return try await _fetchApps(from: url)
 	}
 	
 	private static func _fetchFirstApp(from url: URL) async throws -> AppleStoreApp {
+		guard let app = try await _fetchApps(from: url).first else {
+			throw BundleIDLookupError.notFound
+		}
+		return app
+	}
+	
+	private static func _fetchApps(from url: URL) async throws -> [AppleStoreApp] {
 		var request = URLRequest(url: url)
 		request.cachePolicy = .reloadIgnoringLocalCacheData
 		request.timeoutInterval = 15
@@ -251,12 +312,10 @@ extension BundleIDSearchView {
 		}
 		
 		let decoded = try JSONDecoder().decode(AppleLookupResponse.self, from: data)
-		
-		guard let app = decoded.results.first else {
+		guard !decoded.results.isEmpty else {
 			throw BundleIDLookupError.notFound
 		}
-		
-		return app
+		return decoded.results
 	}
 }
 
@@ -288,7 +347,10 @@ private struct AppleStoreApp: Decodable, Identifiable {
 	let screenshotUrls: [String]?
 	let ipadScreenshotUrls: [String]?
 	
-	var id: Int { trackId ?? 0 }
+	var id: String {
+		if let trackId { return String(trackId) }
+		return bundleId ?? trackName ?? "unknown"
+	}
 	
 	var iconURL: URL? {
 		URL(string: artworkUrl512 ?? artworkUrl100 ?? "")

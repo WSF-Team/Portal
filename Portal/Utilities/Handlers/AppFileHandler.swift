@@ -82,7 +82,7 @@ final class AppFileHandler: NSObject, @unchecked Sendable {
 						// Minizip rejects some valid archives (data descriptors,
 						// prepended data, unusual flags). Retry with the tolerant
 						// extractor before giving up.
-						Logger.misc.warning("[\(self._uuid)] Zip.unzipFile failed (\(error)); trying tolerant extractor")
+						LoggingManager.warning("[\(self._uuid)] Zip.unzipFile failed (\(error)); trying tolerant extractor", category: "Import")
 						try TolerantZipExtractor.extract(zipAt: self._ipa, to: self._uniqueWorkDir)
 					}
 					

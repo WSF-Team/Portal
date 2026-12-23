@@ -205,7 +205,7 @@ struct SourcesAddView: View {
 									results.append((url: url, data: repo))
 								}
 							case .failure(let error):
-								Logger.misc.error("Failed to fetch \(url): \(error.localizedDescription)")
+								LoggingManager.error("Failed to fetch \(url): \(error.localizedDescription)", category: "Sources")
 							}
 							continuation.resume()
 						}

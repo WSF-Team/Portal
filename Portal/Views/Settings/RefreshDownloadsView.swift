@@ -40,24 +40,18 @@ struct RefreshDownloadsView: View {
 				}
 			} header: {
 				Text("Sources")
-			} footer: {
-				Text("Source data is cached on this device and reused at launch. Pull down on Sources to refresh immediately. Automatic background refresh timing is controlled by iOS and may be delayed.")
 			}
 			
 			Section {
 				Toggle("Automatically Check for Updates", isOn: $_settings.automaticUpdateChecksEnabled)
 			} header: {
 				Text("Updates")
-			} footer: {
-				Text("Checks installed apps and Portal for newer versions when the app opens or returns to the foreground.")
 			}
 			
 			Section {
 				Toggle("Allow Cellular Downloads", isOn: $_settings.allowsCellularDownloads)
 			} header: {
 				Text("Downloads")
-			} footer: {
-				Text("When off, new downloads wait for Wi-Fi. Downloads already in progress may finish using their original network settings.")
 			}
 			
 			#if !targetEnvironment(macCatalyst)
@@ -72,8 +66,6 @@ struct RefreshDownloadsView: View {
 				}
 			} header: {
 				Text("iOS Background Refresh")
-			} footer: {
-				Text("Portal schedules source and update checks with Background App Refresh. Enable Background App Refresh for Portal in iOS Settings; iOS decides when the task runs.")
 			}
 			#endif
 		}

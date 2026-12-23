@@ -28,14 +28,14 @@ class TweakHandler {
 			if let ellekitURL = Bundle.main.url(forResource: "ellekit", withExtension: "deb") {
 				self._urls.insert(ellekitURL, at: 0)
 			} else {
-				Logger.misc.info("ellekit.deb not found in the app bundle")
+				LoggingManager.info("ellekit.deb not found in the app bundle")
 			}
 			
 			try _fileManager.createDirectoryIfNeeded(at: _app.appendingPathComponent("Frameworks"))
 		}
 		if _fileManager.fileExists(atPath: frameworksPath.path) {
 			if _options.experiment_replaceSubstrateWithEllekit {
-				Logger.misc.info("Attempting to replace Substrate with ElleKit")
+				LoggingManager.info("Attempting to replace Substrate with ElleKit")
 				try _fileManager.removeFileIfNeeded(at: frameworksPath)
 				try await addEllekit()
 			} else {
@@ -48,7 +48,7 @@ class TweakHandler {
 	}
 
 	public func getInputFiles() async throws {
-		Logger.misc.info("Attempting to inject")
+		LoggingManager.info("Attempting to inject")
 		
 		if !_options.experiment_replaceSubstrateWithEllekit {
 			guard !_urls.isEmpty else { return }
@@ -66,7 +66,7 @@ class TweakHandler {
 			case "deb":
 				try await _handleDeb(at: url, baseTmpDir: baseTmpDir)
 			default:
-				Logger.misc.warning("Unsupported file type: \(url.lastPathComponent), skipping.")
+				LoggingManager.warning("Unsupported file type: \(url.lastPathComponent), skipping.")
 			}
 		}
 		
@@ -95,7 +95,7 @@ class TweakHandler {
 				let destinationURL = _app.appendingPathComponent(url.lastPathComponent)
 				try _fileManager.moveFileIfNeeded(from: url, to: destinationURL)
 			default:
-				Logger.misc.warning("Unsupported file type: \(url.lastPathComponent), skipping.")
+				LoggingManager.warning("Unsupported file type: \(url.lastPathComponent), skipping.")
 			}
 		}
 	}
@@ -194,7 +194,7 @@ class TweakHandler {
 					let directoryURL = baseURL.appendingPathComponent(path)
 					
 					guard _fileManager.fileExists(atPath: directoryURL.path) else {
-						Logger.misc.warning("Directory does not exist: \(directoryURL.path). Skipping.")
+						LoggingManager.warning("Directory does not exist: \(directoryURL.path). Skipping.")
 						continue
 					}
 					
@@ -237,7 +237,7 @@ class TweakHandler {
 				
 				extensions.append(contentsOf: appexBundles)
 			} catch {
-				Logger.misc.warning("Failed to enumerate \(directory.path): \(error.localizedDescription)")
+				LoggingManager.warning("Failed to enumerate \(directory.path): \(error.localizedDescription)")
 			}
 		}
 		
@@ -249,7 +249,7 @@ class TweakHandler {
 			let extensionBundle = Bundle(url: extensionURL),
 			let extensionExecutable = extensionBundle.executableURL 
 		else {
-			Logger.misc.warning("Skipping \(extensionURL.lastPathComponent): couldn't read bundle")
+			LoggingManager.warning("Skipping \(extensionURL.lastPathComponent): couldn't read bundle")
 			return
 		}
 		
@@ -275,9 +275,9 @@ class TweakHandler {
 		)
 		
 		if success {
-			Logger.misc.info("Injected \(dylibName) into extension: \(extensionURL.lastPathComponent)")
+			LoggingManager.info("Injected \(dylibName) into extension: \(extensionURL.lastPathComponent)")
 		} else {
-			Logger.misc.warning("Failed to inject into extension: \(extensionURL.lastPathComponent)")
+			LoggingManager.warning("Failed to inject into extension: \(extensionURL.lastPathComponent)")
 		}
 	}
 
@@ -285,11 +285,11 @@ class TweakHandler {
 		let extensions = _discoverAppExtensions()
 
 		guard !extensions.isEmpty else {
-			Logger.misc.info("No app extensions found for injection")
+			LoggingManager.info("No app extensions found for injection")
 			return
 		}
 
-		Logger.misc.info("Found \(extensions.count) app extension(s) for injection")
+		LoggingManager.info("Found \(extensions.count) app extension(s) for injection")
 
 		for extensionURL in extensions {
 			for dylibName in dylibNames {

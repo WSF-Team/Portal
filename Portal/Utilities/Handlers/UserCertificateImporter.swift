@@ -81,7 +81,13 @@ enum UserCertificateImporter {
 	}
 	
 	private static func _log(_ message: String, type: OSLogType = .info) {
-		Logger.misc.log(level: type, "[UserCert] \(message, privacy: .public)")
+		if type == .error || type == .fault {
+			LoggingManager.error("[UserCert] \(message)", category: "Certificates")
+		} else if type == .debug {
+			LoggingManager.verbose("[UserCert] \(message)", category: "Certificates")
+		} else {
+			LoggingManager.info("[UserCert] \(message)", category: "Certificates")
+		}
 	}
 	
 	private static func _syncCertificates() async {

@@ -36,6 +36,8 @@
 		3333649DDDEC16455731D41F /* Storage+Sources.swift in Sources */ = {isa = PBXBuildFile; fileRef = A972DEA3F190CA813F3F6D15 /* Storage+Sources.swift */; };
 		375F098D89013BC7386AA46A /* ServerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2493A0E0ACF3F60A536B37D /* ServerView.swift */; };
 		38902B4C63353EFA23BBF6E9 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F65FA095D42FE049BD76568B /* SettingsView.swift */; };
+		7F3A9C2E4B1D4E6A8C0F1B2E /* LoggingManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F3A9C2E4B1D4E6A8C0F1B2D /* LoggingManager.swift */; };
+		8A4B0D3F5C2E4F7B9D1A2C3F /* LogsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A4B0D3F5C2E4F7B9D1A2C3E /* LogsView.swift */; };
 		3EEB3A4FD2EA79169D69ADF3 /* InstallProgressView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24F261D2BCA5F4E25C476EC9 /* InstallProgressView.swift */; };
 		3FCC82B0FA972FA663901FE6 /* PortalNotificationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 610B198EE1E96BCA6FDFA1C5 /* PortalNotificationManager.swift */; };
 		4060E8534057E053AB261145 /* SigningToggleCellView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5D44FAF539547FF2CC926F4 /* SigningToggleCellView.swift */; };
@@ -231,6 +233,8 @@
 		9C67E2F55AB23D0F260E79D5 /* FileEditors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileEditors.swift; sourceTree = "<group>"; };
 		9F963F8E051FC3CE8832AB42 /* CertificatesInfoEntitlementView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CertificatesInfoEntitlementView.swift; sourceTree = "<group>"; };
 		A0505C10386872BB7796BE18 /* Logger++.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Logger++.swift"; sourceTree = "<group>"; };
+		7F3A9C2E4B1D4E6A8C0F1B2D /* LoggingManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoggingManager.swift; sourceTree = "<group>"; };
+		8A4B0D3F5C2E4F7B9D1A2C3E /* LogsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogsView.swift; sourceTree = "<group>"; };
 		A1A334AF9706F31C81931156 /* Portal.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Portal.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A1FA857E38BD16B5D099E3A1 /* ServerInstaller+TLS.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ServerInstaller+TLS.swift"; sourceTree = "<group>"; };
 		A2493A0E0ACF3F60A536B37D /* ServerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerView.swift; sourceTree = "<group>"; };
@@ -479,10 +483,27 @@
 			path = Files;
 			sourceTree = "<group>";
 		};
+		7F3A9C2E4B1D4E6A8C0F1B2F /* Logging */ = {
+			isa = PBXGroup;
+			children = (
+				7F3A9C2E4B1D4E6A8C0F1B2D /* LoggingManager.swift */,
+			);
+			path = Logging;
+			sourceTree = "<group>";
+		};
+		8A4B0D3F5C2E4F7B9D1A2C40 /* Logs */ = {
+			isa = PBXGroup;
+			children = (
+				8A4B0D3F5C2E4F7B9D1A2C3E /* LogsView.swift */,
+			);
+			path = Logs;
+			sourceTree = "<group>";
+		};
 		59ACCF1DEDEB8D65FFC0F0F8 /* Backend */ = {
 			isa = PBXGroup;
 			children = (
 				BB983A0BA2268CBA45EA64D0 /* PortalUpdateChecker.swift */,
+				7F3A9C2E4B1D4E6A8C0F1B2F /* Logging */,
 				1D75C386B7EAEA15FFB0A55E /* AppleAccount */,
 				BAD8478A5D265631495C099F /* Observable */,
 				36E5975B62D6BE4CC11043B9 /* Server */,
@@ -612,6 +633,7 @@
 				F8868F47A26016C3821DD6B3 /* Certificates */,
 				57D5DAF5FDAB8829F9F11601 /* Files */,
 				BA82320D54824E74F3C8A2F7 /* Installation */,
+				8A4B0D3F5C2E4F7B9D1A2C40 /* Logs */,
 				4212E993FD5E748EDFD16F08 /* Notifications */,
 				8BEB9A73BDD7BA5B88CA7F9F /* Reset */,
 				120884680FCE42A902B33F2C /* Signing Options */,
@@ -1018,6 +1040,8 @@
 				FD959EA9957CC28005E50809 /* BackgroundTaskManager.swift in Sources */,
 				772E69C2D269B6A61DBBF813 /* BackupRestoreView.swift in Sources */,
 				6EE903606F861C3E1E6305C5 /* BundleIDSearchView.swift in Sources */,
+				7F3A9C2E4B1D4E6A8C0F1B2E /* LoggingManager.swift in Sources */,
+				8A4B0D3F5C2E4F7B9D1A2C3F /* LogsView.swift in Sources */,
 				8D9C5DBD99AFC513597EAB4F /* CertificateFileHandler.swift in Sources */,
 				A106E1FFF4596182408012A4 /* CertificateIdentity.swift in Sources */,
 				FFBF4FEC725B7F6A370338B3 /* CertificateModel.swift in Sources */,

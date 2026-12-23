@@ -176,6 +176,21 @@ class DownloadManager: NSObject, ObservableObject {
 		return downloads.first(where: { $0.id == id })
 	}
 	
+	func isDownloadCompleted(sourceVersionID: String?) -> Bool {
+		guard let sourceVersionID else { return false }
+		let completedIDs = UserDefaults.standard.stringArray(forKey: "Portal.completedSourceDownloads") ?? []
+		return completedIDs.contains(sourceVersionID)
+	}
+	
+	private func markDownloadCompleted(_ download: Download) {
+		let sourceVersionID = download.sourceProvenance?.sourceVersionID ?? download.id
+		var completedIDs = UserDefaults.standard.stringArray(forKey: "Portal.completedSourceDownloads") ?? []
+		if !completedIDs.contains(sourceVersionID) {
+			completedIDs.append(sourceVersionID)
+			UserDefaults.standard.set(completedIDs, forKey: "Portal.completedSourceDownloads")
+		}
+	}
+	
 	func getDownloadIndex(by id: String) -> Int? {
 		return downloads.firstIndex(where: { $0.id == id })
 	}
@@ -193,6 +208,7 @@ extension DownloadManager: URLSessionDownloadDelegate {
 				let generator = UINotificationFeedbackGenerator()
 				generator.notificationOccurred(.error)
 			} else {
+				self.markDownloadCompleted(dl)
 				PortalNotificationManager.shared.notifyDownloadCompleted(dl.fileName)
 			}
 			#if !targetEnvironment(macCatalyst)

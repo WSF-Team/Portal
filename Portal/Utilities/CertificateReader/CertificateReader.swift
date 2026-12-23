@@ -18,7 +18,7 @@ class CertificateReader: NSObject {
 			let fileData = try Data(contentsOf: file)
 			
 			guard let xmlRange = fileData.range(of: Data("<?xml".utf8)) else {
-				Logger.misc.error("XML start not found")
+				LoggingManager.error("XML start not found", category: "Certificates")
 				return nil
 			}
 			
@@ -28,7 +28,7 @@ class CertificateReader: NSObject {
 			let data = try decoder.decode(Certificate.self, from: xmlData)
 			return data
 		} catch {
-			Logger.misc.error("Error extracting certificate: \(error.localizedDescription)")
+			LoggingManager.error("Error extracting certificate: \(error.localizedDescription)", category: "Certificates")
 			return nil
 		}
 	}

@@ -20,8 +20,8 @@ struct SettingsView: View {
 					NavigationLink(destination: CertificatesView()) {
 						Label(.localized("Certificates"), systemImage: "checkmark.seal")
 					}
-					NavigationLink(destination: FilesView()) {
-						Label("Files", systemImage: "folder")
+					NavigationLink(destination: LogsView()) {
+						Label(.localized("Logs"), systemImage: "doc.text.magnifyingglass")
 					}
 					NavigationLink(destination: NotificationsView()) {
 						Label("Notifications", systemImage: "bell.badge")

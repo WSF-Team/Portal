@@ -19,7 +19,7 @@ extension Storage {
 	) {
 		if sourceExists(identifier) {
 			completion(nil)
-			Logger.misc.debug("ignoring \(identifier)")
+			LoggingManager.verbose("ignoring \(identifier)", category: "Sources")
 			return
 		}
 		
@@ -112,7 +112,7 @@ extension Storage {
 			let count = try context.count(for: fetchRequest)
 			return count > 0
 		} catch {
-			Logger.misc.error("Error checking if repository exists: \(error)")
+			LoggingManager.error("Error checking if repository exists: \(error)", category: "Sources")
 			return false
 		}
 	}

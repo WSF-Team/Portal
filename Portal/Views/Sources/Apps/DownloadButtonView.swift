@@ -33,6 +33,12 @@ struct DownloadButtonView: View {
 					}
 				}
 				.compatTransition()
+			} else if downloadManager.isDownloadCompleted(sourceVersionID: _sourceProvenance()?.sourceVersionID ?? app.currentUniqueId) {
+				Label(.localized("Downloaded"), systemImage: "checkmark")
+					.font(.subheadline.weight(.semibold))
+					.foregroundStyle(.green)
+					.fixedSize()
+					.compatTransition()
 			} else {
 				Button {
 					if let url = app.currentDownloadUrl {

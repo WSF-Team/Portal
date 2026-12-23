@@ -274,7 +274,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
 					FileManager.default.fileExists(atPath: provisionUrl.path),
 					FileManager.default.fileExists(atPath: passwordUrl.path)
 				else {
-					Logger.misc.warning("Skipping \(certName): missing required files")
+					LoggingManager.warning("Skipping \(certName): missing required files", category: "Certificates")
 					continue
 				}
 				
@@ -292,7 +292,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
 			}
 			UserDefaults.standard.set(true, forKey: "portal.didImportDefaultCertificates")
 		} catch {
-			Logger.misc.error("Failed to list signing-assets: \(error)")
+			LoggingManager.error("Failed to list signing-assets: \(error)", category: "Certificates")
 		}
 	}
 

@@ -44,23 +44,60 @@ enum FR {
 		certificate: CertificatePair?,
 		completion: @escaping (Error?) -> Void
 	) {
-		Task.detached {
-			let handler = SigningHandler(app: app, options: options)
-			handler.appCertificate = certificate
-			handler.appIcon = icon
+		// Snapshot Core Data objects on the main thread. The signing pipeline
+		// runs on a background task and must not touch managed objects.
+		Task { @MainActor in
+			let appName = app.name ?? "unknown"
+			LoggingManager.info("Preparing to sign \(appName) (\(app.identifier ?? "unknown"))", category: "Signing")
 			
-			do {
-				try await handler.copy()
-				try await handler.modify()
-				try? await handler.clean()
-				await MainActor.run {
-					completion(nil)
+			guard let appSnapshot = SigningAppSnapshot(app: app) else {
+				let error = SigningFileHandlerError.appNotFound
+				LoggingManager.error(error, category: "Signing", context: "Signing failed")
+				completion(error)
+				return
+			}
+			let certificateSnapshot = certificate.flatMap { SigningCertificateSnapshot(cert: $0) }
+			
+			let result: Result<SigningHandler.Result, Error> = await Task.detached(priority: .userInitiated) {
+				let handler = SigningHandler(app: appSnapshot, options: options, certificate: certificateSnapshot)
+				handler.appIcon = icon
+				
+				do {
+					try await handler.copy()
+					try await handler.modify()
+					let output = handler.output()
+					try? await handler.clean()
+					return .success(output)
+				} catch {
+					try? await handler.clean()
+					return .failure(error)
 				}
-			} catch {
-				try? await handler.clean()
-				await MainActor.run {
-					completion(error)
+			}.value
+			
+			switch result {
+			case .success(let output):
+				// Add to Core Data on the main thread only.
+				Storage.shared.addSigned(
+					uuid: output.uuid,
+					source: app.source,
+					certificate: options.signingOption == .onlyModify ? nil : certificate,
+					appName: output.appName,
+					appIdentifier: output.appIdentifier,
+					appVersion: output.appVersion,
+					appIcon: output.appIcon
+				) { _ in
+					LoggingManager.info("[\(output.uuid)] Added to database", category: "Signing")
 				}
+				Storage.shared.copySourceMetadata(
+					from: app.uuid,
+					to: output.uuid,
+					kind: .signed
+				)
+				LoggingManager.info("Signing finished for \(output.appName ?? appName)", category: "Signing")
+				completion(nil)
+			case .failure(let error):
+				LoggingManager.error(error, category: "Signing", context: "Signing failed")
+				completion(error)
 			}
 		}
 	}

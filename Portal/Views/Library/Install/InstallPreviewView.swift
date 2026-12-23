@@ -252,7 +252,7 @@ struct InstallPreviewView: View {
 					? _normalizeInstallProgress(rawProgress)
 					: 0.0
 
-				Logger.misc.info("Install progress for \(bundleID): \(progress)")
+				LoggingManager.verbose("Install progress for \(bundleID): \(progress)", category: "Install")
 
 				await MainActor.run {
 					viewModel.installProgress = progress

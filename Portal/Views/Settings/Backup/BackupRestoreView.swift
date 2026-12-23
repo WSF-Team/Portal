@@ -34,17 +34,13 @@ struct BackupRestoreView: View {
 					ShareLink(item: backupURL) { Label("Export Latest Backup", systemImage: "square.and.arrow.up") }
 				}
 				if _isWorking { ProgressView("Preparing Backup…") }
-			} header: { Text("Backup & Restore") } footer: {
-				Text("Backups contain sources, app settings and themes, certificates and their passwords, plus Portal-managed files.")
-			}
+			} header: { Text("Backup & Restore") }
 			
 			Section {
 				Button { _showDeviceShare = true } label: {
 					Label("Device Share", systemImage: "iphone.radiowaves.left.and.right")
 				}
 				.disabled(_isWorking)
-			} footer: {
-				Text("Send a protected backup directly between nearby Apple devices using your local network. The archive and password are exchanged over an encrypted peer session.")
 			}
 		}
 		.navigationTitle("Backup & Restore")
@@ -97,9 +93,7 @@ struct BackupRestoreView: View {
 							Label(peer.displayName, systemImage: "iphone")
 						}
 					}
-				} header: { Text("Nearby Devices") } footer: {
-				Text("On the receiving device, choose Make This Device Available. On this device, choose Find Nearby Devices and select the receiver.")
-			}
+				} header: { Text("Nearby Devices") }
 				if let peer = _deviceShare.invitationPeer {
 					Section {
 						Text("Allow a secure connection from \(peer.displayName)?")
@@ -109,7 +103,6 @@ struct BackupRestoreView: View {
 				}
 				if let url = _deviceShare.receivedBackupURL {
 					Section {
-					Text("An encrypted backup is ready to restore.")
 					Button("Review Restore…") {
 						_selectedRestoreURL = url
 						_restorePassword = _deviceShare.receivedBackupPassword ?? ""
@@ -123,8 +116,6 @@ struct BackupRestoreView: View {
 				if _isPreparingShare { Section { ProgressView("Creating Protected Backup…") } }
 				Section {
 					SecureField("Backup Password", text: $_deviceSharePassword)
-					Text("The receiver gets this password over the encrypted device session.")
-						.font(.footnote).foregroundStyle(.secondary)
 				}
 			} 
 			.navigationTitle("Device Share")

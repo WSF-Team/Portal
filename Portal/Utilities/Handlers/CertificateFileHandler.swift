@@ -60,7 +60,7 @@ final class CertificateFileHandler: NSObject {
 			isDefault: _isDefault,
 			importedCert: _importedCert
 		) { _ in
-			Logger.misc.info("[\(self._uuid)] Added to database")
+			LoggingManager.info("[\(self._uuid)] Added to database", category: "Certificates")
 		}
 	}
 	

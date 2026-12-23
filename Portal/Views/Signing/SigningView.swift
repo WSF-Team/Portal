@@ -278,6 +278,7 @@ extension SigningView {
 
 	extension SigningView {
 	private func _start() {
+		LoggingManager.info("Start Signing tapped: app=\(app.name ?? "unknown") id=\(app.identifier ?? "unknown") option=\(_temporaryOptions.signingOption.rawValue)", category: "Signing")
 		if _temporaryOptions.legacyAppSupport && !LegacyRuntimeInstaller.isInstalled {
 			_installingAssets = true
 			Task {
@@ -366,6 +367,7 @@ extension SigningView {
 
 	private func _sign(with certificate: CertificatePair?) {
 		_isSigning = true
+		LoggingManager.info("Starting signing pipeline for \(app.name ?? "unknown")", category: "Signing")
 
 		FR.signPackageFile(
 			app,

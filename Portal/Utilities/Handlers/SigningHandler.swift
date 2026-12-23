@@ -7,25 +7,38 @@ import UIKit
 import OSLog
 
 final class SigningHandler: NSObject {
+	struct Result {
+		let uuid: String
+		let appName: String?
+		let appIdentifier: String?
+		let appVersion: String?
+		let appIcon: String?
+	}
+
 	private let _fileManager = FileManager.default
 	private let _uuid = UUID().uuidString
 	private var _movedAppPath: URL?
-	private var _app: AppInfoPresentable
+	private let _app: SigningAppSnapshot
 	private var _options: Options
 	private let _uniqueWorkDir: URL
+	private let _certificate: SigningCertificateSnapshot?
 	var appIcon: UIImage?
-	var appCertificate: CertificatePair?
 	
-	init(app: AppInfoPresentable, options: Options = OptionsManager.shared.options) {
+	init(
+		app: SigningAppSnapshot,
+		options: Options = OptionsManager.shared.options,
+		certificate: SigningCertificateSnapshot? = nil
+	) {
 		self._app = app
 		self._options = options
+		self._certificate = certificate
 		self._uniqueWorkDir = _fileManager.temporaryDirectory
 			.appendingPathComponent("PortalSigning_\(_uuid)", isDirectory: true)
 		super.init()
 	}
 	
 	func copy() async throws {
-		guard let appUrl = Storage.shared.getAppDirectory(for: _app) else {
+		guard let appUrl = _app.appDirectory else {
 			throw SigningFileHandlerError.appNotFound
 		}
 
@@ -35,7 +48,8 @@ final class SigningHandler: NSObject {
 		
 		try _fileManager.copyItem(at: appUrl, to: movedAppURL)
 		_movedAppPath = movedAppURL
-		Logger.misc.info("[\(self._uuid)] Moved Payload to: \(movedAppURL.path)")
+		LoggingManager.info("[\(self._uuid)] Copied app to: \(movedAppURL.path)", category: "Signing")
+		LoggingManager.verbose("[\(self._uuid)] Source: \(appUrl.path)", category: "Signing")
 	}
 	
 	func modify() async throws {
@@ -43,13 +57,16 @@ final class SigningHandler: NSObject {
 			throw SigningFileHandlerError.appNotFound
 		}
 		
+		let infoPlistURL = movedAppPath.appendingPathComponent("Info.plist")
 		guard
-			let infoDictionary = NSDictionary(
-				contentsOf: movedAppPath.appendingPathComponent("Info.plist")
-			)!.mutableCopy() as? NSMutableDictionary
+			_fileManager.fileExists(atPath: infoPlistURL.path),
+			let plistDictionary = NSDictionary(contentsOf: infoPlistURL),
+			let infoDictionary = plistDictionary.mutableCopy() as? NSMutableDictionary
 		else {
+			LoggingManager.error("[\(self._uuid)] Missing or unreadable Info.plist at \(infoPlistURL.path)", category: "Signing")
 			throw SigningFileHandlerError.infoPlistNotFound
 		}
+		LoggingManager.verbose("[\(self._uuid)] Loaded Info.plist", category: "Signing")
 		
 		if
 			let identifier = _options.appIdentifier,
@@ -103,21 +120,22 @@ final class SigningHandler: NSObject {
 			try await _mergeEntitlements(for: signingAppPath, with: _options)
 		}
 
-		let handler = ZsignHandler(appUrl: signingAppPath, options: _options, cert: appCertificate)
+		let handler = ZsignHandler(appUrl: signingAppPath, options: _options, certificate: _certificate)
 		try await handler.disinject()
 		
 		if
 			_options.signingOption == .default || _options.signingOption == .appleAccount,
-			appCertificate != nil
+			_certificate != nil
 		{
+			LoggingManager.info("[\(self._uuid)] Signing app", category: "Signing")
 			try await handler.sign()
 		} else if _options.signingOption == .onlyModify {
+			LoggingManager.info("[\(self._uuid)] Modify only, skipping signing", category: "Signing")
 		} else {
 			throw SigningFileHandlerError.missingCertifcate
 		}
 		
 		try await self.move()
-		try await self.addToDatabase()
 		
 		if let error = handler.hadError {
 			throw error
@@ -138,39 +156,27 @@ final class SigningHandler: NSObject {
 		// Replace any old copy so the move never fails with "item already exists".
 		try _fileManager.removeFileIfNeeded(at: destinationURL)
 		try _fileManager.moveItem(at: movedAppPath, to: destinationURL)
-		Logger.misc.info("[\(self._uuid)] Moved App to: \(destinationURL.path)")
+		LoggingManager.info("[\(self._uuid)] Moved app to: \(destinationURL.path)", category: "Signing")
 		
 		try? _fileManager.removeItem(at: _uniqueWorkDir)
 	}
-	
-	func addToDatabase() async throws {
-		let app = try await _directory()
-		
-		guard let appUrl = _fileManager.getPath(in: app, for: "app") else {
-			return
-		}
-		
-		await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+
+	/// Reads the signed bundle details. Call this after `modify()` succeeds,
+	/// then add the result to the database on the main thread.
+	func output() -> Result {
+		let directory = _fileManager.signed(_uuid)
+		guard
+			let appUrl = _fileManager.getPath(in: directory, for: "app"),
 			let bundle = Bundle(url: appUrl)
-			
-			Storage.shared.addSigned(
-				uuid: _uuid,
-				source: _app.source,
-				certificate: _options.signingOption == .onlyModify ? nil : appCertificate,
-				appName: bundle?.name,
-				appIdentifier: bundle?.bundleIdentifier,
-				appVersion: bundle?.version,
-				appIcon: bundle?.iconFileName
-			) { _ in
-				Logger.signing.info("[\(self._uuid)] Added to database")
-				continuation.resume()
-			}
+		else {
+			return Result(uuid: _uuid, appName: _app.name, appIdentifier: _app.identifier, appVersion: _app.version, appIcon: nil)
 		}
-		
-		Storage.shared.copySourceMetadata(
-			from: _app.uuid,
-			to: _uuid,
-			kind: .signed
+		return Result(
+			uuid: _uuid,
+			appName: bundle.name,
+			appIdentifier: bundle.bundleIdentifier,
+			appVersion: bundle.version,
+			appIcon: bundle.iconFileName
 		)
 	}
 	
@@ -433,17 +439,19 @@ extension SigningHandler {
 			return
 		}
 		
-		guard 
-			let cert = self.appCertificate, 
-			let ourEntitlements = CertificateReader(Storage.shared.getFile(.provision, from: cert)).decoded
+		guard
+			let cert = self._certificate,
+			let ourEntitlements = cert.entitlements,
+			let ourTeamIdentifier = cert.teamIdentifier,
+			!ourTeamIdentifier.isEmpty
 		else {
-			return 
+			LoggingManager.warning("[\(self._uuid)] Skipping entitlement merge: provisioning profile has no team identifier", category: "Signing")
+			return
 		}
 		
-		let ourTeamIdentifier = ourEntitlements.TeamIdentifier[0]
 		let ourBundleIdentifer = options.appIdentifier ?? _app.identifier
 		
-		var baseDictionary: [String: Any] = (ourEntitlements.Entitlements ?? [:]).mapValues { $0.value }
+		var baseDictionary: [String: Any] = ourEntitlements.mapValues { $0.value }
 		let additionsDictionary: [String: Any] = binaryEntitlementsDict
 
 		
@@ -568,7 +576,7 @@ extension SigningHandler {
 		let analyzer = LKCompatibilityAnalyzer()
 		let report = try analyzer.analyzeAppBundle(at: appURL)
 
-		Logger.misc.info("[\(self._uuid)] LegacyKit analysis: \(report.status.rawValue)")
+		LoggingManager.info("[\(self._uuid)] LegacyKit analysis: \(report.status.rawValue)", category: "Signing")
 
 		// Nothing to do for purely native apps.
 		guard report.hasEmulatableSlice else {
@@ -670,6 +678,6 @@ extension SigningHandler {
 		try _fileManager.removeFileIfNeeded(at: destination)
 		try _fileManager.moveItem(at: hostApp, to: destination)
 		_movedAppPath = destination
-		Logger.misc.info("[\(self._uuid)] Installed compatibility host at: \(destination.path)")
+		LoggingManager.info("[\(self._uuid)] Installed compatibility host at: \(destination.path)", category: "Signing")
 	}
 }

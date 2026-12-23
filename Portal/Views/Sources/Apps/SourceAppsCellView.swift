@@ -23,13 +23,38 @@ struct SourceAppsCellView: View {
 				_appIcon
 
 				VStack(alignment: .leading, spacing: 2) {
-					_copyableLine(app.currentName, font: .headline, color: .primary)
+					HStack(spacing: 8) {
+						Text(app.currentName)
+							.font(.headline)
+							.foregroundStyle(.primary)
+							.lineLimit(1)
+							.truncationMode(.tail)
+							.contextMenu {
+								Button {
+									UIPasteboard.general.string = app.currentName
+								} label: {
+									Label(.localized("Copy"), systemImage: "doc.on.doc")
+								}
+							}
+						Spacer(minLength: 0)
+						if let version = app.currentVersion {
+							Text(version)
+								.font(.caption)
+								.foregroundStyle(.secondary)
+								.lineLimit(1)
+								.fixedSize(horizontal: true, vertical: false)
+								.contextMenu {
+									Button {
+										UIPasteboard.general.string = version
+									} label: {
+										Label(.localized("Copy"), systemImage: "doc.on.doc")
+									}
+								}
+						}
+					}
 
 					if let bundleId = app.id {
 						_copyableLine(bundleId, font: .subheadline, color: .secondary)
-					}
-					if let version = app.currentVersion {
-						_copyableLine(version, font: .subheadline, color: .secondary)
 					}
 				}
 				.frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)

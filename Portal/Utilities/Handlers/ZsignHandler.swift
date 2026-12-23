@@ -7,16 +7,16 @@ final class ZsignHandler {
 	
 	private var _appUrl: URL
 	private var _options: Options
-	private var _certificate: CertificatePair?
+	private var _certificate: SigningCertificateSnapshot?
 	
 	init(
 		appUrl: URL,
 		options: Options = OptionsManager.shared.options,
-		cert: CertificatePair? = nil
+		certificate: SigningCertificateSnapshot? = nil
 	) {
 		self._appUrl = appUrl
 		self._options = options
-		self._certificate = cert
+		self._certificate = certificate
 	}
 	
 	func disinject() async throws {
@@ -27,6 +27,7 @@ final class ZsignHandler {
 		let bundle = Bundle(url: _appUrl)
 		let execPath = _appUrl.appendingPathComponent(bundle?.exec ?? "").relativePath
 		
+		LoggingManager.verbose("Removing injected libraries from \(execPath)", category: "Signing")
 		if !Zsign.removeDylibs(appExecutable: execPath, using: _options.disInjectionFiles) {
 			throw SigningFileHandlerError.disinjectFailed
 		}
@@ -36,17 +37,24 @@ final class ZsignHandler {
 		guard let cert = _certificate else {
 			throw SigningFileHandlerError.missingCertifcate
 		}
+		guard !cert.p12Path.isEmpty, !cert.provisionPath.isEmpty else {
+			LoggingManager.error("Certificate files are missing for signing", category: "Signing")
+			throw SigningFileHandlerError.signFailed
+		}
 
 		let _ = Zsign.sign(
 			appPath: _appUrl.relativePath,
-			provisionPath: Storage.shared.getFile(.provision, from: cert)?.path ?? "",
-			p12Path: Storage.shared.getFile(.certificate, from: cert)?.path ?? "",
-			p12Password: cert.password ?? "",
+			provisionPath: cert.provisionPath,
+			p12Path: cert.p12Path,
+			p12Password: cert.password,
 			entitlementsPath: _options.appEntitlementsFile?.path ?? "",
 			removeProvision: !_options.removeProvisioning,
 			completion: { success in
 				if !success {
 					self.hadError = SigningFileHandlerError.signFailed
+					LoggingManager.error("Zsign reported a signing failure", category: "Signing")
+				} else {
+					LoggingManager.info("Zsign finished signing", category: "Signing")
 				}
 			}
 		)
@@ -61,6 +69,7 @@ final class ZsignHandler {
 			completion: { success in
 				if !success {
 					self.hadError = SigningFileHandlerError.signFailed
+					LoggingManager.error("Zsign reported an ad-hoc signing failure", category: "Signing")
 				}
 			}
 		)

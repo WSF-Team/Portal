@@ -51,6 +51,29 @@ struct AnyApp: Identifiable {
 	}
 }
 
+/// A plain copy of an app record, safe to use on a background thread.
+struct SigningAppSnapshot: Sendable {
+	let uuid: String
+	let appDirectory: URL?
+	let source: URL?
+	let isSigned: Bool
+	let name: String?
+	let version: String?
+	let identifier: String?
+	
+	@MainActor
+	init?(app: AppInfoPresentable) {
+		guard let uuid = app.uuid else { return nil }
+		self.uuid = uuid
+		self.appDirectory = Storage.shared.getAppDirectory(for: app)
+		self.source = app.source
+		self.isSigned = app.isSigned
+		self.name = app.name
+		self.version = app.version
+		self.identifier = app.identifier
+	}
+}
+
 protocol AppInfoPresentable {
 	var name: String? { get }
 	var version: String? { get }

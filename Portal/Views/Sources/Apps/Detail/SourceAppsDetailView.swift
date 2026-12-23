@@ -3,6 +3,7 @@ import Combine
 import AltSourceKit
 import NimbleViews
 import NukeUI
+import NimbleExtensions
 
 struct SourceAppsDetailView: View {
 	@ObservedObject var downloadManager = DownloadManager.shared
@@ -131,6 +132,10 @@ struct SourceAppsDetailView: View {
 					}
 				}
 				
+				if let bundleId = app.id {
+					AppStoreCard(bundleID: bundleId)
+				}
+				
 				if let appPermissions = app.appPermissions {
 					NBSection(.localized("Permissions")) {
 						Group {
@@ -139,6 +144,7 @@ struct SourceAppsDetailView: View {
 									title: .localized("Entitlements"),
 									subtitle: entitlements.map(\.name).joined(separator: "\n")
 								)
+								.copyableText(entitlements.map(\.name).joined(separator: "\n"))
 							} else {
 								Text(.localized("No Entitlements listed."))
 									.font(.subheadline)
@@ -150,6 +156,7 @@ struct SourceAppsDetailView: View {
 										title: item.name,
 										subtitle: item.usageDescription
 									)
+									.copyableText(item.usageDescription)
 								}
 							} else {
 								Text(.localized("No Privacy Permissions listed."))
@@ -304,6 +311,7 @@ extension SourceAppsDetailView {
 	@ViewBuilder
 	private func _infoRow(title: String, value: String) -> some View {
 		LabeledContent(title, value: value)
+			.copyableText(value)
 		Divider()
 	}
 	
@@ -354,4 +362,117 @@ extension SourceAppsDetailView {
 		.compatScrollTargetBehavior()
 		.padding(.horizontal, -16)
 	}
+}
+
+
+
+struct AppStoreCard: View {
+	let bundleID: String
+	@State private var _state: LookupState = .loading
+	
+	private enum LookupState {
+		case loading
+		case available(AppStoreListing)
+		case unavailable
+		case failed
+	}
+	
+	var body: some View {
+		Group {
+			switch _state {
+			case .loading:
+				_label("Checking App Store…", systemImage: "magnifyingglass", tint: .secondary)
+			case .available(let app):
+				HStack(spacing: 12) {
+					if let artworkURL = app.artworkURL {
+						LazyImage(url: artworkURL) { state in
+							if let image = state.image {
+								image.appIconStyle(size: 52, isCircle: false)
+							} else {
+								Image("App_Unknown").appIconStyle(size: 52, isCircle: false)
+							}
+						}
+					} else {
+						Image("App_Unknown").appIconStyle(size: 52, isCircle: false)
+					}
+					VStack(alignment: .leading, spacing: 4) {
+						Text("Available on the App Store")
+							.font(.headline)
+						Text(app.trackName ?? "")
+							.font(.subheadline)
+							.foregroundStyle(.secondary)
+						if let storeURL = app.storeURL {
+							Link(destination: storeURL) {
+								Label("Open App Store", systemImage: "arrow.up.right.square")
+									.font(.subheadline)
+							}
+						}
+					}
+					.frame(maxWidth: .infinity, alignment: .leading)
+				}
+			case .unavailable:
+				_label("Not available on the App Store", systemImage: "xmark.circle", tint: .secondary)
+			case .failed:
+				_label("Could not check App Store availability", systemImage: "exclamationmark.triangle", tint: .secondary)
+			}
+		}
+		.padding(14)
+		.frame(maxWidth: .infinity, alignment: .leading)
+		.background(
+			RoundedRectangle(cornerRadius: 18, style: .continuous)
+				.fill(Color(.quaternarySystemFill))
+		)
+		.task(id: bundleID) {
+			await _lookup()
+		}
+	}
+	
+	private func _label(_ title: String, systemImage: String, tint: Color) -> some View {
+		Label(title, systemImage: systemImage)
+			.font(.subheadline.weight(.medium))
+			.foregroundStyle(tint)
+	}
+	
+	@MainActor
+	private func _lookup() async {
+		_state = .loading
+		var components = URLComponents(string: "https://itunes.apple.com/lookup")
+		components?.queryItems = [
+			URLQueryItem(name: "bundleId", value: bundleID),
+			URLQueryItem(name: "country", value: "us")
+		]
+		guard let url = components?.url else {
+			_state = .failed
+			return
+		}
+		
+		do {
+			var request = URLRequest(url: url)
+			request.timeoutInterval = 15
+			let (data, response) = try await URLSession.shared.data(for: request)
+			guard let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200 else {
+				_state = .failed
+				return
+			}
+			let decoded = try JSONDecoder().decode(AppStoreLookupResponse.self, from: data)
+			_state = decoded.results.first.map(LookupState.available) ?? .unavailable
+		} catch {
+			_state = .failed
+		}
+	}
+}
+
+private struct AppStoreLookupResponse: Decodable {
+	let resultCount: Int
+	let results: [AppStoreListing]
+}
+
+private struct AppStoreListing: Decodable {
+	let trackName: String?
+	let trackViewUrl: String?
+	let artworkUrl100: String?
+	let artworkUrl512: String?
+	
+	var storeURL: URL? { URL(string: trackViewUrl ?? "") }
+	var artworkURL: URL? { URL(string: artworkUrl512 ?? artworkUrl100 ?? "") }
 }

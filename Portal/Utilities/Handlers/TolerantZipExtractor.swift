@@ -44,7 +44,7 @@ enum TolerantZipExtractor {
 			// No usable central directory (e.g. a truncated archive): recover
 			// by walking local file headers sequentially. All entry data is
 			// written before the central directory, so it is usually intact.
-			Logger.misc.warning("[TolerantZip] central directory unusable (\(error)); scanning local headers")
+			LoggingManager.warning("[TolerantZip] central directory unusable (\(error)); scanning local headers", category: "Import")
 			entries = try localScanEntries(of: zipURL)
 		}
 		let handle = try FileHandle(forReadingFrom: zipURL)

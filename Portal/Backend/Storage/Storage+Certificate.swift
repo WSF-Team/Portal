@@ -1,6 +1,30 @@
 import CoreData
 import UIKit.UIImpactFeedbackGenerator
 
+/// A plain copy of a certificate and its file paths, safe to use on a
+/// background thread. Read it on the main thread before signing starts.
+struct SigningCertificateSnapshot: @unchecked Sendable {
+	let uuid: String
+	let password: String
+	let p12Path: String
+	let provisionPath: String
+	let teamIdentifier: String?
+	let entitlements: [String: AnyCodable]?
+	
+	@MainActor
+	init?(cert: CertificatePair) {
+		guard let uuid = cert.uuid else { return nil }
+		let provisionURL = Storage.shared.getFile(.provision, from: cert)
+		let decoded = CertificateReader(provisionURL).decoded
+		self.uuid = uuid
+		self.password = cert.password ?? ""
+		self.p12Path = Storage.shared.getFile(.certificate, from: cert)?.path ?? ""
+		self.provisionPath = provisionURL?.path ?? ""
+		self.teamIdentifier = decoded?.TeamIdentifier.first
+		self.entitlements = decoded?.Entitlements
+	}
+}
+
 extension Storage {
 	func addCertificate(
 		uuid: String,
