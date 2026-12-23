@@ -39,7 +39,7 @@ enum PortalBackupManager {
 					try fileManager.createDirectory(at: destination, withIntermediateDirectories: true)
 				}
 			}
-			try Zip.zipFiles(paths: [backupDirectory], zipFilePath: archiveURL, password: password, compression: .BestCompression, progress: { _ in })
+			try PortalBackupZip.createArchive(sourceDirectory: backupDirectory, destination: archiveURL, password: password)
 			return archiveURL
 		}.value
 	}
@@ -292,5 +292,347 @@ private enum PortalBackupError: LocalizedError, Sendable {
 		case .invalidBackup: "This file is not a valid Portal backup."
 		case .unsupportedVersion: "This backup was created by a newer version of Portal."
 		}
+	}
+}
+
+// MARK: - Backup ZIP writer
+
+/// Writes a standard password-protected ZIP archive (traditional PKWARE
+/// encryption) that common unzip tools can open with the same password.
+///
+/// The `Zip` package's bundled minizip corrupts the encryption header when
+/// writing a password, so external tools reject the correct password.
+private enum PortalBackupZip {
+	private struct Entry {
+		let archivePath: String
+		let isDirectory: Bool
+		let method: UInt16
+		let crc: UInt32
+		let compressedSize: UInt64
+		let uncompressedSize: UInt64
+		let tempURL: URL?
+	}
+
+	private enum ArchiveError: LocalizedError {
+		case cannotCreateArchive
+		case cannotRead(String)
+		case cannotCompress(String)
+
+		var errorDescription: String? {
+			switch self {
+			case .cannotCreateArchive: "Could not create the backup archive."
+			case .cannotRead(let name): "Could not read \(name) for the backup."
+			case .cannotCompress(let name): "Could not compress \(name) for the backup."
+			}
+		}
+	}
+
+	static func createArchive(sourceDirectory: URL, destination: URL, password: String) throws {
+		let fileManager = FileManager.default
+		let workDirectory = fileManager.temporaryDirectory.appendingPathComponent("PortalBackupZip-\(UUID().uuidString)", isDirectory: true)
+		try fileManager.createDirectory(at: workDirectory, withIntermediateDirectories: true)
+		defer { try? fileManager.removeItem(at: workDirectory) }
+
+		let rootName = sourceDirectory.lastPathComponent
+		let resolvedRoot = sourceDirectory.standardizedFileURL.resolvingSymlinksInPath()
+		let prefix = resolvedRoot.path.hasSuffix("/") ? resolvedRoot.path : resolvedRoot.path + "/"
+		var directories = [String]()
+		var files = [(url: URL, relativePath: String)]()
+		if let enumerator = fileManager.enumerator(at: sourceDirectory, includingPropertiesForKeys: [.isDirectoryKey, .isSymbolicLinkKey], options: []) {
+			while let url = enumerator.nextObject() as? URL {
+				guard let values = try? url.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey]),
+				      values.isSymbolicLink != true else { continue }
+				let resolvedPath = url.standardizedFileURL.resolvingSymlinksInPath().path
+				guard resolvedPath.hasPrefix(prefix) else { continue }
+				let relativePath = String(resolvedPath.dropFirst(prefix.count))
+				if values.isDirectory == true {
+					directories.append(relativePath + "/")
+				} else {
+					files.append((url, relativePath))
+				}
+			}
+		}
+		directories.sort()
+		files.sort { $0.relativePath < $1.relativePath }
+
+		var entries = [Entry]()
+		entries.append(Entry(archivePath: rootName + "/", isDirectory: true, method: 0, crc: 0, compressedSize: 0, uncompressedSize: 0, tempURL: nil))
+		for directory in directories {
+			entries.append(Entry(archivePath: rootName + "/" + directory, isDirectory: true, method: 0, crc: 0, compressedSize: 0, uncompressedSize: 0, tempURL: nil))
+		}
+		for (index, file) in files.enumerated() {
+			let tempURL = workDirectory.appendingPathComponent("\(index).deflate")
+			let archivePath = rootName + "/" + file.relativePath
+			entries.append(try _compressFile(from: file.url, archivePath: archivePath, tempURL: tempURL))
+		}
+
+		let (dosDate, dosTime) = _dosDateTime(for: Date())
+		try? fileManager.removeItem(at: destination)
+		guard fileManager.createFile(atPath: destination.path, contents: nil) else {
+			throw ArchiveError.cannotCreateArchive
+		}
+		let output = try FileHandle(forWritingTo: destination)
+		defer { try? output.close() }
+
+		var centralDirectory = Data()
+		var offset: UInt64 = 0
+
+		for entry in entries {
+			let nameData = Data(entry.archivePath.utf8)
+			let isEncrypted = !entry.isDirectory
+			let flags: UInt16 = 0x0800 | (isEncrypted ? 0x0001 : 0)
+			let storedSize = entry.compressedSize + (isEncrypted ? 12 : 0)
+			let localOffset = offset
+
+			var header = Data()
+			header.appendLE32(0x0403_4b50)
+			header.appendLE16(20)
+			header.appendLE16(flags)
+			header.appendLE16(entry.method)
+			header.appendLE16(dosTime)
+			header.appendLE16(dosDate)
+			header.appendLE32(entry.crc)
+			header.appendLE32(UInt32(storedSize))
+			header.appendLE32(UInt32(entry.uncompressedSize))
+			header.appendLE16(UInt16(nameData.count))
+			header.appendLE16(0)
+			header.append(nameData)
+
+			try output.write(contentsOf: header)
+			offset += UInt64(header.count)
+
+			if let tempURL = entry.tempURL {
+				var crypto = _ZipCrypto(password: password)
+				let encryptionHeader = crypto.makeHeader(crc: entry.crc)
+				try output.write(contentsOf: encryptionHeader)
+				offset += UInt64(encryptionHeader.count)
+				try _writeEncryptedFile(from: tempURL, to: output, crypto: &crypto, bytesWritten: &offset)
+			}
+
+			centralDirectory.appendLE32(0x0201_4b50)
+			centralDirectory.appendLE16(20)
+			centralDirectory.appendLE16(20)
+			centralDirectory.appendLE16(flags)
+			centralDirectory.appendLE16(entry.method)
+			centralDirectory.appendLE16(dosTime)
+			centralDirectory.appendLE16(dosDate)
+			centralDirectory.appendLE32(entry.crc)
+			centralDirectory.appendLE32(UInt32(storedSize))
+			centralDirectory.appendLE32(UInt32(entry.uncompressedSize))
+			centralDirectory.appendLE16(UInt16(nameData.count))
+			centralDirectory.appendLE16(0)
+			centralDirectory.appendLE16(0)
+			centralDirectory.appendLE16(0)
+			centralDirectory.appendLE16(0)
+			centralDirectory.appendLE32(entry.isDirectory ? 0x10 : 0)
+			centralDirectory.appendLE32(UInt32(localOffset))
+			centralDirectory.append(nameData)
+		}
+
+		let centralOffset = offset
+		try output.write(contentsOf: centralDirectory)
+		offset += UInt64(centralDirectory.count)
+
+		var eocd = Data()
+		eocd.appendLE32(0x0605_4b50)
+		eocd.appendLE16(0)
+		eocd.appendLE16(0)
+		eocd.appendLE16(UInt16(entries.count))
+		eocd.appendLE16(UInt16(entries.count))
+		eocd.appendLE32(UInt32(centralDirectory.count))
+		eocd.appendLE32(UInt32(centralOffset))
+		eocd.appendLE16(0)
+		try output.write(contentsOf: eocd)
+	}
+
+	private static func _compressFile(from sourceURL: URL, archivePath: String, tempURL: URL) throws -> Entry {
+		let name = sourceURL.lastPathComponent
+		guard let input = try? FileHandle(forReadingFrom: sourceURL) else {
+			throw ArchiveError.cannotRead(name)
+		}
+		defer { try? input.close() }
+
+		FileManager.default.createFile(atPath: tempURL.path, contents: nil)
+		guard let output = try? FileHandle(forWritingTo: tempURL) else {
+			throw ArchiveError.cannotCreateArchive
+		}
+		defer { try? output.close() }
+
+		var stream = z_stream()
+		let initResult = deflateInit2_(
+			&stream,
+			Z_DEFAULT_COMPRESSION,
+			Z_DEFLATED,
+			-MAX_WBITS,
+			8,
+			Z_DEFAULT_STRATEGY,
+			ZLIB_VERSION,
+			Int32(MemoryLayout<z_stream>.size)
+		)
+		guard initResult == Z_OK else {
+			throw ArchiveError.cannotCompress(name)
+		}
+		defer { deflateEnd(&stream) }
+
+		let bufferSize = 262_144
+		var outputBuffer = [UInt8](repeating: 0, count: bufferSize)
+		var crc: UInt32 = 0xFFFF_FFFF
+		var uncompressedSize: UInt64 = 0
+		var compressedSize: UInt64 = 0
+
+		while true {
+			var chunk = try input.read(upToCount: bufferSize) ?? Data()
+			if chunk.isEmpty { break }
+			let chunkCount = chunk.count
+			uncompressedSize += UInt64(chunkCount)
+			try chunk.withUnsafeMutableBytes { raw in
+				guard let base = raw.baseAddress?.assumingMemoryBound(to: Bytef.self) else { return }
+				for index in 0..<chunkCount {
+					crc = _crcTable[Int((crc ^ UInt32(base[index])) & 0xff)] ^ (crc >> 8)
+				}
+				stream.next_in = base
+				stream.avail_in = uInt(chunkCount)
+				while stream.avail_in > 0 {
+					try outputBuffer.withUnsafeMutableBytes { outRaw in
+						guard let outBase = outRaw.baseAddress?.assumingMemoryBound(to: Bytef.self) else { return }
+						stream.next_out = outBase
+						stream.avail_out = uInt(bufferSize)
+						let status = deflate(&stream, Z_NO_FLUSH)
+						let produced = bufferSize - Int(stream.avail_out)
+						if produced > 0 {
+							try output.write(contentsOf: Data(bytes: outBase, count: produced))
+						}
+						compressedSize += UInt64(produced)
+						if status != Z_OK && status != Z_BUF_ERROR {
+							throw ArchiveError.cannotCompress(name)
+						}
+					}
+				}
+			}
+		}
+
+		while true {
+			var produced = 0
+			var status: Int32 = Z_OK
+			try outputBuffer.withUnsafeMutableBytes { raw in
+				guard let base = raw.baseAddress?.assumingMemoryBound(to: Bytef.self) else { return }
+				stream.next_out = base
+				stream.avail_out = uInt(bufferSize)
+				status = deflate(&stream, Z_FINISH)
+				produced = bufferSize - Int(stream.avail_out)
+				if produced > 0 {
+					try output.write(contentsOf: Data(bytes: base, count: produced))
+				}
+			}
+			compressedSize += UInt64(produced)
+			if status == Z_STREAM_END { break }
+			if status != Z_OK && status != Z_BUF_ERROR {
+				throw ArchiveError.cannotCompress(name)
+			}
+			if produced == 0 { break }
+		}
+
+		return Entry(
+			archivePath: archivePath,
+			isDirectory: false,
+			method: 8,
+			crc: crc ^ 0xFFFF_FFFF,
+			compressedSize: compressedSize,
+			uncompressedSize: uncompressedSize,
+			tempURL: tempURL
+		)
+	}
+
+	private static func _writeEncryptedFile(
+		from sourceURL: URL,
+		to output: FileHandle,
+		crypto: inout _ZipCrypto,
+		bytesWritten: inout UInt64
+	) throws {
+		guard let input = try? FileHandle(forReadingFrom: sourceURL) else {
+			throw ArchiveError.cannotCreateArchive
+		}
+		defer { try? input.close() }
+		while true {
+			let chunk = try input.read(upToCount: 262_144) ?? Data()
+			if chunk.isEmpty { break }
+			var buffer = [UInt8](chunk)
+			crypto.encrypt(&buffer)
+			try output.write(contentsOf: Data(buffer))
+			bytesWritten += UInt64(buffer.count)
+		}
+	}
+
+	fileprivate static let _crcTable: [UInt32] = (0..<256).map { index in
+		var value = UInt32(index)
+		for _ in 0..<8 {
+			value = (value & 1) != 0 ? (0xEDB8_8320 ^ (value >> 1)) : (value >> 1)
+		}
+		return value
+	}
+
+	private static func _dosDateTime(for date: Date) -> (date: UInt16, time: UInt16) {
+		let calendar = Calendar(identifier: .gregorian)
+		let components = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: date)
+		let year = max(0, min(127, (components.year ?? 1980) - 1980))
+		let dosDate = UInt16(year << 9 | (components.month ?? 1) << 5 | (components.day ?? 1))
+		let dosTime = UInt16((components.hour ?? 0) << 11 | (components.minute ?? 0) << 5 | ((components.second ?? 0) / 2))
+		return (dosDate, dosTime)
+	}
+}
+
+/// Traditional PKWARE ZIP encryption (ZipCrypto).
+private struct _ZipCrypto {
+	private var key0: UInt32 = 0x1234_5678
+	private var key1: UInt32 = 0x2345_6789
+	private var key2: UInt32 = 0x3456_7890
+
+	init(password: String) {
+		for byte in Array(password.utf8) {
+			updateKeys(byte)
+		}
+	}
+
+	mutating func makeHeader(crc: UInt32) -> Data {
+		var header = [UInt8](repeating: 0, count: 12)
+		for index in 0..<10 {
+			header[index] = UInt8.random(in: 0...255)
+		}
+		header[10] = UInt8((crc >> 16) & 0xff)
+		header[11] = UInt8((crc >> 24) & 0xff)
+		for index in 0..<12 {
+			header[index] = encryptByte(header[index])
+		}
+		return Data(header)
+	}
+
+	mutating func encrypt(_ bytes: inout [UInt8]) {
+		for index in bytes.indices {
+			bytes[index] = encryptByte(bytes[index])
+		}
+	}
+
+	private mutating func encryptByte(_ plain: UInt8) -> UInt8 {
+		let temp = UInt32((key2 & 0xffff) | 2)
+		let streamByte = UInt8(((temp &* (temp ^ 1)) >> 8) & 0xff)
+		updateKeys(plain)
+		return plain ^ streamByte
+	}
+
+	private mutating func updateKeys(_ byte: UInt8) {
+		key0 = PortalBackupZip._crcTable[Int((key0 ^ UInt32(byte)) & 0xff)] ^ (key0 >> 8)
+		key1 = (key1 &+ (key0 & 0xff)) &* 134_775_813 &+ 1
+		key2 = PortalBackupZip._crcTable[Int((key2 ^ ((key1 >> 24) & 0xff)) & 0xff)] ^ (key2 >> 8)
+	}
+}
+
+private extension Data {
+	mutating func appendLE16(_ value: UInt16) {
+		var v = value.littleEndian
+		Swift.withUnsafeBytes(of: &v) { append(contentsOf: $0) }
+	}
+	mutating func appendLE32(_ value: UInt32) {
+		var v = value.littleEndian
+		Swift.withUnsafeBytes(of: &v) { append(contentsOf: $0) }
 	}
 }

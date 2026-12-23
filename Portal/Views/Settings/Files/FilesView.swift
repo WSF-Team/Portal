@@ -516,7 +516,7 @@ private struct FileBrowserView: View {
 	}
 	
 	private func _importPackage(_ item: ManagedFile) {
-		let id = "PortalManualDownload_\(UUID().uuidString)"
+		let id = "PortalDownload_\(UUID().uuidString)"
 		let download = DownloadManager.shared.startArchive(from: item.url, id: id)
 		do {
 			try DownloadManager.shared.handlePachageFile(url: item.url, dl: download)
@@ -527,7 +527,7 @@ private struct FileBrowserView: View {
 		let name = item.url.deletingPathExtension().lastPathComponent
 		let destination = directory.appendingPathComponent(name, isDirectory: true)
 		guard !FileManager.default.fileExists(atPath: destination.path) else {
-			errorMessage = "A folder named \(name) already exists."
+			errorMessage = "A folder named \(name) already exists. Rename the file to continue."
 			return
 		}
 		isWorking = true

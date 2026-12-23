@@ -23,7 +23,7 @@ struct BackupRestoreView: View {
 		Form {
 			Section {
 				Button { _showExportPassword = true } label: {
-					Label("Create Encrypted Backup", systemImage: "lock.doc")
+					Label("Create Backup", systemImage: "lock.doc")
 				}
 				.disabled(_isWorking)
 				Button { _showFileImporter = true } label: {
@@ -31,11 +31,11 @@ struct BackupRestoreView: View {
 				}
 				.disabled(_isWorking)
 				if let backupURL = _backupURL {
-					ShareLink(item: backupURL) { Label("Export Latest Backup…", systemImage: "square.and.arrow.up") }
+					ShareLink(item: backupURL) { Label("Export Latest Backup", systemImage: "square.and.arrow.up") }
 				}
-				if _isWorking { ProgressView("Preparing backup…") }
+				if _isWorking { ProgressView("Preparing Backup…") }
 			} header: { Text("Backup & Restore") } footer: {
-				Text("Backups contain sources, app settings and themes, certificates and their passwords, plus Portal-managed files. The archive is password-protected; keep the password safe because it cannot be recovered.")
+				Text("Backups contain sources, app settings and themes, certificates and their passwords, plus Portal-managed files.")
 			}
 			
 			Section {
@@ -44,7 +44,7 @@ struct BackupRestoreView: View {
 				}
 				.disabled(_isWorking)
 			} footer: {
-				Text("Send a protected backup directly between nearby Apple devices using MultipeerConnectivity. The archive and password are exchanged over an encrypted peer session.")
+				Text("Send a protected backup directly between nearby Apple devices using your local network. The archive and password are exchanged over an encrypted peer session.")
 			}
 		}
 		.navigationTitle("Backup & Restore")
@@ -53,9 +53,9 @@ struct BackupRestoreView: View {
 		.sheet(isPresented: $_showRestorePassword) { _passwordSheet(title: "Unlock Backup", prompt: "Enter the password used when this backup was created.", password: $_restorePassword, actionTitle: "Continue") { _showRestorePassword = false; _showRestoreConfirmation = true } }
 		.sheet(isPresented: $_showDeviceShare) {
 			_deviceShareSheet
-				.presentationDetents([.medium, .large])
+				.presentationDetents([.medium])
 		}
-		.confirmationDialog("Restore this backup?", isPresented: $_showRestoreConfirmation, titleVisibility: .visible) {
+		.confirmationDialog("Restore Backup?", isPresented: $_showRestoreConfirmation, titleVisibility: .visible) {
 			Button("Restore and Replace Current Data", role: .destructive) { _restoreSelectedBackup() }
 			Button("Cancel", role: .cancel) { _selectedRestoreURL = nil }
 		} message: {
@@ -120,9 +120,9 @@ struct BackupRestoreView: View {
 				if let error = _deviceShare.errorMessage {
 					Section { Text(error).foregroundStyle(.red) }
 				}
-				if _isPreparingShare { Section { ProgressView("Creating protected backup…") } }
+				if _isPreparingShare { Section { ProgressView("Creating Protected Backup…") } }
 				Section {
-					SecureField("Backup password", text: $_deviceSharePassword)
+					SecureField("Backup Password", text: $_deviceSharePassword)
 					Text("The receiver gets this password over the encrypted device session.")
 						.font(.footnote).foregroundStyle(.secondary)
 				}
@@ -150,7 +150,7 @@ struct BackupRestoreView: View {
 			guard let url = try result.get().first else { return }
 			let hasAccess = url.startAccessingSecurityScopedResource()
 			defer { if hasAccess { url.stopAccessingSecurityScopedResource() } }
-			let copy = FileManager.default.temporaryDirectory.appendingPathComponent("Portal-Selected-\(UUID().uuidString).zip")
+			let copy = FileManager.default.temporaryDirectory.appendingPathComponent("Backup\(UUID().uuidString).zip")
 			try FileManager.default.copyItem(at: url, to: copy)
 			_selectedRestoreURL = copy
 			_showRestorePassword = true

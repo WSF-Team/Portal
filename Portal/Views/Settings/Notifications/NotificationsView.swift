@@ -72,7 +72,7 @@ struct NotificationsView: View {
 		switch _notificationManager.authorizationStatus {
 		case .authorized, .provisional, .ephemeral: "Allowed"
 		case .denied: "Denied"
-		case .notDetermined: "Not requested"
+		case .notDetermined: "Not Requested"
 		@unknown default: "Unknown"
 		}
 	}
