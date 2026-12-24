@@ -22,6 +22,8 @@ class Download: Identifiable, @unchecked Sendable {
 	let fileName: String
 	let onlyArchiving: Bool
 	var sourceProvenance: SourceAppProvenance?
+	/// UUID of the imported app this download created, set when the package is added to the database.
+	var importedAppUUID: String?
 	
 	init(
 		id: String,
@@ -260,6 +262,7 @@ extension DownloadManager: URLSessionDownloadDelegate {
 				} else {
 					self.markDownloadCompleted(dl)
 					PortalNotificationManager.shared.notifyDownloadCompleted(dl.fileName, downloadURL: dl.url)
+					self._autoSignIfNeeded(dl)
 				}
 				#if !targetEnvironment(macCatalyst)
 				if let err {
@@ -290,6 +293,26 @@ extension DownloadManager: URLSessionDownloadDelegate {
 						self._updateBackgroundAudioState()
 						#endif
 					}
+				}
+			}
+		}
+	}
+	
+	/// Signs the imported app right away when the user turned on Auto Sign After Download.
+	private func _autoSignIfNeeded(_ download: Download) {
+		guard
+			UserDefaults.standard.bool(forKey: "Portal.autoSignAfterDownload"),
+			let uuid = download.importedAppUUID,
+			let app = Storage.shared.getImportedApp(with: uuid),
+			let certificate = Storage.shared.getCertificate(for: UserDefaults.standard.integer(forKey: "portal.selectedCert"))
+		else { return }
+		
+		let options = OptionsManager.shared.options
+		LoggingManager.info("Auto signing \(app.name ?? uuid) after download", category: "Signing")
+		FR.signPackageFile(app, using: options, icon: nil, certificate: certificate) { error in
+			if error == nil, options.post_installAppAfterSigned {
+				DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+					NotificationCenter.default.post(name: Notification.Name("Portal.installApp"), object: nil)
 				}
 			}
 		}

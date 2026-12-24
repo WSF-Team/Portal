@@ -30,22 +30,10 @@ private enum FilesSheet: Identifiable {
 	}
 }
 
-private enum FilesSortOption: String, CaseIterable, Identifiable {
-	case name
-	case date
-	case type
-	var id: String { rawValue }
-	var title: String { rawValue.capitalized }
-}
-
 struct FileBrowserView: View {
 	let directory: URL
 	@State private var items = [ManagedFile]()
 	@State private var searchText = ""
-	@State private var sortOption: FilesSortOption = .name
-	@State private var sortAscending = true
-	@State private var isEditing = false
-	@State private var selectedIDs = Set<String>()
 	@State private var isImporting = false
 	@State private var isCreatingFolder = false
 	@State private var folderName = ""
@@ -53,7 +41,6 @@ struct FileBrowserView: View {
 	@State private var textFileName = "Untitled.txt"
 	@State private var activeSheet: FilesSheet?
 	@State private var renameText = ""
-	@State private var activeFile: ManagedFile?
 	@State private var deleteTargets: [ManagedFile] = []
 	@State private var previewURL: URL?
 	@State private var editor: ManagedFileEditor?
@@ -67,23 +54,12 @@ struct FileBrowserView: View {
 	private var documentsRoot: URL { URL.documentsDirectory.resolvingSymlinksInPath().standardizedFileURL }
 	
 	private var visibleItems: [ManagedFile] {
-		let filtered = items.filter { searchText.isEmpty || $0.name.localizedCaseInsensitiveContains(searchText) }
-		return filtered.sorted { left, right in
-			if left.isDirectory != right.isDirectory { return left.isDirectory }
-			let comparison: ComparisonResult
-			switch sortOption {
-			case .name:
-				comparison = left.name.localizedCaseInsensitiveCompare(right.name)
-			case .date:
-				comparison = (left.creationDate ?? .distantPast).compare(right.creationDate ?? .distantPast)
-			case .type:
-				comparison = left.fileExtension.localizedCaseInsensitiveCompare(right.fileExtension)
-			}
-			if comparison == .orderedSame {
+		items
+			.filter { searchText.isEmpty || $0.name.localizedCaseInsensitiveContains(searchText) }
+			.sorted { left, right in
+				if left.isDirectory != right.isDirectory { return left.isDirectory }
 				return left.name.localizedCaseInsensitiveCompare(right.name) == .orderedAscending
 			}
-			return sortAscending ? comparison == .orderedAscending : comparison == .orderedDescending
-		}
 	}
 	
 	var body: some View {
@@ -97,24 +73,46 @@ struct FileBrowserView: View {
 			} else {
 				ForEach(visibleItems) { item in
 					Group {
-						if isEditing {
-							Button { _toggleSelection(item) } label: { _fileRow(item) }
-								.buttonStyle(.plain)
-								.disabled(_isProtectedRoot(item.url))
-						} else if item.isDirectory {
+						if item.isDirectory {
 							NavigationLink(destination: FileBrowserView(directory: item.url).navigationTitle(item.name)) {
 								_fileRow(item)
 							}
 						} else {
-							Button { activeFile = item } label: { _fileRow(item) }
+							Button { previewURL = item.url } label: { _fileRow(item) }
 								.buttonStyle(.plain)
 						}
 					}
-					.contextMenu { _fileActions(item) }
+					.swipeActions(edge: .trailing, allowsFullSwipe: false) {
+						if !_isProtectedRoot(item.url) {
+							Button(role: .destructive) {
+								deleteTargets = [item]
+							} label: {
+								Label(.localized("Delete"), systemImage: "trash")
+							}
+						}
+						Button {
+							UIActivityViewController.show(activityItems: [item.url])
+						} label: {
+							Label(.localized("Share"), systemImage: "square.and.arrow.up")
+						}
+						.tint(Color.accentColor)
+					}
+					.swipeActions(edge: .leading, allowsFullSwipe: false) {
+						if !_isProtectedRoot(item.url) {
+							Button {
+								renameText = item.name
+								activeSheet = .rename(item)
+							} label: {
+								Label(.localized("Rename"), systemImage: "pencil")
+							}
+							.tint(.orange)
+						}
+					}
 				}
 			}
 		}
 		.listStyle(.insetGrouped)
+		.guidanceTip(.filePreview)
 		.searchable(text: $searchText, prompt: "Search Files")
 		.refreshable { _reload() }
 		.toolbar {
@@ -123,50 +121,11 @@ struct FileBrowserView: View {
 					Button { isImporting = true } label: { Label("Import Files", systemImage: "square.and.arrow.down") }
 					Button { isCreatingFolder = true } label: { Label("New Folder", systemImage: "folder.badge.plus") }
 					Button { isCreatingTextFile = true } label: { Label("New Text File", systemImage: "doc.badge.plus") }
-				} label: {
+								} label: {
 					Image(systemName: "plus")
 				}
 				.accessibilityLabel("Add File")
-				Menu {
-					ForEach(FilesSortOption.allCases) { option in
-						Button {
-							if sortOption == option { sortAscending.toggle() }
-						else { sortOption = option; sortAscending = true }
-					} label: {
-						if sortOption == option {
-							Label("\(option.title) \(sortAscending ? "Ascending" : "Descending")", systemImage: sortAscending ? "chevron.up" : "chevron.down")
-						} else {
-							Text(option.title)
-						}
-					}
-					}
-				} label: {
-					Image(systemName: "line.3.horizontal.decrease")
-				}
-				.accessibilityLabel("Sort Files")
-				Button(isEditing ? "Done" : "Edit") {
-					isEditing.toggle()
-					if !isEditing { selectedIDs.removeAll() }
-				}
-			}
-			if isEditing {
-				ToolbarItem(placement: .topBarLeading) {
-					Menu {
-						Button(selectedIDs.count == items.filter({ !_isProtectedRoot($0.url) }).count ? "Deselect All" : "Select All") {
-							let selectableIDs = Set(items.filter { !_isProtectedRoot($0.url) }.map(\.id))
-							selectedIDs = selectedIDs == selectableIDs ? [] : selectableIDs
-						}
-						Button("Move…") { activeSheet = .move(_topLevelItems(_selectedItems)) }
-							.disabled(_selectedItems.isEmpty)
-						Button("Share") { _shareSelectedItems() }
-							.disabled(_selectedItems.isEmpty)
-						Button("Delete", role: .destructive) { deleteTargets = _topLevelItems(_selectedItems) }
-							.disabled(_selectedItems.isEmpty)
-					} label: {
-						Image(systemName: "ellipsis.circle")
-					}
-					.accessibilityLabel("Selected File Actions")
-				}
+				.guidanceTip(.files)
 			}
 		}
 		.overlay {
@@ -233,12 +192,6 @@ struct FileBrowserView: View {
 			Button("Delete", role: .destructive) { _deleteFiles(deleteTargets) }
 			Button("Cancel", role: .cancel) { deleteTargets = [] }
 		}
-		.confirmationDialog(activeFile?.name ?? "File Actions", isPresented: Binding(
-			get: { activeFile != nil },
-			set: { if !$0 { activeFile = nil } }
-		), titleVisibility: .visible) {
-			if let activeFile { _fileActions(activeFile) }
-		}
 		.alert("File Management", isPresented: Binding(
 			get: { errorMessage != nil },
 			set: { if !$0 { errorMessage = nil } }
@@ -279,16 +232,6 @@ struct FileBrowserView: View {
 		}
 	}
 	
-	private var _selectedItems: [ManagedFile] { items.filter { selectedIDs.contains($0.id) && !_isProtectedRoot($0.url) } }
-	
-	private func _topLevelItems(_ files: [ManagedFile]) -> [ManagedFile] {
-		files.filter { item in
-			!files.contains { parent in
-				parent.id != item.id && parent.isDirectory && item.id.hasPrefix(parent.id + "/")
-			}
-		}
-	}
-	
 	private func _fileRow(_ item: ManagedFile) -> some View {
 		HStack(spacing: 12) {
 			Image(systemName: _symbol(for: item))
@@ -297,22 +240,12 @@ struct FileBrowserView: View {
 				.frame(width: 28)
 			VStack(alignment: .leading, spacing: 3) {
 				Text(item.name).lineLimit(1).truncationMode(.middle)
-				HStack(spacing: 5) {
-					Text(item.isDirectory ? "Folder" : ByteCountFormatter.string(fromByteCount: item.byteCount, countStyle: .file))
-					if let date = item.creationDate {
-						Text("·")
-						Text(date, style: .date)
-					}
-				}
-				.font(.caption)
-				.foregroundStyle(.secondary)
+				Text(item.isDirectory ? String.localized("Folder") : ByteCountFormatter.string(fromByteCount: item.byteCount, countStyle: .file))
+					.font(.caption)
+					.foregroundStyle(.secondary)
 			}
 			Spacer(minLength: 0)
-			if isEditing {
-				Image(systemName: selectedIDs.contains(item.id) ? "checkmark.circle.fill" : "circle")
-					.font(.title3)
-					.foregroundStyle(selectedIDs.contains(item.id) ? Color.accentColor : Color.secondary)
-			} else if item.isDirectory {
+			if item.isDirectory {
 				Image(systemName: "chevron.right").font(.caption).foregroundStyle(.tertiary)
 			}
 		}
@@ -371,7 +304,6 @@ struct FileBrowserView: View {
 				let size = isDirectory ? FileManager.default.directorySize(at: url) : Int64(values?.fileSize ?? 0)
 				return ManagedFile(url: url, isDirectory: isDirectory, byteCount: size, creationDate: values?.creationDate)
 			}
-			selectedIDs.formIntersection(items.map(\.id))
 		} catch {
 			errorMessage = error.localizedDescription
 		}
@@ -434,7 +366,6 @@ struct FileBrowserView: View {
 		do {
 			for file in files { try FileManager.default.removeItem(at: file.url) }
 			deleteTargets = []
-			selectedIDs.subtract(files.map(\.id))
 			_reload()
 		} catch { errorMessage = error.localizedDescription }
 	}
@@ -472,20 +403,8 @@ struct FileBrowserView: View {
 				try FileManager.default.moveItem(at: item.url, to: destination)
 			}
 			activeSheet = nil
-			selectedIDs.removeAll()
 			_reload()
 		} catch { errorMessage = error.localizedDescription }
-	}
-	
-	private func _shareSelectedItems() {
-		guard !_selectedItems.isEmpty else { return }
-		UIActivityViewController.show(activityItems: _selectedItems.map(\.url))
-	}
-	
-	private func _toggleSelection(_ item: ManagedFile) {
-		guard !_isProtectedRoot(item.url) else { return }
-		if selectedIDs.contains(item.id) { selectedIDs.remove(item.id) }
-		else { selectedIDs.insert(item.id) }
 	}
 	
 	private func _prepareCertificateImport(_ file: ManagedFile) {

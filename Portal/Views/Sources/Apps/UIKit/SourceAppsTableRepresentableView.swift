@@ -16,7 +16,7 @@ struct SourceAppsTableRepresentableView: UIViewRepresentable {
 		tableView.register(UITableViewCell.self, forCellReuseIdentifier: "AppCell")
 		tableView.register(UITableViewHeaderFooterView.self, forHeaderFooterViewReuseIdentifier: "SectionHeader")
 		tableView.sectionHeaderTopPadding = 0
-		tableView.contentInset = UIEdgeInsets(top: -8, left: 0, bottom: 0, right: 0)
+		tableView.contentInset = .zero
 		
 		if #available(iOS 17, *) {
 			tableView.allowsSelection = true
@@ -33,12 +33,16 @@ struct SourceAppsTableRepresentableView: UIViewRepresentable {
 			let header = UIHostingController(rootView: SourceNewsView(news: news))
 			header.view.translatesAutoresizingMaskIntoConstraints = true
 			header.view.backgroundColor = .clear
-			let fixedHeight: CGFloat = 161
 			let width = tableView.bounds.width
-			header.view.frame = CGRect(origin: .zero, size: CGSize(width: width, height: fixedHeight))
+			header.view.frame = CGRect(origin: .zero, size: CGSize(width: width, height: 1))
 
 			DispatchQueue.main.async {
+				// Size the header to the news content so no empty space is left below it.
+				let fitting = header.sizeThatFits(in: CGSize(width: width, height: UIView.layoutFittingCompressedSize.height))
+				let height = max(1, ceil(fitting.height))
+				header.view.frame = CGRect(origin: .zero, size: CGSize(width: width, height: height))
 				tableView.tableHeaderView = header.view
+				context.coordinator.newsHeaderController = header
 			}
 		}
 		
@@ -106,6 +110,7 @@ extension SourceAppsTableRepresentableView { class Coordinator: NSObject, UITabl
 	
 	private var _cachedSortedApps: [SourceAppEntry] = []
 	weak var uiTableView: UITableView?
+	var newsHeaderController: UIViewController?
 	private let _expansion = SourceAppsExpansionState()
 	
 	private var _allAppsWithSource: [SourceAppEntry] {

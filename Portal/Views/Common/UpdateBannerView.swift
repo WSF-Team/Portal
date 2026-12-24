@@ -53,5 +53,6 @@ struct UpdateBannerView: View {
 			}
 		}
 		.animation(.spring(), value: updateChecker.availableUpdate)
+		.guidanceTip(.updateBanner)
 	}
 }

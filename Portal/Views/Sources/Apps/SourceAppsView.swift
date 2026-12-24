@@ -64,6 +64,7 @@ struct SourceAppsView: View {
 		.navigationTitle(_navigationTitle)
 		.navigationBarTitleDisplayMode(.large)
 		.searchable(text: $_searchText, placement: .platform(), prompt: "")
+		.guidanceTip(.sourceList)
 		.toolbarTitleMenu {
 			if
 				let _sourceContexts,

@@ -9,6 +9,9 @@ final class RefreshDownloadsSettings: ObservableObject {
 	@Published var automaticSourceRefreshEnabled: Bool {
 		didSet { _defaults.set(automaticSourceRefreshEnabled, forKey: "Portal.automaticSourceRefreshEnabled") }
 	}
+	@Published var startupRefreshEnabled: Bool {
+		didSet { _defaults.set(startupRefreshEnabled, forKey: "Portal.startupRefreshEnabled") }
+	}
 	@Published var automaticUpdateChecksEnabled: Bool {
 		didSet { _defaults.set(automaticUpdateChecksEnabled, forKey: "Portal.automaticUpdateChecksEnabled") }
 	}
@@ -35,6 +38,7 @@ final class RefreshDownloadsSettings: ObservableObject {
 	private init() {
 		automaticSourceRefreshEnabled = _defaults.object(forKey: "Portal.automaticSourceRefreshEnabled") as? Bool ?? true
 		automaticUpdateChecksEnabled = _defaults.object(forKey: "Portal.automaticUpdateChecksEnabled") as? Bool ?? true
+		startupRefreshEnabled = _defaults.object(forKey: "Portal.startupRefreshEnabled") as? Bool ?? true
 		refreshHours = _defaults.object(forKey: "Portal.sourceRefreshHours") as? Int ?? 6
 		refreshMinutes = _defaults.object(forKey: "Portal.sourceRefreshMinutes") as? Int ?? 0
 		refreshSeconds = _defaults.object(forKey: "Portal.sourceRefreshSeconds") as? Int ?? 0

@@ -94,6 +94,7 @@ struct LibraryView: View {
 					}
 				}
 				.pickerStyle(.segmented)
+				.guidanceTip(.libraryScope)
 				.padding(.horizontal)
 				.padding(.bottom, 8)
 			}
@@ -110,6 +111,7 @@ struct LibraryView: View {
 				}
 			}
 			.scrollDismissesKeyboard(.interactively)
+			.guidanceTip(.importApp)
 			.toolbar {
 				if _editMode.isEditing {
 					NBToolbarButton(

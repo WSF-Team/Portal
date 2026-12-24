@@ -22,6 +22,7 @@ struct LibraryInfoView: View {
 					Button(.localized("Open In Files"), systemImage: "folder") {
 						UIApplication.open(Storage.shared.getUuidDirectory(for: app)!.toSharedDocumentsURL()!)
 					}
+					.guidanceTip(.appInfo)
 				}
 			}
 			.toolbar {

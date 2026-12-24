@@ -129,6 +129,7 @@ struct InstallPreviewView: View {
 			}
 		}
 		.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+		.guidanceTip(.install)
 		.animation(.easeInOut(duration: 0.3), value: viewModel.isCompleted)
 	}
 

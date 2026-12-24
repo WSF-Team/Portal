@@ -185,6 +185,7 @@ final class AppFileHandler: NSObject, @unchecked Sendable {
 		}
 		
 		if let download = _download {
+			download.importedAppUUID = _uuid
 			#if !targetEnvironment(macCatalyst)
 			if #available(iOS 16.1, *) {
 				await PortalLiveActivityManager.shared.importedAppIsReady(appID: _uuid, downloadID: download.id)

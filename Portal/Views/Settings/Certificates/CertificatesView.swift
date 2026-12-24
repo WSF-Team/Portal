@@ -32,12 +32,14 @@ struct CertificatesView: View {
 					_appleAccountCell
 				}
 				.buttonStyle(.plain)
+				.guidanceTip(.appleAccount)
 			}
 			ForEach(Array(_certificates.enumerated()), id: \.element.uuid) { index, cert in
 				_cellButton(for: cert, at: index)
 			}
 		}
 		.navigationTitle(.localized("Certificates"))
+		.guidanceTip(.certificates)
 		.overlay {
 			if _certificates.isEmpty {
 				if #available(iOS 17, *) {

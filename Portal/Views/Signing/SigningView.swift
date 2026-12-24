@@ -63,6 +63,7 @@ struct SigningView: View {
 									.padding()
 							}
 							.buttonStyle(.plain)
+							.guidanceTip(.signing)
 							.offset(y: UIDevice.current.userInterfaceIdiom == .pad ? -20 : -40)
 						}
 				}
@@ -215,6 +216,7 @@ extension SigningView {
 						cert: cert
 					)
 				}
+				.guidanceTip(.signingCertificate)
 			} else {
 				Text(.localized("No Certificate"))
 					.font(.footnote)
@@ -261,6 +263,7 @@ extension SigningView {
 				)}
 				.navigationTitle(.localized("Properties"))
 			}
+			.guidanceTip(.signingProperties)
 		}
 	}
 	

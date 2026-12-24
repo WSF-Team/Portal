@@ -26,6 +26,7 @@ struct BackupRestoreView: View {
 				Button { _showExportPassword = true } label: {
 					Label("Create Backup", systemImage: "lock.doc")
 				}
+				.guidanceTip(.backup)
 				.disabled(_isWorking)
 				Button { _showFileImporter = true } label: {
 					Label("Restore from Backup File", systemImage: "arrow.counterclockwise")

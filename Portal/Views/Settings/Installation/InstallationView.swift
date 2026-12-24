@@ -7,6 +7,7 @@ struct InstallationView: View {
 	var body: some View {
 		NBList(.localized("Installation")) {
 			ServerView()
+				.guidanceTip(.installation)
 			Section {
 				Toggle(.localized("Show Sheet when Exporting"), systemImage: "square.and.arrow.up", isOn: $_useShareSheet)
 			} footer: {

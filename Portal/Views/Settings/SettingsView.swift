@@ -5,6 +5,7 @@ import Darwin
 
 struct SettingsView: View {
 	@StateObject private var _appleAccountManager = AppleAccountSigningManager.shared
+	@AppStorage(Guidance.storageKey) private var _guidanceEnabled: Bool = false
 	
 	var body: some View {
 		NBNavigationView(.localized("Settings")) {
@@ -14,14 +15,18 @@ struct SettingsView: View {
 				}
 				
 				Section {
+					Toggle(.localized("Guidance"), isOn: $_guidanceEnabled)
+						.guidanceTip(.guidance)
+				} footer: {
+					Text(.localized("Shows a short tip on each screen. The tip explains the feature and how to turn it on."))
+				}
+				
+				Section {
 					NavigationLink(destination: AppearanceView()) {
 						Label(.localized("Appearance"), systemImage: "paintbrush")
 					}
 					NavigationLink(destination: CertificatesView()) {
 						Label(.localized("Certificates"), systemImage: "checkmark.seal")
-					}
-					NavigationLink(destination: LogsView()) {
-						Label(.localized("Logs"), systemImage: "doc.text.magnifyingglass")
 					}
 					NavigationLink(destination: NotificationsView()) {
 						Label("Notifications", systemImage: "bell.badge")
@@ -37,6 +42,9 @@ struct SettingsView: View {
 					}
 					NavigationLink(destination: BundleIDSearchView()) {
 						Label(.localized("Search Bundle ID"), systemImage: "magnifyingglass")
+					}
+					NavigationLink(destination: LogsView()) {
+						Label(.localized("Logs"), systemImage: "doc.text.magnifyingglass")
 					}
 					NavigationLink(destination: ResetView()) {
 						Label(.localized("Reset"), systemImage: "trash")

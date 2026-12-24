@@ -21,6 +21,7 @@ struct SigningEntitlementsView: View {
 				Button(.localized("Select Entitlements File")) {
 					_isAddingPresenting = true
 				}
+				.guidanceTip(.entitlements)
 			}
 		}
 		.sheet(isPresented: $_isAddingPresenting) {

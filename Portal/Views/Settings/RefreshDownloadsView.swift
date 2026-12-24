@@ -8,7 +8,9 @@ struct RefreshDownloadsView: View {
 	var body: some View {
 		Form {
 			Section {
-				Toggle("Automatically Refresh Sources", isOn: $_settings.automaticSourceRefreshEnabled)
+				Toggle("Interval Refresh", isOn: $_settings.automaticSourceRefreshEnabled)
+					.guidanceTip(.refresh)
+				Toggle("Startup Refresh", isOn: $_settings.startupRefreshEnabled)
 				if _settings.automaticSourceRefreshEnabled {
 					Stepper(value: $_settings.refreshHours, in: 0...23) {
 						HStack {

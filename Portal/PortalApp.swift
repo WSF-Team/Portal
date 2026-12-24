@@ -27,6 +27,7 @@ struct PortalApp: App {
 			.animation(.smooth, value: downloadManager.manualDownloads.description)
 			.task {
 				await _checkForUpdatesIfEnabled()
+				await _refreshSourcesOnStartupIfEnabled()
 			}
 			.onChange(of: refreshSettings.automaticUpdateChecksEnabled) { enabled in
 				if enabled { Task { await _checkForUpdatesIfEnabled() } }
@@ -48,6 +49,12 @@ struct PortalApp: App {
 				UIApplication.topViewController()?.view.window?.tintColor = UIColor(Color(hex: UserDefaults.standard.string(forKey: "Portal.userTintColor") ?? "#848ef9"))
 			}
 		}
+	}
+	
+	@MainActor
+	private func _refreshSourcesOnStartupIfEnabled() async {
+		guard refreshSettings.startupRefreshEnabled else { return }
+		await SourcesViewModel.shared.refreshStoredSources()
 	}
 	
 	@MainActor
@@ -187,6 +194,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
 		addUserCert()
 		Storage.shared.ensureDefaultSource()
 		_ = PortalNotificationManager.shared
+		Guidance.configure()
 		PortalNotificationManager.shared.scheduleCertificateReminders()
 		#if !targetEnvironment(macCatalyst)
 		PortalBackgroundRefreshManager.shared.register()

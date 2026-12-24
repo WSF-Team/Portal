@@ -92,6 +92,7 @@ struct SourcesView: View {
 			.refreshable {
 				await viewModel.fetchSources(Array(_sources), refresh: true)
 			}
+			.guidanceTip(.addSource)
 			.toolbar {
 				NBToolbarButton(
 					systemImage: "plus",

@@ -23,6 +23,9 @@ struct CertificatesAddView: View {
 	var body: some View {
 		NBNavigationView(.localized("New Certificate"), displayMode: .inline) {
 			Form {
+				NBSection(.localized("Nickname")) {
+					TextField(.localized("Nickname"), text: $_certificateName)
+				}
 				NBSection(.localized("Files")) {
 					if _importedFromZip {
 						if let p12 = _p12URL {
@@ -49,10 +52,6 @@ struct CertificatesAddView: View {
 				}
 				NBSection(.localized("Password")) {
 					SecureField(.localized("Enter Password"), text: $_p12Password)
-				}
-				
-				Section {
-					TextField(.localized("Nickname (Optional)"), text: $_certificateName)
 				}
 			}
 			.toolbar {

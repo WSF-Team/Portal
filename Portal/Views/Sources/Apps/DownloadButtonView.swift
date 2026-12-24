@@ -34,11 +34,20 @@ struct DownloadButtonView: View {
 				}
 				.compatTransition()
 			} else if downloadManager.isDownloadCompleted(sourceVersionID: _sourceProvenance()?.sourceVersionID ?? app.currentUniqueId) {
-				Label(.localized("Downloaded"), systemImage: "checkmark")
-					.font(.subheadline.weight(.semibold))
-					.foregroundStyle(.green)
-					.fixedSize()
-					.compatTransition()
+				Button {
+					PortalTabRouter.shared.selectedTab = .library
+				} label: {
+					Label(.localized("Downloaded"), systemImage: "checkmark")
+						.font(.headline.bold())
+						.foregroundStyle(.green)
+						.padding(.horizontal, 18)
+						.padding(.vertical, 6)
+						.background(Color(uiColor: .quaternarySystemFill))
+						.clipShape(Capsule())
+				}
+				.buttonStyle(.borderless)
+				.fixedSize()
+				.compatTransition()
 			} else {
 				Button {
 					if let url = app.currentDownloadUrl {
@@ -59,6 +68,7 @@ struct DownloadButtonView: View {
 						.clipShape(Capsule())
 				}
 				.buttonStyle(.borderless)
+				.guidanceTip(.download)
 				.compatTransition()
 			}
 		}

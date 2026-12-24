@@ -46,10 +46,17 @@ struct SourceAppsDetailView: View {
 					}
 
 					VStack(alignment: .leading, spacing: 2) {
-						Text(app.currentName)
-							.font(.title2)
-							.fontWeight(.semibold)
-							.foregroundColor(.primary)
+						HStack(alignment: .firstTextBaseline, spacing: 6) {
+							Text(app.currentName)
+								.font(.title2)
+								.fontWeight(.semibold)
+								.foregroundColor(.primary)
+							if let version = app.currentVersion {
+								Text(version)
+									.font(.subheadline)
+									.foregroundColor(.secondary)
+							}
+						}
 						
 						Text(app.currentDescription ?? .localized("An awesome application"))
 							.font(.subheadline)
@@ -118,10 +125,6 @@ struct SourceAppsDetailView: View {
 							_infoRow(title: .localized("Category"), value: category.capitalized)
 						}
 						
-						if let version = app.currentVersion {
-							_infoRow(title: .localized("Version"), value: version)
-						}
-						
 						if let date = app.currentDate?.date {
 							_infoRow(title: .localized("Updated"), value: DateFormatter.localizedString(from: date, dateStyle: .medium, timeStyle: .none))
 						}
@@ -182,6 +185,7 @@ struct SourceAppsDetailView: View {
 			}())
 		}
 		.flexibleHeaderScrollView()
+		.guidanceTip(.appDetail)
 		.shouldSetInset()
 		.toolbar {
 			NBToolbarMenu(
@@ -296,10 +300,6 @@ extension SourceAppsDetailView {
 	
 	private func _buildPills(from app: ASRepository.App) -> [NBPillItem] {
 		var pills: [NBPillItem] = []
-		
-		if let version = app.currentVersion {
-			pills.append(NBPillItem(title: version, icon: "tag", color: Color.accentColor))
-		}
 		
 		if let size = app.size {
 			pills.append(NBPillItem(title: size.formattedByteCount, icon: "archivebox", color: .secondary))

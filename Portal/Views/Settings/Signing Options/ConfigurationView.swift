@@ -3,6 +3,7 @@ import NimbleViews
 
 struct ConfigurationView: View {
 	@StateObject private var _optionsManager = OptionsManager.shared
+	@AppStorage("Portal.autoSignAfterDownload") private var _autoSignAfterDownload: Bool = false
 	
 	var body: some View {
 		NBList(.localized("Signing Options")) {
@@ -26,6 +27,10 @@ struct ConfigurationView: View {
 				NavigationLink(destination: InstallationView()) {
 					Label(.localized("Installation"), systemImage: "arrow.down.circle")
 				}
+				Toggle(.localized("Auto Sign After Download"), isOn: $_autoSignAfterDownload)
+					.guidanceTip(.autoSign)
+			} footer: {
+				Text("Signs each app with the selected certificate as soon as its download finishes.")
 			}
 			SigningOptionsView(options: $_optionsManager.options)
 		}

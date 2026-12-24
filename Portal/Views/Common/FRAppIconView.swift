@@ -67,6 +67,7 @@ struct FRAppIconView: View {
 	@StateObject private var loader = FRAppIconLoader()
 	
 	@AppStorage("Portal.userTintColor") private var selectedColorHex: String = "#848ef9"
+	@AppStorage("Portal.iconTintColor") private var iconTintColorHex: String = ""
 	@AppStorage("Portal.shouldTintIcons") private var shouldTintIcons: Bool = false
 	@AppStorage("Portal.shouldChangeIconsBasedOffStyle") private var shouldChangeIconsBasedOffStyle: Bool = false
 	
@@ -77,6 +78,10 @@ struct FRAppIconView: View {
 
 	private var appearance: FRIconAppearance {
 		colorScheme == .dark ? .dark : .light
+	}
+	
+	private var _tintColorHex: String {
+		iconTintColorHex.isEmpty ? selectedColorHex : iconTintColorHex
 	}
 
 	var body: some View {
@@ -89,7 +94,7 @@ struct FRAppIconView: View {
 					.appIconStyle(size: size)
 			}
 		}
-		.task(id: "\(appearance.rawValue)\(selectedColorHex)\(shouldTintIcons)\(shouldChangeIconsBasedOffStyle)") {
+		.task(id: "\(appearance.rawValue)\(_tintColorHex)\(shouldTintIcons)\(shouldChangeIconsBasedOffStyle)") {
 			_load()
 		}
 		.onDisappear {
@@ -110,7 +115,7 @@ struct FRAppIconView: View {
 		loader.load(
 			bundleURL: bundleURL,
 			appearance: appearance,
-			tint: selectedColorHex,
+			tint: _tintColorHex,
 			isTinted: shouldTintIcons,
 			dynamic: shouldChangeIconsBasedOffStyle
 		)

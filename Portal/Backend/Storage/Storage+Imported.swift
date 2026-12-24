@@ -29,4 +29,12 @@ extension Storage {
 		generator.impactOccurred()
 		completion(nil)
 	}
+	
+	/// An imported app by its UUID. Call it on the main thread.
+	func getImportedApp(with uuid: String) -> Imported? {
+		let request: NSFetchRequest<Imported> = Imported.fetchRequest()
+		request.predicate = NSPredicate(format: "uuid == %@", uuid)
+		request.fetchLimit = 1
+		return try? context.fetch(request).first
+	}
 }

@@ -106,6 +106,17 @@ final class PortalLiveActivityManager {
 		}
 	}
 	
+	/// Turns the setting on and, when iOS blocks Live Activities for this app,
+	/// opens the Portal page in the Settings app so the user can allow them.
+	func requestAuthorization() async {
+		guard #available(iOS 16.1, *) else { return }
+		UserDefaults.standard.set(true, forKey: "Portal.notifications.liveActivities")
+		guard !ActivityAuthorizationInfo().areActivitiesEnabled else { return }
+		if let url = URL(string: UIApplication.openSettingsURLString) {
+			await UIApplication.shared.open(url)
+		}
+	}
+	
 	// MARK: - Download stage
 	
 	func start(downloadID: String, title: String, status: String = "Downloading") async {

@@ -62,6 +62,7 @@ struct DownloadItemView: View {
 			.foregroundColor(.secondary)
 		}
 		.padding(.vertical, 4)
+		.guidanceTip(.downloadsBar)
 		.onReceive(download.$progress) { self.progress = $0 }
 		.onReceive(download.$bytesDownloaded) { self.bytesDownloaded = $0 }
 		.onReceive(download.$totalBytes) { self.totalBytes = $0 }

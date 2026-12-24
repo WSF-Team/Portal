@@ -59,6 +59,15 @@ enum TabEnum: String, CaseIterable, Hashable {
 	}
 }
 
+/// Shared tab selection so any view can switch to another tab.
+final class PortalTabRouter: ObservableObject {
+	static let shared = PortalTabRouter()
+
+	@Published var selectedTab: TabEnum = .home
+
+	private init() {}
+}
+
 final class TabBarPreferences: ObservableObject {
 	static let shared = TabBarPreferences()
 	

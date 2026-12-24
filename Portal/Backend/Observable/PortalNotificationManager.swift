@@ -178,8 +178,8 @@ final class PortalNotificationManager: NSObject, ObservableObject, UNUserNotific
 	func notifySigningCompleted(appName: String, appIdentifier: String? = nil) {
 		guard _isEnabled(SettingsKey.signingComplete) else { return }
 		let content = UNMutableNotificationContent()
-		content.title = .localized("Signing complete")
-		content.body = .localized("%@ was signed and added to Library.", arguments: appName)
+		content.title = appName
+		content.body = .localized("Signed and added to Library.")
 		content.sound = .default
 		content.categoryIdentifier = Self._categorySigningComplete
 		if let appIdentifier, !appIdentifier.isEmpty {
@@ -191,8 +191,8 @@ final class PortalNotificationManager: NSObject, ObservableObject, UNUserNotific
 	func notifySigningFailed(appName: String, error: String) {
 		guard _isEnabled(SettingsKey.signingFailed) else { return }
 		let content = UNMutableNotificationContent()
-		content.title = .localized("Signing failed")
-		content.body = "\(appName): \(error)"
+		content.title = appName
+		content.body = error
 		content.sound = .default
 		content.categoryIdentifier = Self._categorySigningFailed
 		content.userInfo = ["error": error]

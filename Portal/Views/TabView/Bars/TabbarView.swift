@@ -3,14 +3,14 @@ import SwiftUI
 struct TabbarView: View {
 	@AppStorage("Portal.hideTabLabels") private var _hideTabLabels: Bool = false
 	@StateObject private var _tabPreferences = TabBarPreferences.shared
-	@State private var selectedTab: TabEnum = .home
+	@StateObject private var _router = PortalTabRouter.shared
 
 	private var _tabs: [TabEnum] {
 		TabEnum.visibleTabs(hidden: _tabPreferences.hiddenTabs, order: _tabPreferences.tabOrder)
 	}
 
 	var body: some View {
-		TabView(selection: $selectedTab) {
+		TabView(selection: $_router.selectedTab) {
 			ForEach(_tabs, id: \.hashValue) { tab in
 				TabEnum.view(for: tab)
 					.tabItem {
@@ -24,13 +24,13 @@ struct TabbarView: View {
 			}
 		}
 		.onAppear {
-			if !_tabs.contains(selectedTab) {
-				selectedTab = _tabs.first ?? .settings
+			if !_tabs.contains(_router.selectedTab) {
+				_router.selectedTab = _tabs.first ?? .settings
 			}
 		}
 		.onChange(of: _tabPreferences.hiddenTabs) { _ in
-			if !_tabs.contains(selectedTab) {
-				selectedTab = _tabs.first ?? .settings
+			if !_tabs.contains(_router.selectedTab) {
+				_router.selectedTab = _tabs.first ?? .settings
 			}
 		}
 	}

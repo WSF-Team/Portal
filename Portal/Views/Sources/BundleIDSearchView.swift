@@ -19,6 +19,7 @@ struct BundleIDSearchView: View {
 					.textInputAutocapitalization(.never)
 					.autocorrectionDisabled()
 					.submitLabel(.search)
+					.guidanceTip(.bundleSearch)
 					.focused($_isBundleIDFocused)
 					.onSubmit {
 						_search()
@@ -258,8 +259,25 @@ extension BundleIDSearchView {
 	}
 	
 	private static func _lookup(query: String) async throws -> [AppleStoreApp] {
-		if _looksLikeBundleID(query), let app = try? await _lookupByBundleID(query) {
-			return [app]
+		if _looksLikeBundleID(query) {
+			// Only keep apps whose bundle ID really contains the query, so a
+			// partial ID such as "com.apple" never shows unrelated apps.
+			var candidates: [AppleStoreApp] = []
+			if let app = try? await _lookupByBundleID(query) {
+				candidates.append(app)
+			}
+			if let results = try? await _searchByName(query) {
+				candidates.append(contentsOf: results)
+			}
+			var seen = Set<String>()
+			let matches = candidates.filter { app in
+				guard let bundleId = app.bundleId, bundleId.localizedCaseInsensitiveContains(query) else { return false }
+				return seen.insert(app.id).inserted
+			}
+			guard !matches.isEmpty else {
+				throw BundleIDLookupError.notFound
+			}
+			return matches
 		}
 		
 		return try await _searchByName(query)

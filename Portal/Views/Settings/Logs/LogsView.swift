@@ -51,8 +51,6 @@ struct LogsView: View {
 					get: { _logging.verboseLoggingEnabled },
 					set: { _logging.verboseLoggingEnabled = $0 }
 				))
-			} footer: {
-				Text("Verbose logs contain detailed diagnostic steps. Errors are red, warnings are yellow and basic logs use the system font.")
 			}
 
 			Section {
@@ -93,6 +91,7 @@ struct LogsView: View {
 				} label: {
 					Image(systemName: "ellipsis.circle")
 				}
+				.guidanceTip(.logs)
 			}
 		}
 		.fileExporter(

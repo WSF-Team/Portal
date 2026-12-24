@@ -96,6 +96,7 @@
 		94A716E001195C4B4460EE32 /* AppleDeveloperService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02C76F1B9321917B137908F8 /* AppleDeveloperService.swift */; };
 		9615A27EB65ABA712A797019 /* UserCertificateImporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A836F4E08CB0D1F536A2A54 /* UserCertificateImporter.swift */; };
 		97C77ADF860E3E346C8CE6E0 /* FR.swift in Sources */ = {isa = PBXBuildFile; fileRef = 493858ED7BE72A2EA5B3F5F9 /* FR.swift */; };
+		A1B2C3D4E5F60718293A4B5C /* Guidance.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B5D /* Guidance.swift */; };
 		9833D209D9A6DC9BB928DFBF /* Launch Screen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 729A9F26AE1CB453D3AAF7D2 /* Launch Screen.storyboard */; };
 		9A44D19EFA508D79A93D521C /* TweakHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A8C40A397EE0C5439BE8F07 /* TweakHandler.swift */; };
 		9C25E0167D9DF9DC1424B274 /* PortalBackupManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22E1170277B0970BA51EB7F7 /* PortalBackupManager.swift */; };
@@ -188,6 +189,7 @@
 		45F62E781FD6EDDC2A1C9E7A /* MachOUtils.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MachOUtils.h; sourceTree = "<group>"; };
 		487EE0A1F28BC84A8CB9C60C /* SourceNewsCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SourceNewsCardView.swift; sourceTree = "<group>"; };
 		493858ED7BE72A2EA5B3F5F9 /* FR.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FR.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60718293A4B5D /* Guidance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Guidance.swift; sourceTree = "<group>"; };
 		49E05423D5DF8CE6752AC7CC /* NotificationsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationsView.swift; sourceTree = "<group>"; };
 		4AAEBC6CA0B2BBA8BF90FF96 /* SRP.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SRP.swift; sourceTree = "<group>"; };
 		4AB2B845B03BE1E1D0CEC640 /* AR.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AR.swift; sourceTree = "<group>"; };
@@ -330,6 +332,7 @@
 				9BF23CBA637E2AD6F0F4DEF6 /* BackgroundAudioManager.swift */,
 				F0A73EAFF24C195959EC96D0 /* DeviceMap.swift */,
 				493858ED7BE72A2EA5B3F5F9 /* FR.swift */,
+				A1B2C3D4E5F60718293A4B5D /* Guidance.swift */,
 				FF709769FD11E6E4AB85E596 /* iconPoc.h */,
 				3A1E491F1F45181C2DA4816C /* iconPoc.m */,
 				4087CC9400ECE7CEA137C060 /* PortalBackgroundRefreshManager.swift */,
@@ -1094,6 +1097,7 @@
 				7FF53A50F10039AF88316EBE /* ExpandableText.swift in Sources */,
 				3250A80DC1DCC6FA599B4243 /* ExtendedTabbarView.swift in Sources */,
 				97C77ADF860E3E346C8CE6E0 /* FR.swift in Sources */,
+				A1B2C3D4E5F60718293A4B5C /* Guidance.swift in Sources */,
 				E5E9BC2B040208789986BD9B /* FRAppIconView.swift in Sources */,
 				C9A39B06A34C9077D1647200 /* FRExpirationPillView.swift in Sources */,
 				2F025BF62D7BB72261826847 /* FRIconCellView.swift in Sources */,

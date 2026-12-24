@@ -7,7 +7,6 @@ struct HomeTabView: View {
 		NavigationStack {
 			VStack(spacing: 0) {
 				HomeHeader()
-				Divider()
 				FileBrowserView(directory: URL.documentsDirectory)
 			}
 			.navigationTitle("Home")
@@ -45,6 +44,7 @@ struct HomeHeader: View {
 			}
 			.buttonStyle(.plain)
 			.accessibilityLabel("Profile")
+			.guidanceTip(.profile)
 		}
 		.padding(.horizontal, 16)
 		.padding(.vertical, 10)

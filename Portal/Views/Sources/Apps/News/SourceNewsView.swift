@@ -32,6 +32,7 @@ struct SourceNewsView: View {
 					.padding(.horizontal, 16)
 				}
 				.frame(height: 160)
+				.guidanceTip(.repoNews)
 				.opacity(isLoading ? 0 : 1)
 				.transition(.opacity)
 			}
