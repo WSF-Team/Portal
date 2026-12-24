@@ -35,10 +35,10 @@
         {
           "version": "1.2.2",
           "buildVersion": "1.2.2",
-          "date": "2026-12-23T05:20:18Z",
-          "localizedDescription": "- Fixed a random crash when starting signing.\n- Added an in-app Logs screen with JSON and plist export.\n- Added a Files tab, App Store availability info and download badges.",
+          "date": "2026-12-24T04:00:44Z",
+          "localizedDescription": "- Added a Guidance switch that shows tips for every feature.\n- Added Auto Sign After Download.\n- Downloaded is now a button that opens Library.\n- Fixed Bundle ID search showing apps with other IDs.\n- Cleaner Home, Files, Settings and Logs screens.",
           "downloadURL": "https://github.com/WSF-Team/Portal/releases/download/1.2.2/Portal.ipa",
-          "size": 17039453,
+          "size": 17031172,
           "minOSVersion": "16.0"
         }
       ],
@@ -47,10 +47,10 @@
         "privacy": {}
       },
       "version": "1.2.2",
-      "versionDate": "2026-12-23T05:20:18Z",
-      "versionDescription": "- Fixed a random crash when starting signing.\n- Added an in-app Logs screen with JSON and plist export.\n- Added a Files tab, App Store availability info and download badges.",
+      "versionDate": "2026-12-24T04:00:44Z",
+      "versionDescription": "- Added a Guidance switch that shows tips for every feature.\n- Added Auto Sign After Download.\n- Downloaded is now a button that opens Library.\n- Fixed Bundle ID search showing apps with other IDs.\n- Cleaner Home, Files, Settings and Logs screens.",
       "downloadURL": "https://github.com/WSF-Team/Portal/releases/download/1.2.2/Portal.ipa",
-      "size": 17039453
+      "size": 17031172
     }
   ],
   "news": [
