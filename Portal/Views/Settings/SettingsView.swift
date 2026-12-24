@@ -20,6 +20,9 @@ struct SettingsView: View {
 				} footer: {
 					Text(.localized("Shows a short tip on each screen. The tip explains the feature and how to turn it on."))
 				}
+				.onChange(of: _guidanceEnabled) { _ in
+					Guidance.resetTips()
+				}
 				
 				Section {
 					NavigationLink(destination: AppearanceView()) {

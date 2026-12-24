@@ -96,7 +96,7 @@ enum GuidanceCopy {
 		case .appDetail:
 			.localized("Tap an app to see screenshots, version notes and permissions. Use the share menu to copy the download link.")
 		case .download:
-			.localized("Tap Get to download an app. Tap the ring to cancel. Downloaded opens the Library.")
+			.localized("Tap Get to download an app. Tap the ring to cancel. Tap Downloaded to open the Library.")
 		case .autoSign:
 			.localized("Turn on Auto Sign After Download in Settings › Signing Options to sign each app as soon as it downloads.")
 		case .downloadsBar:
@@ -188,8 +188,40 @@ enum Guidance {
 	/// Storage key for the Guidance toggle.
 	static let storageKey = "Portal.guidanceEnabled"
 
+	/// Storage key for the tip generation. It changes when Guidance is turned
+	/// off or on, so every tip can show once again with a fresh TipKit ID.
+	private static let generationKey = "Portal.guidanceGeneration"
+
 	static var isEnabled: Bool {
 		UserDefaults.standard.bool(forKey: storageKey)
+	}
+
+	static var generation: Int {
+		UserDefaults.standard.integer(forKey: generationKey)
+	}
+
+	private static var shownKey: String {
+		"Portal.guidanceShown.\(generation)"
+	}
+
+	/// True after this tip was shown and closed in the current generation.
+	static func hasShown(_ id: GuidanceTipID) -> Bool {
+		let shown = UserDefaults.standard.stringArray(forKey: shownKey) ?? []
+		return shown.contains(id.rawValue)
+	}
+
+	static func markShown(_ id: GuidanceTipID) {
+		var shown = UserDefaults.standard.stringArray(forKey: shownKey) ?? []
+		if !shown.contains(id.rawValue) {
+			shown.append(id.rawValue)
+			UserDefaults.standard.set(shown, forKey: shownKey)
+		}
+	}
+
+	/// Makes every tip show once again. Call it when the Guidance switch changes.
+	static func resetTips() {
+		UserDefaults.standard.removeObject(forKey: shownKey)
+		UserDefaults.standard.set(generation + 1, forKey: generationKey)
 	}
 
 	/// Starts TipKit. Call it once at launch.
@@ -210,7 +242,7 @@ enum Guidance {
 struct GuidanceTip: Tip {
 	let tipID: GuidanceTipID
 
-	var id: String { "Portal.Guidance.\(tipID.rawValue)" }
+	var id: String { "Portal.Guidance.\(Guidance.generation).\(tipID.rawValue)" }
 
 	var title: Text {
 		Text(GuidanceCopy.title(for: tipID))
@@ -232,16 +264,48 @@ private struct GuidanceTipModifier: ViewModifier {
 	let id: GuidanceTipID
 
 	@AppStorage(Guidance.storageKey) private var isGuidanceEnabled: Bool = false
+	@State private var attachTip = false
 
 	func body(content: Content) -> some View {
 		#if canImport(TipKit)
-		if #available(iOS 17.0, *), isGuidanceEnabled {
-			content.popoverTip(GuidanceTip(tipID: id))
+		if #available(iOS 17.0, *) {
+			Group {
+				if isGuidanceEnabled, attachTip {
+					content
+						.popoverTip(GuidanceTip(tipID: id))
+						.task { await markShownWhenDisplayed() }
+				} else {
+					content
+				}
+			}
+			.onAppear {
+				attachTip = isGuidanceEnabled && !Guidance.hasShown(id)
+			}
+			.onChange(of: isGuidanceEnabled) { enabled in
+				attachTip = enabled && !Guidance.hasShown(id)
+			}
 		} else {
 			content
 		}
 		#else
 		content
+		#endif
+	}
+
+	/// Remembers that this tip was shown, so it does not show again.
+	@available(iOS 17.0, *)
+	@MainActor
+	private func markShownWhenDisplayed() async {
+		#if canImport(TipKit)
+		let tip = GuidanceTip(tipID: id)
+		if tip.shouldDisplay {
+			Guidance.markShown(id)
+		}
+		for await status in tip.statusUpdates {
+			if case .available = status {
+				Guidance.markShown(id)
+			}
+		}
 		#endif
 	}
 }

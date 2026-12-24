@@ -11,6 +11,11 @@ struct DownloadButtonView: View {
 
 	@State private var downloadProgress: Double = 0
 	@State private var cancellable: AnyCancellable?
+	@State private var showDownloaded = false
+	@State private var downloadedHideTask: Task<Void, Never>?
+
+	/// How long the Downloaded state stays on screen before Get returns.
+	private let downloadedDisplaySeconds: TimeInterval = 3
 
 	var body: some View {
 		ZStack {
@@ -33,7 +38,7 @@ struct DownloadButtonView: View {
 					}
 				}
 				.compatTransition()
-			} else if downloadManager.isDownloadCompleted(sourceVersionID: _sourceProvenance()?.sourceVersionID ?? app.currentUniqueId) {
+			} else if showDownloaded {
 				Button {
 					PortalTabRouter.shared.selectedTab = .library
 				} label: {
@@ -72,12 +77,41 @@ struct DownloadButtonView: View {
 				.compatTransition()
 			}
 		}
-		.onAppear(perform: setupObserver)
-		.onDisappear { cancellable?.cancel() }
+		.onAppear {
+			setupObserver()
+			syncDownloadedState()
+		}
+		.onDisappear {
+			cancellable?.cancel()
+			downloadedHideTask?.cancel()
+		}
 		.onChange(of: downloadManager.downloads.description) { _ in
 			setupObserver()
+			syncDownloadedState()
 		}
 		.animation(.easeInOut(duration: 0.3), value: downloadManager.getDownload(by: app.currentUniqueId) != nil)
+		.animation(.easeInOut(duration: 0.3), value: showDownloaded)
+	}
+
+	/// Shows Downloaded for a short time after a download finishes, then brings back Get.
+	private func syncDownloadedState() {
+		downloadedHideTask?.cancel()
+		let completedAt = downloadManager.downloadCompletedDate(sourceVersionID: _completedID)
+		let remaining = completedAt.map { downloadedDisplaySeconds - Date().timeIntervalSince($0) } ?? -1
+		if remaining > 0 {
+			showDownloaded = true
+			downloadedHideTask = Task {
+				try? await Task.sleep(nanoseconds: UInt64(remaining * 1_000_000_000))
+				guard !Task.isCancelled else { return }
+				await MainActor.run { showDownloaded = false }
+			}
+		} else {
+			showDownloaded = false
+		}
+	}
+
+	private var _completedID: String {
+		_sourceProvenance()?.sourceVersionID ?? app.currentUniqueId
 	}
 
 	private func setupObserver() {

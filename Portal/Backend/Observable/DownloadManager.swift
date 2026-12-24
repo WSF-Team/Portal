@@ -236,6 +236,17 @@ class DownloadManager: NSObject, ObservableObject {
 			completedIDs.append(sourceVersionID)
 			UserDefaults.standard.set(completedIDs, forKey: "Portal.completedSourceDownloads")
 		}
+		var dates = UserDefaults.standard.dictionary(forKey: "Portal.completedSourceDownloadDates") as? [String: Double] ?? [:]
+		dates[sourceVersionID] = Date().timeIntervalSince1970
+		UserDefaults.standard.set(dates, forKey: "Portal.completedSourceDownloadDates")
+	}
+	
+	/// The time the last download for this app finished, if it finished on this device.
+	func downloadCompletedDate(sourceVersionID: String?) -> Date? {
+		guard let sourceVersionID else { return nil }
+		let dates = UserDefaults.standard.dictionary(forKey: "Portal.completedSourceDownloadDates") as? [String: Double] ?? [:]
+		guard let timestamp = dates[sourceVersionID] else { return nil }
+		return Date(timeIntervalSince1970: timestamp)
 	}
 	
 	func getDownloadIndex(by id: String) -> Int? {

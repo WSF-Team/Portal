@@ -35,10 +35,10 @@
         {
           "version": "1.2.2",
           "buildVersion": "1.2.2",
-          "date": "2026-12-24T04:00:44Z",
-          "localizedDescription": "- Added a Guidance switch that shows tips for every feature.\n- Added Auto Sign After Download.\n- Downloaded is now a button that opens Library.\n- Fixed Bundle ID search showing apps with other IDs.\n- Cleaner Home, Files, Settings and Logs screens.",
+          "date": "2026-12-24T04:30:08Z",
+          "localizedDescription": "- Downloaded now shows for 3 seconds, then Get comes back so users can download again.\\n- Guidance tips show only once and reset when Guidance is turned off and on.\\n- Added a Guidance switch that shows tips for every feature.\\n- Added Auto Sign After Download.\\n- Downloaded opens the Library.\\n- Fixed Bundle ID search showing apps with other IDs.\\n- Cleaner Home, Files, Settings and Logs screens.",
           "downloadURL": "https://github.com/WSF-Team/Portal/releases/download/1.2.2/Portal.ipa",
-          "size": 17031172,
+          "size": 17041665,
           "minOSVersion": "16.0"
         }
       ],
@@ -47,10 +47,10 @@
         "privacy": {}
       },
       "version": "1.2.2",
-      "versionDate": "2026-12-24T04:00:44Z",
-      "versionDescription": "- Added a Guidance switch that shows tips for every feature.\n- Added Auto Sign After Download.\n- Downloaded is now a button that opens Library.\n- Fixed Bundle ID search showing apps with other IDs.\n- Cleaner Home, Files, Settings and Logs screens.",
+      "versionDate": "2026-12-24T04:30:08Z",
+      "versionDescription": "- Downloaded now shows for 3 seconds, then Get comes back so users can download again.\\n- Guidance tips show only once and reset when Guidance is turned off and on.\\n- Added a Guidance switch that shows tips for every feature.\\n- Added Auto Sign After Download.\\n- Downloaded opens the Library.\\n- Fixed Bundle ID search showing apps with other IDs.\\n- Cleaner Home, Files, Settings and Logs screens.",
       "downloadURL": "https://github.com/WSF-Team/Portal/releases/download/1.2.2/Portal.ipa",
-      "size": 17031172
+      "size": 17041665
     }
   ],
   "news": [
