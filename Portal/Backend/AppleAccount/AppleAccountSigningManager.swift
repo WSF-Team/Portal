@@ -48,6 +48,9 @@ final class AppleAccountSigningManager: ObservableObject {
 	/// The last certificate request's failure, kept so the view can show it
 	/// next to the Request Certificate button.
 	@Published private(set) var certificateError: String?
+	/// The last certificate limit answer, kept for the Certificate Limit Reached
+	/// recovery actions.
+	@Published private(set) var quotaError: PACertificateError?
 	/// UDID entered before sign-in, to be saved when sign-in completes
 	@Published private(set) var pendingUDID: String?
 
@@ -56,10 +59,19 @@ final class AppleAccountSigningManager: ObservableObject {
 	private lazy var _auth = AppleAccountAuth(anisette: anisette)
 
 	init() {
-		var data = UserDefaults.standard.data(forKey: _key)
-		if data == nil, let legacy = UserDefaults.standard.data(forKey: _legacyKey) {
+		// The account record holds the developer token and session keys, so it
+		// lives in the keychain. Older builds saved it in UserDefaults; move it.
+		var data = PASecretStore.load(service: _key)
+		if data == nil, let legacy = PASecretStore.load(service: _legacyKey) {
 			data = legacy
-			UserDefaults.standard.set(legacy, forKey: _key)
+			PASecretStore.save(legacy, service: _key)
+			PASecretStore.delete(service: _legacyKey)
+		}
+		if data == nil,
+		   let legacyData = UserDefaults.standard.data(forKey: _key) ?? UserDefaults.standard.data(forKey: _legacyKey) {
+			data = legacyData
+			PASecretStore.save(legacyData, service: _key)
+			UserDefaults.standard.removeObject(forKey: _key)
 			UserDefaults.standard.removeObject(forKey: _legacyKey)
 		}
 		if let data,
@@ -101,12 +113,41 @@ final class AppleAccountSigningManager: ObservableObject {
 
 	private func _save() {
 		guard let account else {
-			UserDefaults.standard.removeObject(forKey: _key)
+			PASecretStore.delete(service: _key)
+			PASecretStore.delete(service: _legacyKey)
 			return
 		}
 		if let data = try? JSONEncoder().encode(account) {
-			UserDefaults.standard.set(data, forKey: _key)
+			PASecretStore.save(data, service: _key)
 		}
+	}
+
+	// MARK: - Configuration for certificate management
+
+	/// Sets or clears the local certificate Portal signs with for this account.
+	func setCurrentCertificateUUID(_ uuid: String?) {
+		guard account?.certificateUUID != uuid else { return }
+		account?.certificateUUID = uuid
+		_save()
+	}
+
+	/// A developer service on the current session, or nil when signed out.
+	func developerService() -> AppleDeveloperService? {
+		guard let account, let session = account.session else { return nil }
+		let service = _makeService(session)
+		service.teamID = account.teamID
+		return service
+	}
+
+	/// Renews the developer token and saves the new session.
+	func refreshDeveloperSession() async throws {
+		guard var account, let session = account.session else {
+			throw AppleAccountError.notSignedIn
+		}
+		let updated = try await AppleAccountTokenRefresher.refresh(session: session, anisette: anisette)
+		account.session = updated
+		self.account = account
+		_save()
 	}
 
 	// MARK: - Sign in
@@ -218,6 +259,9 @@ final class AppleAccountSigningManager: ObservableObject {
 			_ = try await createCertificate()
 		} catch {
 			certificateError = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+			if let error = error as? PACertificateError, error.isQuotaError {
+				quotaError = error
+			}
 		}
 	}
 
@@ -278,90 +322,44 @@ final class AppleAccountSigningManager: ObservableObject {
 		challenge = nil
 		certificateError = nil
 		pendingUDID = nil
+		quotaError = nil
 		anisette.invalidateIdentity()
-		UserDefaults.standard.removeObject(forKey: _key)
+		// Signing out only forgets the account on this device. Certificates on
+		// Apple's servers are not revoked here.
+		PASecretStore.delete(service: _key)
+		PASecretStore.delete(service: _legacyKey)
 		UserDefaults.standard.removeObject(forKey: _pendingUDIDKey)
 	}
 
 	// MARK: - Certificate
 
-	/// Asks Apple for a development certificate for this Apple Account and stores it
-	/// as a normal Portal certificate, so signing works as it does with an
-	/// imported one.
+	/// Returns the signing identity for this Apple Account. Portal reuses a
+	/// valid local identity when it can, and asks Apple for a certificate only
+	/// when it cannot.
 	@discardableResult
 	func createCertificate() async throws -> CertificatePair {
-		guard let account, let session = account.session else {
+		guard account != nil, account?.session != nil else {
 			throw AppleAccountError.notSignedIn
 		}
 
 		certificateError = nil
-
-		let udid = (account.deviceUDID ?? Self.deviceUDID() ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-		guard !udid.isEmpty else {
-			throw AppleAccountError.developer(.localized("Add this device's UDID first. Apple puts it in the provisioning profile."))
-		}
-
 		isWorking = true
 		defer { isWorking = false }
 
-		let service = _makeService(session)
-		service.teamID = account.teamID
-
-		let tag = "portal.appleaccount.\(UUID().uuidString)"
-		_ = try CertificateIdentity.generateKey(tag: tag)
-		defer { CertificateIdentity.deleteKey(tag: tag) }
-
-		let request = try CertificateIdentity.certificateRequest(commonName: "Portal Apple Account", tag: tag)
-		let certificate = try await service.requestDevelopmentCertificate(
-			csrContent: request,
-			machineName: Self.machineName
-		)
-
-		let keyPEM = try CertificateIdentity.privateKeyPEM(tag: tag)
-
-		// A profile is needed for the certificate to be usable at all; each app
-		// gets its own when it is signed.
-		let profile = try await service.provisioningProfile(
-			name: "Portal",
-			bundleID: Self.bootstrapBundleID,
-			certificateSerialNumbers: [certificate.serialNumber],
-			deviceUDIDs: [udid]
-		)
-
-		let directory = FileManager.default.temporaryDirectory
-			.appendingPathComponent("PortalAppleAccount_\(UUID().uuidString)", isDirectory: true)
-		try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-		defer { try? FileManager.default.removeItem(at: directory) }
-
-		let keyURL = directory.appendingPathComponent("appleaccount.p12")
-		let provisionURL = directory.appendingPathComponent("appleaccount.mobileprovision")
-		try Data(keyPEM.utf8).write(to: keyURL)
-		try profile.write(to: provisionURL)
-
-		let nickname = "Apple Account (\(account.appleAccount))"
-		try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
-			FR.handleCertificateFiles(
-				p12URL: keyURL,
-				provisionURL: provisionURL,
-				p12Password: "",
-				certificateName: nickname
-			) { error in
-				if let error {
-					continuation.resume(throwing: error)
-				} else {
-					continuation.resume()
-				}
+		do {
+			let pair = try await PACertificateManager.shared.ensureCertificate()
+			quotaError = nil
+			return pair
+		} catch let error as PACertificateError {
+			certificateError = error.errorDescription
+			if error.isQuotaError {
+				quotaError = error
 			}
+			throw error
+		} catch {
+			certificateError = error.localizedDescription
+			throw error
 		}
-
-		guard let stored = Storage.shared.getAllCertificates().first(where: { $0.nickname == nickname }) else {
-			throw AppleAccountError.certificate(.localized("The new certificate could not be saved."))
-		}
-
-		self.account?.certificateUUID = stored.uuid
-		_save()
-
-		return stored
 	}
 
 	/// Whether the Automatic Certificates toggle is on. On by default.
@@ -371,22 +369,24 @@ final class AppleAccountSigningManager: ObservableObject {
 
 	static let automaticCertificatesKey = "portal.automaticCertificates"
 
-	/// Makes a new certificate with the signed-in Apple Account when the current
-	/// one has one day (or less) left, or when there is none. Runs in the
-	/// background at app start and when the app returns to the foreground,
-	/// gated by the Automatic Certificates toggle.
+	/// Runs the automatic renewal check. It evaluates the certificate and the
+	/// provisioning profile separately, reuses valid identities, and respects
+	/// Apple's certificate limit answers. Runs at launch, when the app returns
+	/// to the foreground, and from the background refresh task when the system
+	/// allows it.
 	func generateNewFreeCertificate() async {
 		guard Self.automaticCertificatesEnabled, isSignedIn, !isWorking else { return }
 
-		if let certificate, let expiration = certificate.expiration,
-		   expiration.timeIntervalSinceNow > 24 * 60 * 60 {
-			return
-		}
-
-		do {
-			_ = try await createCertificate()
-		} catch {
-			certificateError = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+		let outcome = await PACertificateManager.shared.performAutomaticRenewal(trigger: .foreground)
+		switch outcome.kind {
+		case .quotaBlocked(let error):
+			quotaError = error
+			certificateError = error.errorDescription
+		case .failed(let error):
+			certificateError = error.errorDescription
+		case .renewed, .profileRefreshed, .upToDate, .skipped:
+			quotaError = nil
+			certificateError = nil
 		}
 	}
 

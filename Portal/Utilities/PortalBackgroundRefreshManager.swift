@@ -21,9 +21,10 @@ final class PortalBackgroundRefreshManager {
 	
 	func scheduleNextRefresh() {
 		let settings = RefreshDownloadsSettings.shared
+		let automaticCertificates = UserDefaults.standard.object(forKey: AppleAccountSigningManager.automaticCertificatesKey) as? Bool ?? true
 		guard
 			settings.backgroundRefreshEnabled,
-			settings.automaticSourceRefreshEnabled || settings.automaticUpdateChecksEnabled
+			settings.automaticSourceRefreshEnabled || settings.automaticUpdateChecksEnabled || automaticCertificates
 		else {
 			BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: Self.taskIdentifier)
 			return
@@ -47,6 +48,13 @@ final class PortalBackgroundRefreshManager {
 				}
 				await UpdateManager.shared.checkForUpdates(sources: sources, localApps: apps)
 				await PortalUpdateChecker.shared.checkForUpdate()
+			}
+			// Automatic certificate renewal. The system decides when this task
+			// runs; the foreground check in PortalApp is the fallback.
+			if await MainActor.run(body: { AppleAccountSigningManager.automaticCertificatesEnabled }) {
+				await MainActor.run {
+					Task { await AppleAccountSigningManager.shared.generateNewFreeCertificate() }
+				}
 			}
 		}
 		

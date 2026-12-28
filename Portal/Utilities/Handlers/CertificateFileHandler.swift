@@ -44,8 +44,18 @@ final class CertificateFileHandler: NSObject {
 		let destinationURL = try await _directory()
 
 		try _fileManager.createDirectory(at: destinationURL, withIntermediateDirectories: true)
-		try _fileManager.copyItem(at: _key, to: destinationURL.appendingPathComponent(_key.lastPathComponent))
-		try _fileManager.copyItem(at: _provision, to: destinationURL.appendingPathComponent(_provision.lastPathComponent))
+		let destinationKey = destinationURL.appendingPathComponent(_key.lastPathComponent)
+		let destinationProvision = destinationURL.appendingPathComponent(_provision.lastPathComponent)
+		try _fileManager.copyItem(at: _key, to: destinationKey)
+		try _fileManager.copyItem(at: _provision, to: destinationProvision)
+
+		// Keep the private key and profile protected at rest by the system.
+		for url in [destinationKey, destinationProvision] {
+			try? _fileManager.setAttributes(
+				[.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication],
+				ofItemAtPath: url.path
+			)
+		}
 	}
 	
 	@MainActor

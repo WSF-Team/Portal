@@ -11,12 +11,6 @@
 
 import Foundation
 
-struct AppleAccountCertificate {
-	var serialNumber: String
-	var name: String?
-	var certificateData: Data
-}
-
 final class AppleDeveloperService {
 	private var _session: AppleAccountAuthSession
 	private let _anisette: AnisetteProvider
@@ -174,9 +168,23 @@ extension AppleDeveloperService {
 // MARK: - Certificates
 
 extension AppleDeveloperService {
+	/// The team's development certificates, as Apple returns them.
+	func listCertificates() async throws -> [PADeveloperCertificate] {
+		let teamID = try _resolvedTeamID
+		let response: [String: Any]
+		do {
+			response = try await _send("listAllDevelopmentCerts", body: ["teamId": teamID])
+		} catch AppleAccountError.developer(let message) {
+			throw PACertificateErrorHandler.classifyMessage(message, operation: .list)
+		}
+
+		let raw = (response["certificates"] as? [[String: Any]]) ?? []
+		return raw.compactMap { Self._certificate(from: $0, teamID: teamID) }
+	}
+
 	/// Asks Apple for a development certificate for `csrContent` (a PEM CSR)
 	/// and reads the certificate back out of the team's list.
-	func requestDevelopmentCertificate(csrContent: String, machineName: String) async throws -> AppleAccountCertificate {
+	func requestDevelopmentCertificate(csrContent: String, machineName: String) async throws -> PADeveloperCertificate {
 		let teamID = try _resolvedTeamID
 		let response: [String: Any]
 		do {
@@ -187,40 +195,53 @@ extension AppleDeveloperService {
 				"machineId": UUID().uuidString.uppercased()
 			])
 		} catch AppleAccountError.developer(let message) {
-			// 7460: a free Apple Account has two certificates at most.
-			if message.contains("7460") || message.lowercased().contains("maximum number of certificates") {
-				throw AppleAccountError.developer(.localized("This Apple Account already has the maximum number of certificates. Revoke one on the Apple Developer website first, then try again."))
-			}
-			// 7801 and friends: Apple refuses the CSR itself.
-			if message.lowercased().contains("csr") {
-				throw AppleAccountError.developer(.localized("Apple refused the certificate request. Try again in a moment."))
-			}
-			throw AppleAccountError.developer(message)
+			throw PACertificateErrorHandler.classifyMessage(message, operation: .create)
 		}
 
-		guard
-			let request = response["certRequest"] as? [String: Any],
-			let requestID = request["certRequestId"] as? String
-		else {
-			throw AppleAccountError.developer(.localized("Apple did not answer with a certificate request."))
+		guard let request = response["certRequest"] as? [String: Any] else {
+			throw PACertificateError.certificateCreationFailed(
+				code: nil,
+				message: .localized("Apple did not answer with a certificate request.")
+			)
 		}
+
+		let requestID = (request["certRequestId"] as? String) ?? ""
+		let requestSerial = (request["serialNum"] as? String)
+			?? (request["serialNumber"] as? String)
+			?? (request["serialNumDecimal"] as? String)
+			?? ""
 
 		// The certificate shows up in the team's list a moment after the CSR.
-		var lastError: Error = AppleAccountError.developer(.localized("Apple did not send the new certificate."))
+		var lastError: Error = PACertificateError.certificateCreationFailed(
+			code: nil,
+			message: .localized("Apple did not send the new certificate.")
+		)
 		for attempt in 0..<5 {
 			if attempt > 0 {
 				try? await Task.sleep(nanoseconds: 2_000_000_000)
 			}
 
 			do {
-				let certificates = try await _certificates()
-				if let match = certificates.first(where: {
-					($0["certificateId"] as? String) == requestID
-				}), let data = Self._certificateData(match) {
-					return AppleAccountCertificate(
-						serialNumber: (match["serialNumber"] as? String) ?? "",
-						name: (match["name"] as? String) ?? (match["machineName"] as? String),
-						certificateData: data
+				let certificates = try await listCertificates()
+				if let match = certificates.first(where: { candidate in
+					(!requestID.isEmpty && candidate.certificateID == requestID)
+						|| (!requestSerial.isEmpty && candidate.serialNumber.caseInsensitiveCompare(requestSerial) == .orderedSame)
+						|| (!requestID.isEmpty && candidate.serialNumber.caseInsensitiveCompare(requestID) == .orderedSame)
+				}) {
+					return PADeveloperCertificate(
+						certificateID: match.certificateID.isEmpty ? requestID : match.certificateID,
+						serialNumber: match.serialNumber.isEmpty
+							? ((request["serialNum"] as? String) ?? requestSerial)
+							: match.serialNumber,
+						name: match.name ?? (request["name"] as? String),
+						machineName: match.machineName ?? (request["machineName"] as? String) ?? machineName,
+						status: match.status ?? "Active",
+						statusCode: match.statusCode,
+						expirationDate: match.expirationDate ?? Self._date(request["expirationDate"]),
+						certificateData: match.certificateData,
+						platform: match.platform ?? (request["csrPlatform"] as? String),
+						certificateTypeName: match.certificateTypeName ?? Self._certificateTypeName(request["certificateType"]),
+						teamID: teamID
 					)
 				}
 			} catch {
@@ -231,59 +252,136 @@ extension AppleDeveloperService {
 		throw lastError
 	}
 
-	/// Revokes one of the team's development certificates.
+	/// Revokes one of the team's development certificates. Apple's platform
+	/// endpoint revokes its own kind of certificate; Xcode's cross-platform
+	/// certificates are deleted by ID.
 	func revokeCertificate(serialNumber: String) async throws {
 		let teamID = try _resolvedTeamID
+		let serial = serialNumber.trimmingCharacters(in: .whitespacesAndNewlines)
+		guard !serial.isEmpty else {
+			throw PACertificateError.certificateRevocationFailed(
+				code: nil,
+				message: .localized("The certificate has no serial number.")
+			)
+		}
+
 		do {
 			_ = try await _send("revokeDevelopmentCert", body: [
 				"teamId": teamID,
-				"serialNumber": serialNumber
+				"serialNumber": serial
 			])
-		} catch {
-			// The platform endpoint only revokes its own kind of certificate;
-			// Xcode's cross-platform ones are deleted by ID.
+			return
+		} catch AppleAccountError.developer(let message) {
+			let mapped = PACertificateErrorHandler.classifyMessage(message, operation: .revoke)
+			let wrongPlatform = mapped.sanitizedCode == "7252"
+				|| message.lowercased().contains("no 'ios' certificate")
+			guard wrongPlatform else { throw mapped }
+
+			let certificates = try await listCertificates()
 			guard
-				let certificate = try await _certificates().first(where: {
-					($0["serialNumber"] as? String)?.caseInsensitiveCompare(serialNumber) == .orderedSame
+				let certificate = certificates.first(where: {
+					$0.serialNumber.caseInsensitiveCompare(serial) == .orderedSame
 				}),
-				let id = certificate["certificateId"] as? String
+				!certificate.certificateID.isEmpty
 			else {
-				throw error
+				throw mapped
 			}
-			try await _deleteCertificate(id: id)
+			try await _deleteCertificate(id: certificate.certificateID)
 		}
 	}
 
+	/// Deletes a certificate of any type by its `certificateId`, through the
+	/// developer services JSON:API endpoint used by AltSign and isideload.
 	private func _deleteCertificate(id: String) async throws {
 		let teamID = try _resolvedTeamID
-		let url = URL(string: "https://developerservices2.apple.com/services/QH65B2/ios/deleteDevelopmentCert.action?clientId=XABBG36SBA")!
-		var request = URLRequest(url: url)
-		request.httpMethod = "POST"
-		request.httpBody = try JSONSerialization.data(withJSONObject: [
-			"teamId": teamID,
-			"certificateId": id
-		])
-		request.setValue("text/x-xml-plist", forHTTPHeaderField: "Content-Type")
-		request.setValue("text/x-xml-plist", forHTTPHeaderField: "Accept")
-		try await _applyHeaders(to: &request)
-
-		let (data, http) = try await AppleAccountHTTP.data(for: request)
-		guard (200..<300).contains(http.statusCode) else {
-			throw AppleAccountError.developer(.localized("Apple could not revoke the certificate (HTTP \(http.statusCode))."))
+		guard
+			var components = URLComponents(string: "https://developerservices2.apple.com/services/v1/certificates/\(id.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? id)")
+		else {
+			throw PACertificateError.certificateRevocationFailed(code: nil, message: .localized("The certificate could not be revoked."))
+		}
+		components.queryItems = [URLQueryItem(name: "teamId", value: teamID)]
+		guard let url = components.url else {
+			throw PACertificateError.certificateRevocationFailed(code: nil, message: .localized("The certificate could not be revoked."))
 		}
 
-		let response = try AppleAccountPlist.object(from: data)
-		if let code = Self._integer(response["resultCode"]), code != 0 {
-			let result = (response["resultString"] as? String) ?? ""
-			let userMessage = (response["userString"] as? String) ?? result
-			throw AppleAccountError.developer(Self._message(userMessage, code: code))
+		var request = URLRequest(url: url)
+		request.httpMethod = "DELETE"
+		try await _applyHeaders(to: &request)
+		request.setValue("application/vnd.api+json", forHTTPHeaderField: "Content-Type")
+		request.setValue("application/vnd.api+json", forHTTPHeaderField: "Accept")
+
+		let (data, http) = try await AppleAccountHTTP.data(for: request)
+		if http.statusCode == 401 || http.statusCode == 1100 {
+			throw PACertificateError.authenticationExpired("")
+		}
+		guard (200..<300).contains(http.statusCode) else {
+			if let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+			   let errors = object["errors"] as? [[String: Any]],
+			   let first = errors.first {
+				let code = (first["code"] as? String) ?? (first["status"] as? String)
+				let detail = (first["detail"] as? String) ?? (first["title"] as? String) ?? ""
+				if code == "7252" || (first["status"] as? String) == "404" {
+					throw PACertificateError.certificateRevoked(serialNumber: "")
+				}
+				throw PACertificateError.certificateRevocationFailed(
+					code: code,
+					message: detail.isEmpty
+						? .localized("Apple could not revoke the certificate.")
+						: .localized("Apple could not revoke the certificate. %@", arguments: PACertificateErrorHandler.sanitize(detail))
+				)
+			}
+			throw PACertificateError.certificateRevocationFailed(
+				code: "HTTP \(http.statusCode)",
+				message: .localized("Apple could not revoke the certificate (HTTP \(http.statusCode)).")
+			)
 		}
 	}
 
-	private func _certificates() async throws -> [[String: Any]] {
-		let teamID = try _resolvedTeamID
-		let response = try await _send("listAllDevelopmentCerts", body: ["teamId": teamID])
-		return (response["certificates"] as? [[String: Any]]) ?? []
+	private static func _certificate(from dictionary: [String: Any], teamID: String) -> PADeveloperCertificate? {
+		let serial = (dictionary["serialNumber"] as? String) ?? ""
+		let id = (dictionary["certificateId"] as? String) ?? ""
+		guard !serial.isEmpty || !id.isEmpty else { return nil }
+
+		return PADeveloperCertificate(
+			certificateID: id,
+			serialNumber: serial,
+			name: dictionary["name"] as? String,
+			machineName: dictionary["machineName"] as? String,
+			status: dictionary["status"] as? String,
+			statusCode: _integer(dictionary["statusCode"]),
+			expirationDate: _date(dictionary["expirationDate"]),
+			certificateData: _certificateData(dictionary),
+			platform: (dictionary["certificatePlatform"] as? String) ?? (dictionary["platform"] as? String),
+			certificateTypeName: _certificateTypeName(dictionary["certificateType"]),
+			teamID: teamID
+		)
+	}
+
+	private static func _certificateTypeName(_ value: Any?) -> String? {
+		if let string = value as? String, !string.isEmpty { return string }
+		if let dictionary = value as? [String: Any] {
+			if let name = dictionary["name"] as? String, !name.isEmpty { return name }
+			if let display = dictionary["certificateTypeDisplayId"] as? String, !display.isEmpty { return display }
+		}
+		return nil
+	}
+
+	private static func _date(_ value: Any?) -> Date? {
+		if let date = value as? Date { return date }
+		if let number = value as? NSNumber {
+			let raw = number.doubleValue
+			if raw > 100_000_000_000 { return Date(timeIntervalSince1970: raw / 1000) }
+			if raw > 1_000_000_000 { return Date(timeIntervalSince1970: raw) }
+			return nil
+		}
+		if let string = value as? String {
+			if let raw = Double(string) {
+				return _date(NSNumber(value: raw))
+			}
+			let formatter = ISO8601DateFormatter()
+			return formatter.date(from: string)
+		}
+		return nil
 	}
 
 	private static func _certificateData(_ certificate: [String: Any]) -> Data? {
@@ -314,26 +412,48 @@ extension AppleDeveloperService {
 		}
 
 		if !certificateSerialNumbers.isEmpty {
-			let serialNumbers = try await _certificates().compactMap { $0["serialNumber"] as? String }
+			let certificates: [PADeveloperCertificate]
+			do {
+				certificates = try await listCertificates()
+			} catch {
+				throw PACertificateErrorHandler.classify(error, operation: .profile)
+			}
+			let serialNumbers = certificates.map { $0.serialNumber.uppercased() }
 			let wanted = certificateSerialNumbers.map { $0.uppercased() }
 			let found = serialNumbers.contains { serial in
-				wanted.contains { $0 == serial.uppercased() || $0.hasSuffix(serial.uppercased()) || serial.uppercased().hasSuffix($0) }
+				wanted.contains { $0 == serial || $0.hasSuffix(serial) || serial.hasSuffix($0) }
 			}
 			guard found else {
-				throw AppleAccountError.developer(.localized("The certificate is not on this Apple Account's team yet. Wait a moment and try again."))
+				throw PACertificateError.provisioningProfileFailed(
+					code: nil,
+					message: .localized("The certificate is not on this Apple Account's team yet. Wait a moment and try again.")
+				)
 			}
 		}
 
-		let appIDID = try await _appIDID(for: bundleID, name: name.isEmpty ? bundleID : name)
+		let appIDID: String
+		do {
+			appIDID = try await _appIDID(for: bundleID, name: name.isEmpty ? bundleID : name)
+		} catch {
+			throw PACertificateErrorHandler.classify(error, operation: .profile)
+		}
 
 		let teamID = try _resolvedTeamID
-		let response = try await _send("downloadTeamProvisioningProfile", body: [
-			"teamId": teamID,
-			"appIdId": appIDID
-		])
+		let response: [String: Any]
+		do {
+			response = try await _send("downloadTeamProvisioningProfile", body: [
+				"teamId": teamID,
+				"appIdId": appIDID
+			])
+		} catch AppleAccountError.developer(let message) {
+			throw PACertificateErrorHandler.classifyMessage(message, operation: .profile)
+		}
 
 		guard let profile = response["provisioningProfile"] as? [String: Any] else {
-			throw AppleAccountError.developer(.localized("Apple did not send a provisioning profile."))
+			throw PACertificateError.provisioningProfileFailed(
+				code: nil,
+				message: .localized("Apple did not send a provisioning profile.")
+			)
 		}
 
 		if let data = profile["encodedProfile"] as? Data {
@@ -343,7 +463,10 @@ extension AppleDeveloperService {
 			return data
 		}
 
-		throw AppleAccountError.developer(.localized("The provisioning profile Apple sent could not be read."))
+		throw PACertificateError.provisioningProfileFailed(
+			code: nil,
+			message: .localized("The provisioning profile Apple sent could not be read.")
+		)
 	}
 }
 

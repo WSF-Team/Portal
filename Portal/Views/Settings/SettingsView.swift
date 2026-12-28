@@ -49,6 +49,9 @@ struct SettingsView: View {
 					NavigationLink(destination: LogsView()) {
 						Label(.localized("Logs"), systemImage: "doc.text.magnifyingglass")
 					}
+					NavigationLink(destination: PACertificateDiagnosticsView()) {
+						Label(.localized("Certificate Diagnostics"), systemImage: "stethoscope")
+					}
 					NavigationLink(destination: ResetView()) {
 						Label(.localized("Reset"), systemImage: "trash")
 					}

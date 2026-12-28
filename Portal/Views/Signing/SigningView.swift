@@ -15,6 +15,9 @@ struct SigningView: View {
 	@State private var _isImagePickerPresenting = false
 	@State private var _isSigning = false
 	@State private var _installingAssets = false
+	@State private var _showQuotaAlert = false
+	@State private var _showManageCertificates = false
+	@State private var _quotaError: PACertificateError?
 	@State private var _selectedPhoto: PhotosPickerItem? = nil
 	@State var appIcon: UIImage?
 	
@@ -327,22 +330,16 @@ extension SigningView {
 		_sign(with: _selectedCert())
 	}
 
-	/// Signs with the Apple Account's certificate, after Apple's provisioning profile
-	/// for this app's identifier has been fetched.
+	/// Signs with the Apple Account's certificate. Portal reuses a valid
+	/// signing identity, or asks Apple for one, then fetches the app's
+	/// provisioning profile. A reached certificate limit offers recovery in
+	/// Manage Certificates and resumes this signing operation after revocation.
+	@MainActor
 	private func _startAppleAccountSigning() {
 		guard _appleAccountManager.isSignedIn else {
 			UIAlertController.showAlertWithOk(
 				title: .localized("Apple Account Signing"),
 				message: .localized("Sign in with your Apple Account in Settings › Certificates first."),
-				isCancel: true
-			)
-			return
-		}
-
-		guard let cert = _appleAccountManager.certificate else {
-			UIAlertController.showAlertWithOk(
-				title: .localized("No Certificate"),
-				message: .localized("Create a certificate for your Apple Account in Settings › Certificates first."),
 				isCancel: true
 			)
 			return
@@ -355,16 +352,52 @@ extension SigningView {
 		_isSigning = true
 
 		Task {
-			do {
-				try await _appleAccountManager.provisionProfile(for: identifier, cert: cert)
-				_sign(with: cert)
-			} catch {
-				_isSigning = false
-				UIAlertController.showAlertWithOk(
-					title: .localized("Apple Account Signing"),
-					message: error.localizedDescription
-				)
+			try await _ensureIdentityAndSign(identifier: identifier)
+		}
+	}
+
+	@MainActor
+	private func _ensureIdentityAndSign(identifier: String) async throws {
+		do {
+			let cert = try await _appleAccountManager.createCertificate()
+			try await _appleAccountManager.provisionProfile(for: identifier, cert: cert)
+			_quotaError = nil
+			_sign(with: cert)
+		} catch let error as PACertificateError {
+			_isSigning = false
+			if error.isQuotaError {
+				_quotaError = error
+				_showQuotaAlert = true
+			} else {
+				UIAlertController.showAlertWithOk(title: error.errorTitle, message: error.errorDescription ?? "")
 			}
+			throw error
+		} catch {
+			_isSigning = false
+			UIAlertController.showAlertWithOk(
+				title: .localized("Apple Account Signing"),
+				message: error.localizedDescription
+			)
+			throw error
+		}
+	}
+
+	/// Resumes signing after the user revoked a certificate in the certificate
+	/// limit recovery sheet.
+	@MainActor
+	private func _resumeAppleAccountSigningAfterRevocation() async throws {
+		let identifier = _appleAccountManager.signingIdentifier(
+			for: _temporaryOptions.appIdentifier ?? (app.identifier ?? "")
+		)
+		_temporaryOptions.appIdentifier = identifier
+		_isSigning = true
+		do {
+			try await _ensureIdentityAndSign(identifier: identifier)
+			_showManageCertificates = false
+			_showQuotaAlert = false
+		} catch {
+			_isSigning = false
+			throw error
 		}
 	}
 

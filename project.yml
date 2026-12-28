@@ -108,7 +108,7 @@ targets:
         Debug:
           CODE_SIGN_IDENTITY: Apple Development
           DEVELOPMENT_TEAM: 3Z586KMX37
-          MARKETING_VERSION: 1.2.2-debug
+          MARKETING_VERSION: 1.2.3-debug
           SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG $(inherited)
           SWIFT_EMIT_LOC_STRINGS: NO
           SWIFT_OPTIMIZATION_LEVEL: -Onone
@@ -118,9 +118,28 @@ targets:
           DEAD_CODE_STRIPPING: YES
           DEPLOYMENT_POSTPROCESSING: YES
           DEVELOPMENT_TEAM: 3Z586KMX37
-          MARKETING_VERSION: 1.2.2
+          MARKETING_VERSION: 1.2.3
           STRIPFLAGS: -rSTx
           SWIFT_ACTIVE_COMPILATION_CONDITIONS: ""
+
+  PortalCertificateTests:
+    type: bundle.unit-test
+    platform: macOS
+    deploymentTarget: "14.0"
+    sources:
+      - path: PortalTests/CertificateTests
+      - path: Portal/Backend/AppleAccount/Certificates
+        excludes:
+          - PACertificateManager.swift
+          - PASigningSessionManager.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.wsfteam.portal.certificatetests
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: "5.0"
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGN_STYLE: Manual
+        DEVELOPMENT_TEAM: ""
 
   PortalLiveActivity:
     type: app-extension
@@ -165,3 +184,10 @@ schemes:
       config: Debug
     archive:
       config: Release
+  PortalCertificateTests:
+    build:
+      targets:
+        PortalCertificateTests: all
+    test:
+      targets:
+        - PortalCertificateTests

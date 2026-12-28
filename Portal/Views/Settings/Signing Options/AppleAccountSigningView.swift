@@ -23,6 +23,9 @@ struct AppleAccountSigningView: View {
 	@State private var _showCodeAlert = false
 	@State private var _showSignOutAlert = false
 	@State private var _showOtherCodeSheet = false
+	@State private var _showManageCertificates = false
+	@State private var _showQuotaAlert = false
+	@State private var _quotaError: PACertificateError?
 
 	var body: some View {
 		NBList(.localized("Apple Account Signing")) {
@@ -57,6 +60,12 @@ struct AppleAccountSigningView: View {
 				_showCodeAlert = true
 			}
 		}
+		.onChange(of: _manager.quotaError) { error in
+			if let error {
+				_quotaError = error
+				_showQuotaAlert = true
+			}
+		}
 		.alert(.localized("2FA Code"), isPresented: $_showCodeAlert) {
 			TextField(.localized("Enter Code"), text: $_code)
 				.keyboardType(.numberPad)
@@ -75,6 +84,24 @@ struct AppleAccountSigningView: View {
 		.sheet(isPresented: $_showOtherCodeSheet) {
 			_otherCodeOptions
 				.presentationDetents([.medium])
+		}
+		.alert(_quotaError?.errorTitle ?? String.localized("Certificate Limit Reached"), isPresented: $_showQuotaAlert) {
+			Button(.localized("Manage Certificates")) {
+				_showManageCertificates = true
+			}
+			Button(.localized("Retry")) {
+				_createCertificate()
+			}
+			Button(.localized("Cancel"), role: .cancel) {}
+		} message: {
+			Text(_quotaError?.errorDescription ?? String.localized(PACertificateError.quotaMessage))
+		}
+		.sheet(isPresented: $_showManageCertificates) {
+			NBNavigationView(.localized("Manage Certificates"), displayMode: .inline) {
+				PAManageCertificatesView(showsCloseButton: true, recovery: PACertificateRecoveryContext(onCertificateRevoked: { _ in
+					try await _recoverCertificate()
+				}))
+			}
 		}
 	}
 }
@@ -292,11 +319,17 @@ extension AppleAccountSigningView {
 				CertificatesCellView(cert: certificate)
 
 				Button {
-					_run { try await _manager.createCertificate() }
+					_createCertificate()
 				} label: {
 					Label(.localized("Make New Certificate"), systemImage: "arrow.clockwise")
 				}
 				.disabled(_isBusy)
+
+				NavigationLink {
+					PAManageCertificatesView()
+				} label: {
+					Label(.localized("Manage Certificates"), systemImage: "list.bullet.rectangle")
+				}
 			} else {
 				if let error = _manager.certificateError {
 					Text(error)
@@ -304,12 +337,22 @@ extension AppleAccountSigningView {
 						.foregroundStyle(.red)
 				}
 
+				if let quotaError = _manager.quotaError {
+					_quotaInline(quotaError)
+				}
+
 				Button {
-					_run { try await _manager.createCertificate() }
+					_createCertificate()
 				} label: {
 					Label(.localized("Request Certificate"), systemImage: "checkmark.seal")
 				}
 				.disabled(_isBusy || _manager.isWorking)
+
+				NavigationLink {
+					PAManageCertificatesView()
+				} label: {
+					Label(.localized("Manage Certificates"), systemImage: "list.bullet.rectangle")
+				}
 
 				if _isBusy || _manager.isWorking {
 					HStack(spacing: 8) {
@@ -321,7 +364,28 @@ extension AppleAccountSigningView {
 				}
 			}
 		} footer: {
-			Text(.localized("A free Apple Account can have two certificates. If Apple says the limit is reached, revoke one on the Apple Developer website first."))
+			Text(.localized("Portal reuses an existing signing identity when it can. If Apple reports the certificate limit is reached, manage your certificates here to free space."))
+		}
+	}
+
+	@ViewBuilder
+	private func _quotaInline(_ error: PACertificateError) -> some View {
+		VStack(alignment: .leading, spacing: 8) {
+			Label(error.errorTitle, systemImage: "exclamationmark.triangle.fill")
+				.foregroundStyle(.orange)
+			Text(error.errorDescription ?? "")
+				.font(.footnote)
+				.foregroundStyle(.secondary)
+			HStack {
+				Button(.localized("Manage Certificates")) {
+					_showManageCertificates = true
+				}
+				Button(.localized("Retry")) {
+					_createCertificate()
+				}
+			}
+			.buttonStyle(.bordered)
+			.controlSize(.small)
 		}
 	}
 
@@ -330,7 +394,7 @@ extension AppleAccountSigningView {
 		Section {
 			Toggle(.localized("Automatic Certificates"), isOn: $_automaticCertificates)
 		} footer: {
-			Text(.localized("When your certificate has one day left, Portal makes a new one in the background using this Apple Account."))
+			Text(.localized("Portal checks the certificate and provisioning profile expiration separately. It reuses a valid identity, refreshes only the profile when needed, and asks for a new certificate only when necessary. The system decides when background checks run; Portal also checks when it opens or returns to the foreground."))
 		}
 	}
 
@@ -368,6 +432,48 @@ extension AppleAccountSigningView {
 // MARK: - Actions
 
 extension AppleAccountSigningView {
+	@MainActor
+	private func _createCertificate() {
+		_isBusy = true
+		Task {
+			defer { _isBusy = false }
+			do {
+				_ = try await _manager.createCertificate()
+				_quotaError = nil
+			} catch let error as PACertificateError {
+				if error.isQuotaError {
+					_quotaError = error
+					_showQuotaAlert = true
+				} else {
+					UIAlertController.showAlertWithOk(title: error.errorTitle, message: error.errorDescription ?? "")
+				}
+			} catch {
+				UIAlertController.showAlertWithOk(
+					title: .localized("Apple Account Signing"),
+					message: error.localizedDescription
+				)
+			}
+		}
+	}
+
+	/// Continues the original certificate request after the user revoked a
+	/// certificate in Manage Certificates.
+	@MainActor
+	private func _recoverCertificate() async throws {
+		do {
+			_ = try await _manager.createCertificate()
+			_showManageCertificates = false
+			_showQuotaAlert = false
+			_quotaError = nil
+		} catch let error as PACertificateError {
+			_quotaError = error
+			if error.isQuotaError {
+				_showQuotaAlert = true
+			}
+			throw error
+		}
+	}
+
 	private func _signIn() {
 		_run {
 			_ = try await _manager.signIn(appleAccount: _email, password: _password)
