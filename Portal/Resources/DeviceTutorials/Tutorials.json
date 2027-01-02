@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "tutorials": [
+    {
+      "id": "pair-watch",
+      "title": "Pair Apple Watch",
+      "description": "Watch the real watchOS Settings app (Settings list and General > Profiles) and follow the written pairing and Developer Mode steps for Apple Watch.",
+      "platform": "watchOS",
+      "videoResourceName": "Watch/PairAppleWatch.mp4",
+      "posterResourceName": "Watch/PairAppleWatchPoster.png",
+      "tutorialVersion": 2,
+      "connectionMethod": "Watch app on iPhone + watchOS Settings",
+      "demonstrationStatus": "recordedFromSimulator",
+      "transcript": "This video shows the real watchOS Settings app on the Apple Watch Simulator. On a physical Apple Watch, pair the watch with your iPhone in the Watch app first. Then open Settings > Privacy & Security > Developer Mode on the watch, turn it on, restart the watch and confirm. The Developer Mode row appears after the watch is paired for development with Xcode on a Mac. To install a signed watch app, install the signed iPhone companion app, then open the Watch app > Available Apps on iPhone and tap Install. Portal cannot replace system pairing, and a simulator recording does not show the physical Developer Mode toggle.",
+      "setupFlow": "watch",
+      "writtenInstructions": [
+        "Keep the iPhone unlocked and near the Apple Watch, then pair the watch in the Watch app.",
+        "On Apple Watch open Settings > Privacy & Security > Developer Mode, turn it on, restart, and confirm.",
+        "Prepare the watch for development with Xcode on a Mac so the Developer Mode setting becomes available.",
+        "Sign the iPhone companion app and the embedded Watch app with profiles that list both device UDIDs.",
+        "Install the iPhone app, then open Watch > Available Apps and tap Install for the watch app."
+      ]
+    },
+    {
+      "id": "pair-tv",
+      "title": "Pair Apple TV",
+      "description": "Watch the real tvOS Settings app and follow the pairing steps for Apple TV.",
+      "platform": "tvOS",
+      "videoResourceName": "TV/PairAppleTV.mp4",
+      "posterResourceName": "TV/PairAppleTVPoster.png",
+      "tutorialVersion": 2,
+      "connectionMethod": "tvOS Settings + Xcode Device Hub on a Mac",
+      "demonstrationStatus": "recordedFromSimulator",
+      "transcript": "This video shows the real tvOS Settings app on the Apple TV Simulator: General, Remotes and Devices, and Developer. On a physical Apple TV, connect the Apple TV and the Mac to the same network. When Xcode or Device Hub on the Mac asks to pair, open Settings > Remotes and Devices > Remote App and Devices on the Apple TV and enter the code shown on the TV. tvOS has no Developer Mode toggle. Apple TV installation needs a Mac with Xcode or xcrun devicectl because Portal cannot install a tvOS app from iPhone.",
+      "setupFlow": "tv",
+      "writtenInstructions": [
+        "Connect the Apple TV and the Mac to the same network.",
+        "On Apple TV open Settings > Remotes and Devices > Remote App and Devices to show the pairing code.",
+        "In Xcode or Device Hub on the Mac, select the Apple TV and enter the pairing code.",
+        "Sign the tvOS app with a tvOS provisioning profile that lists the Apple TV UDID.",
+        "Export the signed package and install it from the Mac with Device Hub or xcrun devicectl."
+      ]
+    },
+    {
+      "id": "pair-vision",
+      "title": "Pair Apple Vision Pro",
+      "description": "Watch the real visionOS Settings app (General and VPN & Device Management) and follow the written Developer Mode and pairing steps for Apple Vision Pro.",
+      "platform": "visionOS",
+      "videoResourceName": "Vision/PairAppleVisionPro.mp4",
+      "posterResourceName": "Vision/PairAppleVisionProPoster.png",
+      "tutorialVersion": 2,
+      "connectionMethod": "visionOS Settings + Xcode Device Hub on a Mac",
+      "demonstrationStatus": "recordedFromSimulator",
+      "transcript": "This video shows the real visionOS Settings app on the Apple Vision Pro Simulator, including General and VPN & Device Management. On a physical Apple Vision Pro, open Settings > Privacy & Security > Developer Mode, turn it on, and restart the headset when asked. Then pair the Apple Vision Pro with Xcode or Device Hub on a Mac and enter the pairing code shown in the headset. Apple Vision Pro installation needs a Mac with Xcode or xcrun devicectl because Portal cannot install a visionOS app from iPhone.",
+      "setupFlow": "vision",
+      "writtenInstructions": [
+        "On Apple Vision Pro open Settings > Privacy & Security > Developer Mode, turn it on, and restart.",
+        "On a Mac open Xcode or Device Hub, select the Apple Vision Pro, and enter the pairing code.",
+        "Sign the visionOS app with a visionOS provisioning profile that lists the Apple Vision Pro UDID.",
+        "Check that spatial resources are listed in the compatibility report before signing.",
+        "Export the signed package and install it from the Mac with Device Hub or xcrun devicectl."
+      ]
+    },
+    {
+      "id": "trust-developer",
+      "title": "Trust a Developer on iPhone",
+      "description": "Watch the real iPhone Settings app and follow the trust and Developer Mode steps after installing a signed app.",
+      "platform": "iOS",
+      "videoResourceName": "Installation/TrustDeveloperOnIphone.mp4",
+      "posterResourceName": "Installation/TrustDeveloperOnIphonePoster.png",
+      "tutorialVersion": 2,
+      "connectionMethod": "iPhone Settings + Portal local OTA",
+      "demonstrationStatus": "recordedFromSimulator",
+      "transcript": "This video shows the real Settings app on the iPhone Simulator: General and Privacy & Security. On a physical iPhone, after Portal serves a signed app through local OTA, confirm the install prompt in iOS. If iOS asks you to trust the developer, open Settings > General > VPN & Device Management, select the developer certificate and tap Trust. On iOS 16 or later, open Settings > Privacy & Security > Developer Mode, turn it on, and restart the iPhone. The Developer Mode row appears after the iPhone is connected to Xcode on a Mac, so it can be absent on a simulator.",
+      "setupFlow": "installation",
+      "writtenInstructions": [
+        "Sign the iOS app with a development or ad-hoc profile that lists the iPhone UDID.",
+        "Host the signed IPA on an HTTPS server the iPhone trusts or install it from a Mac with Xcode.",
+        "Open the install link on iPhone and confirm the installation prompt.",
+        "If iOS asks for trust, open Settings > General > VPN & Device Management, select the certificate and tap Trust.",
+        "On iOS 16 or later enable Settings > Privacy & Security > Developer Mode and restart the iPhone."
+      ]
+    }
+  ]
+}

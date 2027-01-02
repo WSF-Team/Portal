@@ -10,6 +10,9 @@ class ServerInstaller: Identifiable, ObservableObject {
 	private var _needsShutdown = false
 
 	var packageUrl: URL?
+	/// Optional manifest supplied by WatchSigningKit (`USKInstallationResult.manifest`).
+	/// When set, it is served instead of the default manifest.
+	var manifestOverride: Data?
 	var app: AppInfoPresentable
 	@ObservedObject var viewModel: InstallerStatusViewModel
 	private var _server: Application?
@@ -54,7 +57,7 @@ class ServerInstaller: Identifiable, ObservableObject {
 				self._updateStatus(.sendingManifest)
 				return Response(status: .ok, version: req.version, headers: [
 					"Content-Type": "text/xml",
-				], body: .init(data: installManifestData))
+				], body: .init(data: self.manifestOverride ?? installManifestData))
 			case displayImageSmallEndpoint.path:
 				return Response(status: .ok, version: req.version, headers: [
 					"Content-Type": "image/png",

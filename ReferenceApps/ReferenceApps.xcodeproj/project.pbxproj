@@ -1,0 +1,1000 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		2C769D85CE6974519AA5878A /* USKTestIOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D09317414285890245B4D57D /* USKTestIOSApp.swift */; };
+		515165D2BBA206329495C231 /* SettingsVisionDrill.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4343A37CC59DD1C4B99187B3 /* SettingsVisionDrill.swift */; };
+		61F0C181E5138841C2E4FFB6 /* USKTestVisionApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66DE32291B29F3AF097F118F /* USKTestVisionApp.swift */; };
+		901095C8107CF7CE57125F01 /* USKTestWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC7D90473D5CB008EAAF6721 /* USKTestWatchApp.swift */; };
+		A4C3E4A2DE5FEAE777C58BB5 /* USKTestTVApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76F0D4E32C2FD00B435925F1 /* USKTestTVApp.swift */; };
+		AFC72FFD61BED6D26746AE9D /* SettingsTVDrill.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7ACBDEFD3A684A1E8A76D6A3 /* SettingsTVDrill.swift */; };
+		D2529EAF1D0843ACEDBC9E57 /* SettingsWatchDrill.swift in Sources */ = {isa = PBXBuildFile; fileRef = C787448DC9427D34EC2D40C7 /* SettingsWatchDrill.swift */; };
+		F17AE316A0690BD5F1E11D09 /* SettingsIOSDrill.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FEA43E1CA83E26ED8027636 /* SettingsIOSDrill.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		04268CAE945C0DD65F1FC10C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 7B945C2EEA63CA34152C4D7C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A8E00DFE525A75040FAB0628;
+			remoteInfo = USKTestWatch;
+		};
+		ACAC77A79D493E91AFB3AF31 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 7B945C2EEA63CA34152C4D7C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 079B2EA919B46E0996DB8D98;
+			remoteInfo = USKTestTV;
+		};
+		EF1BAF4C438F7CB0E9F883E1 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 7B945C2EEA63CA34152C4D7C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 2DA0B45AE7442694EF2D7404;
+			remoteInfo = USKTestVision;
+		};
+		F28AA8B61FCAEFB3A4AB16B1 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 7B945C2EEA63CA34152C4D7C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 39126D71F13DF8B8A1ABF474;
+			remoteInfo = USKTestIOS;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		0E0910F834E51A1ACEBFA671 /* USKSettingsIOS.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = USKSettingsIOS.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		3043ED6B2A49BBF18955FEA1 /* USKTestWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = USKTestWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		35F72C58D4AB6347A661FD17 /* USKSettingsWatch.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = USKSettingsWatch.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		4343A37CC59DD1C4B99187B3 /* SettingsVisionDrill.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsVisionDrill.swift; sourceTree = "<group>"; };
+		663107E801BA64EC7158445E /* USKSettingsTV.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = USKSettingsTV.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		66DE32291B29F3AF097F118F /* USKTestVisionApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = USKTestVisionApp.swift; sourceTree = "<group>"; };
+		76F0D4E32C2FD00B435925F1 /* USKTestTVApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = USKTestTVApp.swift; sourceTree = "<group>"; };
+		7ACBDEFD3A684A1E8A76D6A3 /* SettingsTVDrill.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsTVDrill.swift; sourceTree = "<group>"; };
+		876542A0F7340C6EA4E691FB /* USKTestTV.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = USKTestTV.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		9FEA43E1CA83E26ED8027636 /* SettingsIOSDrill.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsIOSDrill.swift; sourceTree = "<group>"; };
+		C787448DC9427D34EC2D40C7 /* SettingsWatchDrill.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsWatchDrill.swift; sourceTree = "<group>"; };
+		D09317414285890245B4D57D /* USKTestIOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = USKTestIOSApp.swift; sourceTree = "<group>"; };
+		D9A3BBC0F62F32DE682EA34E /* USKTestVision.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = USKTestVision.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		DA53E412D11567F48BBC7CEC /* USKSettingsVision.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = USKSettingsVision.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		EC7D90473D5CB008EAAF6721 /* USKTestWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = USKTestWatchApp.swift; sourceTree = "<group>"; };
+		F07544754EA59D3E6CDD7774 /* USKTestIOS.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = USKTestIOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		00D8E3FB9F942C556FA36FBC /* USKTestWatch */ = {
+			isa = PBXGroup;
+			children = (
+				EC7D90473D5CB008EAAF6721 /* USKTestWatchApp.swift */,
+			);
+			path = USKTestWatch;
+			sourceTree = "<group>";
+		};
+		13834D5FEBC171E26208A8E7 /* USKTestVision */ = {
+			isa = PBXGroup;
+			children = (
+				66DE32291B29F3AF097F118F /* USKTestVisionApp.swift */,
+			);
+			path = USKTestVision;
+			sourceTree = "<group>";
+		};
+		16CFD08EE480805E86494CB6 /* UITests */ = {
+			isa = PBXGroup;
+			children = (
+				DF43DC2A7A583B5EF876C108 /* SettingsIOS */,
+				734A65B180BD4430278C482C /* SettingsTV */,
+				9D64C274BC26448FAE89EC1C /* SettingsVision */,
+				410794496F227605D8A6F4AD /* SettingsWatch */,
+			);
+			path = UITests;
+			sourceTree = "<group>";
+		};
+		27D76A8253AF8453EDB01A4E /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				EEF25EFF478EFE9626832C15 /* USKTestIOS */,
+				75DD02175F1BFD2597964C78 /* USKTestTV */,
+				13834D5FEBC171E26208A8E7 /* USKTestVision */,
+				00D8E3FB9F942C556FA36FBC /* USKTestWatch */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		410794496F227605D8A6F4AD /* SettingsWatch */ = {
+			isa = PBXGroup;
+			children = (
+				C787448DC9427D34EC2D40C7 /* SettingsWatchDrill.swift */,
+			);
+			path = SettingsWatch;
+			sourceTree = "<group>";
+		};
+		734A65B180BD4430278C482C /* SettingsTV */ = {
+			isa = PBXGroup;
+			children = (
+				7ACBDEFD3A684A1E8A76D6A3 /* SettingsTVDrill.swift */,
+			);
+			path = SettingsTV;
+			sourceTree = "<group>";
+		};
+		75DD02175F1BFD2597964C78 /* USKTestTV */ = {
+			isa = PBXGroup;
+			children = (
+				76F0D4E32C2FD00B435925F1 /* USKTestTVApp.swift */,
+			);
+			path = USKTestTV;
+			sourceTree = "<group>";
+		};
+		85CB9CB2B6C20C49671CC447 = {
+			isa = PBXGroup;
+			children = (
+				27D76A8253AF8453EDB01A4E /* Sources */,
+				16CFD08EE480805E86494CB6 /* UITests */,
+				B2B721B507C17FC03B20272E /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		9D64C274BC26448FAE89EC1C /* SettingsVision */ = {
+			isa = PBXGroup;
+			children = (
+				4343A37CC59DD1C4B99187B3 /* SettingsVisionDrill.swift */,
+			);
+			path = SettingsVision;
+			sourceTree = "<group>";
+		};
+		B2B721B507C17FC03B20272E /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				0E0910F834E51A1ACEBFA671 /* USKSettingsIOS.xctest */,
+				663107E801BA64EC7158445E /* USKSettingsTV.xctest */,
+				DA53E412D11567F48BBC7CEC /* USKSettingsVision.xctest */,
+				35F72C58D4AB6347A661FD17 /* USKSettingsWatch.xctest */,
+				F07544754EA59D3E6CDD7774 /* USKTestIOS.app */,
+				876542A0F7340C6EA4E691FB /* USKTestTV.app */,
+				D9A3BBC0F62F32DE682EA34E /* USKTestVision.app */,
+				3043ED6B2A49BBF18955FEA1 /* USKTestWatch.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		DF43DC2A7A583B5EF876C108 /* SettingsIOS */ = {
+			isa = PBXGroup;
+			children = (
+				9FEA43E1CA83E26ED8027636 /* SettingsIOSDrill.swift */,
+			);
+			path = SettingsIOS;
+			sourceTree = "<group>";
+		};
+		EEF25EFF478EFE9626832C15 /* USKTestIOS */ = {
+			isa = PBXGroup;
+			children = (
+				D09317414285890245B4D57D /* USKTestIOSApp.swift */,
+			);
+			path = USKTestIOS;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		079B2EA919B46E0996DB8D98 /* USKTestTV */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 11BDDEF06A80DB9C0B9A9DF1 /* Build configuration list for PBXNativeTarget "USKTestTV" */;
+			buildPhases = (
+				82FEA6F6F567CC6D0F2A9B62 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = USKTestTV;
+			packageProductDependencies = (
+			);
+			productName = USKTestTV;
+			productReference = 876542A0F7340C6EA4E691FB /* USKTestTV.app */;
+			productType = "com.apple.product-type.application";
+		};
+		0E930F49A2D54482D75504DB /* USKSettingsTV */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4288F61BA768A6629CB92882 /* Build configuration list for PBXNativeTarget "USKSettingsTV" */;
+			buildPhases = (
+				D9F6304F87BA04C8D49D92C9 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				6EDCBE0D7C320C66E74D0B51 /* PBXTargetDependency */,
+			);
+			name = USKSettingsTV;
+			packageProductDependencies = (
+			);
+			productName = USKSettingsTV;
+			productReference = 663107E801BA64EC7158445E /* USKSettingsTV.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		1028DDA07F0C0A2B51D59614 /* USKSettingsWatch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0EB440A07A27231471DFCD0A /* Build configuration list for PBXNativeTarget "USKSettingsWatch" */;
+			buildPhases = (
+				CD9A721AC26FA7A674E2BA24 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				FBEAE53568AAF1285FF6B571 /* PBXTargetDependency */,
+			);
+			name = USKSettingsWatch;
+			packageProductDependencies = (
+			);
+			productName = USKSettingsWatch;
+			productReference = 35F72C58D4AB6347A661FD17 /* USKSettingsWatch.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		2DA0B45AE7442694EF2D7404 /* USKTestVision */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AA044F5ADF023D7C032021CB /* Build configuration list for PBXNativeTarget "USKTestVision" */;
+			buildPhases = (
+				6100949DDC2D2DB37669C8F5 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = USKTestVision;
+			packageProductDependencies = (
+			);
+			productName = USKTestVision;
+			productReference = D9A3BBC0F62F32DE682EA34E /* USKTestVision.app */;
+			productType = "com.apple.product-type.application";
+		};
+		39126D71F13DF8B8A1ABF474 /* USKTestIOS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6A78B1BBE99A81C95BB8605A /* Build configuration list for PBXNativeTarget "USKTestIOS" */;
+			buildPhases = (
+				B55153B45B2AD253CDBECA97 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = USKTestIOS;
+			packageProductDependencies = (
+			);
+			productName = USKTestIOS;
+			productReference = F07544754EA59D3E6CDD7774 /* USKTestIOS.app */;
+			productType = "com.apple.product-type.application";
+		};
+		7D60E066398CE4FA2065BC60 /* USKSettingsVision */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F8485456E3C271FF18BDDD13 /* Build configuration list for PBXNativeTarget "USKSettingsVision" */;
+			buildPhases = (
+				6D0DB083E34ECDDDF65A70B5 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				F6F4DA22027BDAB1B6DAE91E /* PBXTargetDependency */,
+			);
+			name = USKSettingsVision;
+			packageProductDependencies = (
+			);
+			productName = USKSettingsVision;
+			productReference = DA53E412D11567F48BBC7CEC /* USKSettingsVision.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		A8E00DFE525A75040FAB0628 /* USKTestWatch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 086B7EC1CC3DC34764874B98 /* Build configuration list for PBXNativeTarget "USKTestWatch" */;
+			buildPhases = (
+				3EC28CF40306D65FA0466037 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = USKTestWatch;
+			packageProductDependencies = (
+			);
+			productName = USKTestWatch;
+			productReference = 3043ED6B2A49BBF18955FEA1 /* USKTestWatch.app */;
+			productType = "com.apple.product-type.application";
+		};
+		E13D9B1AEB6F41791FEF8310 /* USKSettingsIOS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0B9D8FECEB8A7FD164E98B34 /* Build configuration list for PBXNativeTarget "USKSettingsIOS" */;
+			buildPhases = (
+				0CDFACCC24C99A36E3D33365 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				D2A351342DF826E4C1FEAC77 /* PBXTargetDependency */,
+			);
+			name = USKSettingsIOS;
+			packageProductDependencies = (
+			);
+			productName = USKSettingsIOS;
+			productReference = 0E0910F834E51A1ACEBFA671 /* USKSettingsIOS.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		7B945C2EEA63CA34152C4D7C /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1620;
+				TargetAttributes = {
+					079B2EA919B46E0996DB8D98 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Manual;
+					};
+					0E930F49A2D54482D75504DB = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Manual;
+						TestTargetID = 079B2EA919B46E0996DB8D98;
+					};
+					1028DDA07F0C0A2B51D59614 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Manual;
+						TestTargetID = A8E00DFE525A75040FAB0628;
+					};
+					2DA0B45AE7442694EF2D7404 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Manual;
+					};
+					39126D71F13DF8B8A1ABF474 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Manual;
+					};
+					7D60E066398CE4FA2065BC60 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Manual;
+						TestTargetID = 2DA0B45AE7442694EF2D7404;
+					};
+					A8E00DFE525A75040FAB0628 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Manual;
+					};
+					E13D9B1AEB6F41791FEF8310 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Manual;
+						TestTargetID = 39126D71F13DF8B8A1ABF474;
+					};
+				};
+			};
+			buildConfigurationList = 8029488C9E392AE554ED814D /* Build configuration list for PBXProject "ReferenceApps" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 85CB9CB2B6C20C49671CC447;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = B2B721B507C17FC03B20272E /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				39126D71F13DF8B8A1ABF474 /* USKTestIOS */,
+				A8E00DFE525A75040FAB0628 /* USKTestWatch */,
+				079B2EA919B46E0996DB8D98 /* USKTestTV */,
+				2DA0B45AE7442694EF2D7404 /* USKTestVision */,
+				E13D9B1AEB6F41791FEF8310 /* USKSettingsIOS */,
+				0E930F49A2D54482D75504DB /* USKSettingsTV */,
+				1028DDA07F0C0A2B51D59614 /* USKSettingsWatch */,
+				7D60E066398CE4FA2065BC60 /* USKSettingsVision */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		0CDFACCC24C99A36E3D33365 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F17AE316A0690BD5F1E11D09 /* SettingsIOSDrill.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		3EC28CF40306D65FA0466037 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				901095C8107CF7CE57125F01 /* USKTestWatchApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6100949DDC2D2DB37669C8F5 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				61F0C181E5138841C2E4FFB6 /* USKTestVisionApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6D0DB083E34ECDDDF65A70B5 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				515165D2BBA206329495C231 /* SettingsVisionDrill.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		82FEA6F6F567CC6D0F2A9B62 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A4C3E4A2DE5FEAE777C58BB5 /* USKTestTVApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B55153B45B2AD253CDBECA97 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2C769D85CE6974519AA5878A /* USKTestIOSApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CD9A721AC26FA7A674E2BA24 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D2529EAF1D0843ACEDBC9E57 /* SettingsWatchDrill.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D9F6304F87BA04C8D49D92C9 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AFC72FFD61BED6D26746AE9D /* SettingsTVDrill.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		6EDCBE0D7C320C66E74D0B51 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 079B2EA919B46E0996DB8D98 /* USKTestTV */;
+			targetProxy = ACAC77A79D493E91AFB3AF31 /* PBXContainerItemProxy */;
+		};
+		D2A351342DF826E4C1FEAC77 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 39126D71F13DF8B8A1ABF474 /* USKTestIOS */;
+			targetProxy = F28AA8B61FCAEFB3A4AB16B1 /* PBXContainerItemProxy */;
+		};
+		F6F4DA22027BDAB1B6DAE91E /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 2DA0B45AE7442694EF2D7404 /* USKTestVision */;
+			targetProxy = EF1BAF4C438F7CB0E9F883E1 /* PBXContainerItemProxy */;
+		};
+		FBEAE53568AAF1285FF6B571 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A8E00DFE525A75040FAB0628 /* USKTestWatch */;
+			targetProxy = 04268CAE945C0DD65F1FC10C /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		2DCF3ADD4D2520805EB43894 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGNING_ALLOWED = YES;
+				CODE_SIGN_IDENTITY = "-";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.wsfteam.portal.usktest.settingsdrill.ios;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = USKTestIOS;
+			};
+			name = Debug;
+		};
+		32A8F73F4DD9D377DF23484A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				INFOPLIST_KEY_CFBundleDisplayName = "USK Test Vision";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.wsfteam.portal.usktest.vision;
+				PRODUCT_NAME = USKTestVision;
+				SDKROOT = xros;
+				TARGETED_DEVICE_FAMILY = 7;
+				XROS_DEPLOYMENT_TARGET = 1.0;
+			};
+			name = Debug;
+		};
+		47B94FC5AE4F8D56629197D1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_KEY_CFBundleDisplayName = "USK Test iOS";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.wsfteam.portal.usktest.ios;
+				PRODUCT_NAME = USKTestIOS;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		67030C845FAB9DA9BF0374DF /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "App Icon & Top Shelf Image";
+				ASSETCATALOG_COMPILER_LAUNCHIMAGE_NAME = LaunchImage;
+				INFOPLIST_KEY_CFBundleDisplayName = "USK Test TV";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.wsfteam.portal.usktest.tvos;
+				PRODUCT_NAME = USKTestTV;
+				SDKROOT = appletvos;
+				TARGETED_DEVICE_FAMILY = 3;
+				TVOS_DEPLOYMENT_TARGET = 16.0;
+			};
+			name = Release;
+		};
+		6BE147F959D7E630165516FC /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGNING_ALLOWED = YES;
+				CODE_SIGN_IDENTITY = "-";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.wsfteam.portal.usktest.settingsdrill.watch;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+				TEST_TARGET_NAME = USKTestWatch;
+				WATCHOS_DEPLOYMENT_TARGET = 9.0;
+			};
+			name = Release;
+		};
+		8C100994B3DBF2EFE1B002CD /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				INFOPLIST_KEY_CFBundleDisplayName = "USK Test Watch";
+				INFOPLIST_KEY_WKApplication = YES;
+				INFOPLIST_KEY_WKWatchOnly = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.wsfteam.portal.usktest.watch;
+				PRODUCT_NAME = USKTestWatch;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 9.0;
+			};
+			name = Debug;
+		};
+		8C4A6B733D4FFD24D1F3932B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGNING_ALLOWED = YES;
+				CODE_SIGN_IDENTITY = "-";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.wsfteam.portal.usktest.settingsdrill.vision;
+				SDKROOT = xros;
+				TARGETED_DEVICE_FAMILY = 7;
+				TEST_TARGET_NAME = USKTestVision;
+				XROS_DEPLOYMENT_TARGET = 1.0;
+			};
+			name = Release;
+		};
+		957E17A8A2A42D7A9599398F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGNING_ALLOWED = YES;
+				CODE_SIGN_IDENTITY = "-";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.wsfteam.portal.usktest.settingsdrill.ios;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = USKTestIOS;
+			};
+			name = Release;
+		};
+		9A7CF2B6D5A2C3D72E015182 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				INFOPLIST_KEY_CFBundleDisplayName = "USK Test Watch";
+				INFOPLIST_KEY_WKApplication = YES;
+				INFOPLIST_KEY_WKWatchOnly = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.wsfteam.portal.usktest.watch;
+				PRODUCT_NAME = USKTestWatch;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 9.0;
+			};
+			name = Release;
+		};
+		AADD1C3AEC2194BAC97E286C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				INFOPLIST_KEY_CFBundleDisplayName = "USK Test Vision";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.wsfteam.portal.usktest.vision;
+				PRODUCT_NAME = USKTestVision;
+				SDKROOT = xros;
+				TARGETED_DEVICE_FAMILY = 7;
+				XROS_DEPLOYMENT_TARGET = 1.0;
+			};
+			name = Release;
+		};
+		C0B879D817399D7C06D790BC /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGNING_ALLOWED = YES;
+				CODE_SIGN_IDENTITY = "-";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.wsfteam.portal.usktest.settingsdrill.vision;
+				SDKROOT = xros;
+				TARGETED_DEVICE_FAMILY = 7;
+				TEST_TARGET_NAME = USKTestVision;
+				XROS_DEPLOYMENT_TARGET = 1.0;
+			};
+			name = Debug;
+		};
+		C8D66ED264D00DB8D2DA4FAC /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "App Icon & Top Shelf Image";
+				ASSETCATALOG_COMPILER_LAUNCHIMAGE_NAME = LaunchImage;
+				INFOPLIST_KEY_CFBundleDisplayName = "USK Test TV";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.wsfteam.portal.usktest.tvos;
+				PRODUCT_NAME = USKTestTV;
+				SDKROOT = appletvos;
+				TARGETED_DEVICE_FAMILY = 3;
+				TVOS_DEPLOYMENT_TARGET = 16.0;
+			};
+			name = Debug;
+		};
+		D30116026E1C93F57AE440FE /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGNING_ALLOWED = YES;
+				CODE_SIGN_IDENTITY = "-";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.wsfteam.portal.usktest.settingsdrill.watch;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+				TEST_TARGET_NAME = USKTestWatch;
+				WATCHOS_DEPLOYMENT_TARGET = 9.0;
+			};
+			name = Debug;
+		};
+		E2821B7C7F89FC53A52B7730 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGNING_ALLOWED = YES;
+				CODE_SIGN_IDENTITY = "-";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.wsfteam.portal.usktest.settingsdrill.tvos;
+				SDKROOT = appletvos;
+				TARGETED_DEVICE_FAMILY = 3;
+				TEST_TARGET_NAME = USKTestTV;
+				TVOS_DEPLOYMENT_TARGET = 16.0;
+			};
+			name = Debug;
+		};
+		F39469967D52C1A3FDD61AF7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		F58BE2D92A57F917E56FDDAD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGNING_ALLOWED = YES;
+				CODE_SIGN_IDENTITY = "-";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.wsfteam.portal.usktest.settingsdrill.tvos;
+				SDKROOT = appletvos;
+				TARGETED_DEVICE_FAMILY = 3;
+				TEST_TARGET_NAME = USKTestTV;
+				TVOS_DEPLOYMENT_TARGET = 16.0;
+			};
+			name = Release;
+		};
+		F9790695AE19DA8DA6281DD5 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_KEY_CFBundleDisplayName = "USK Test iOS";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.wsfteam.portal.usktest.ios;
+				PRODUCT_NAME = USKTestIOS;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		FE303BBDBB45D4788D0D7AB7 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		086B7EC1CC3DC34764874B98 /* Build configuration list for PBXNativeTarget "USKTestWatch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8C100994B3DBF2EFE1B002CD /* Debug */,
+				9A7CF2B6D5A2C3D72E015182 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		0B9D8FECEB8A7FD164E98B34 /* Build configuration list for PBXNativeTarget "USKSettingsIOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2DCF3ADD4D2520805EB43894 /* Debug */,
+				957E17A8A2A42D7A9599398F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		0EB440A07A27231471DFCD0A /* Build configuration list for PBXNativeTarget "USKSettingsWatch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D30116026E1C93F57AE440FE /* Debug */,
+				6BE147F959D7E630165516FC /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		11BDDEF06A80DB9C0B9A9DF1 /* Build configuration list for PBXNativeTarget "USKTestTV" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C8D66ED264D00DB8D2DA4FAC /* Debug */,
+				67030C845FAB9DA9BF0374DF /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		4288F61BA768A6629CB92882 /* Build configuration list for PBXNativeTarget "USKSettingsTV" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E2821B7C7F89FC53A52B7730 /* Debug */,
+				F58BE2D92A57F917E56FDDAD /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		6A78B1BBE99A81C95BB8605A /* Build configuration list for PBXNativeTarget "USKTestIOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				47B94FC5AE4F8D56629197D1 /* Debug */,
+				F9790695AE19DA8DA6281DD5 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		8029488C9E392AE554ED814D /* Build configuration list for PBXProject "ReferenceApps" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F39469967D52C1A3FDD61AF7 /* Debug */,
+				FE303BBDBB45D4788D0D7AB7 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		AA044F5ADF023D7C032021CB /* Build configuration list for PBXNativeTarget "USKTestVision" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				32A8F73F4DD9D377DF23484A /* Debug */,
+				AADD1C3AEC2194BAC97E286C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F8485456E3C271FF18BDDD13 /* Build configuration list for PBXNativeTarget "USKSettingsVision" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C0B879D817399D7C06D790BC /* Debug */,
+				8C4A6B733D4FFD24D1F3932B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 7B945C2EEA63CA34152C4D7C /* Project object */;
+}

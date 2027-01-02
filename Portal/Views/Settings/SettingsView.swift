@@ -2,6 +2,7 @@ import SwiftUI
 import NimbleViews
 import UIKit
 import Darwin
+import WatchSigningKit
 
 struct SettingsView: View {
 	@StateObject private var _appleAccountManager = AppleAccountSigningManager.shared
@@ -24,6 +25,8 @@ struct SettingsView: View {
 					Guidance.resetTips()
 				}
 				
+				DevicesSettingsSection()
+				
 				Section {
 					NavigationLink(destination: AppearanceView()) {
 						Label(.localized("Appearance"), systemImage: "paintbrush")
@@ -43,6 +46,7 @@ struct SettingsView: View {
 					NavigationLink(destination: ConfigurationView()) {
 						Label(.localized("Signing Options"), systemImage: "signature")
 					}
+					WatchSigningEntryView()
 					NavigationLink(destination: BundleIDSearchView()) {
 						Label(.localized("Search Bundle ID"), systemImage: "magnifyingglass")
 					}

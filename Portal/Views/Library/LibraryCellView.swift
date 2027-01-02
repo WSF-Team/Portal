@@ -1,11 +1,13 @@
 import SwiftUI
 import NimbleExtensions
 import NimbleViews
+import UniversalSigningKit
 
 struct LibraryCellView: View {
 	@Environment(\.horizontalSizeClass) private var horizontalSizeClass
 	@Environment(\.editMode) private var editMode
 	@ObservedObject private var updateManager = UpdateManager.shared
+	@AppStorage(USKFeatureFlags.universalKey) private var _universalEnabled: Bool = false
 	@State private var _signedUpdateConfirmation: AppUpdate?
 	@State private var _isSignedUpdateConfirmationPresented = false
 
@@ -61,6 +63,8 @@ struct LibraryCellView: View {
 				linelimit: 0
 			)
 			
+			_platformBadge
+			
 			if !isEditing {
 				_buttonActions(for: app)
 			}
@@ -114,6 +118,19 @@ struct LibraryCellView: View {
 			if let update = _signedUpdateConfirmation {
 				Text(verbatim: "\(update.appName) \(update.remoteVersion)")
 			}
+		}
+	}
+	
+	@ViewBuilder
+	private var _platformBadge: some View {
+		if _universalEnabled, let platformLabel = LibraryPlatformBadge.label(for: app) {
+			Text(platformLabel)
+				.font(.caption2.weight(.semibold))
+				.padding(.horizontal, 6)
+				.padding(.vertical, 2)
+				.background(Color.accentColor.opacity(0.15), in: Capsule())
+				.accessibilityLabel(Text("Platform: \(platformLabel)"))
+				.accessibilityIdentifier("library-platform-badge")
 		}
 	}
 	

@@ -6,3 +6,7 @@ xcuserdata/
 deps
 cert.json
 _build
+
+.build/
+
+.zsign_cache/

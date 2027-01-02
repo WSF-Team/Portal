@@ -1,0 +1,130 @@
+name: ReferenceApps
+options:
+  xcodeVersion: "16.2"
+  bundleIdPrefix: com.wsfteam.portal.usktest
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    CODE_SIGNING_ALLOWED: NO
+    CODE_SIGN_STYLE: Manual
+    DEVELOPMENT_TEAM: ""
+    GENERATE_INFOPLIST_FILE: YES
+
+targets:
+  USKTestIOS:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: Sources/USKTestIOS
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.wsfteam.portal.usktest.ios
+        PRODUCT_NAME: USKTestIOS
+        TARGETED_DEVICE_FAMILY: "1,2"
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_CFBundleDisplayName: USK Test iOS
+
+  USKTestWatch:
+    type: application
+    platform: watchOS
+    deploymentTarget: "9.0"
+    sources:
+      - path: Sources/USKTestWatch
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.wsfteam.portal.usktest.watch
+        PRODUCT_NAME: USKTestWatch
+        INFOPLIST_KEY_WKApplication: YES
+        INFOPLIST_KEY_WKWatchOnly: YES
+        INFOPLIST_KEY_CFBundleDisplayName: USK Test Watch
+
+  USKTestTV:
+    type: application
+    platform: tvOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: Sources/USKTestTV
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.wsfteam.portal.usktest.tvos
+        PRODUCT_NAME: USKTestTV
+        INFOPLIST_KEY_CFBundleDisplayName: USK Test TV
+
+  USKTestVision:
+    type: application
+    platform: visionOS
+    deploymentTarget: "1.0"
+    sources:
+      - path: Sources/USKTestVision
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.wsfteam.portal.usktest.vision
+        PRODUCT_NAME: USKTestVision
+        INFOPLIST_KEY_CFBundleDisplayName: USK Test Vision
+
+  USKSettingsIOS:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: UITests/SettingsIOS
+    dependencies:
+      - target: USKTestIOS
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.wsfteam.portal.usktest.settingsdrill.ios
+        TEST_TARGET_NAME: USKTestIOS
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGNING_ALLOWED: YES
+        CODE_SIGN_IDENTITY: "-"
+
+  USKSettingsTV:
+    type: bundle.ui-testing
+    platform: tvOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: UITests/SettingsTV
+    dependencies:
+      - target: USKTestTV
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.wsfteam.portal.usktest.settingsdrill.tvos
+        TEST_TARGET_NAME: USKTestTV
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGNING_ALLOWED: YES
+        CODE_SIGN_IDENTITY: "-"
+
+  USKSettingsWatch:
+    type: bundle.ui-testing
+    platform: watchOS
+    deploymentTarget: "9.0"
+    sources:
+      - path: UITests/SettingsWatch
+    dependencies:
+      - target: USKTestWatch
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.wsfteam.portal.usktest.settingsdrill.watch
+        TEST_TARGET_NAME: USKTestWatch
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGNING_ALLOWED: YES
+        CODE_SIGN_IDENTITY: "-"
+
+  USKSettingsVision:
+    type: bundle.ui-testing
+    platform: visionOS
+    deploymentTarget: "1.0"
+    sources:
+      - path: UITests/SettingsVision
+    dependencies:
+      - target: USKTestVision
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.wsfteam.portal.usktest.settingsdrill.vision
+        TEST_TARGET_NAME: USKTestVision
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGNING_ALLOWED: YES
+        CODE_SIGN_IDENTITY: "-"

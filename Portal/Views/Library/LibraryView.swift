@@ -1,6 +1,7 @@
 import SwiftUI
 import CoreData
 import NimbleViews
+import UniversalSigningKit
 
 struct LibraryView: View {
 	@StateObject var downloadManager = DownloadManager.shared
@@ -17,6 +18,8 @@ struct LibraryView: View {
 	
 	@State private var _searchText = ""
 	@State private var _selectedScope: Scope = .imported
+	@State private var _selectedPlatform: PlatformFilter = .all
+	@AppStorage(USKFeatureFlags.universalKey) private var _universalEnabled: Bool = false
 	
 	
 	@Namespace private var _namespace
@@ -28,12 +31,17 @@ struct LibraryView: View {
 		}
 	}
 	
+	private func _matchesPlatform(_ app: AppInfoPresentable) -> Bool {
+		guard _universalEnabled, _selectedPlatform != .all else { return true }
+		return LibraryPlatformBadge.label(for: app) == _selectedPlatform.rawValue
+	}
+	
 	private var _filteredSignedApps: [Signed] {
-		filteredAndSortedApps(from: _signedApps)
+		filteredAndSortedApps(from: _signedApps).filter { _matchesPlatform($0) }
 	}
 	
 	private var _filteredImportedApps: [Imported] {
-		filteredAndSortedApps(from: _importedApps)
+		filteredAndSortedApps(from: _importedApps).filter { _matchesPlatform($0) }
 	}
 	
 	@FetchRequest(
@@ -88,13 +96,24 @@ struct LibraryView: View {
 				}
 			}
 			.safeAreaInset(edge: .top) {
-				Picker("", selection: $_selectedScope) {
-					ForEach(Scope.allCases, id: \.displayName) { scope in
-						Text(scope.displayName).tag(scope)
+				VStack(spacing: 8) {
+					Picker("", selection: $_selectedScope) {
+						ForEach(Scope.allCases, id: \.displayName) { scope in
+							Text(scope.displayName).tag(scope)
+						}
+					}
+					.pickerStyle(.segmented)
+					.guidanceTip(.libraryScope)
+					if _universalEnabled {
+						Picker("Platform", selection: $_selectedPlatform) {
+							ForEach(PlatformFilter.allCases, id: \.rawValue) { filter in
+								Text(filter.displayName).tag(filter)
+							}
+						}
+						.pickerStyle(.menu)
+						.accessibilityIdentifier("library-platform-filter")
 					}
 				}
-				.pickerStyle(.segmented)
-				.guidanceTip(.libraryScope)
 				.padding(.horizontal)
 				.padding(.bottom, 8)
 			}
@@ -230,6 +249,16 @@ extension LibraryView {
 }
 
 extension LibraryView {
+	enum PlatformFilter: String, CaseIterable {
+		case all = "All"
+		case iOS = "iOS"
+		case tvOS = "tvOS"
+		case watchOS = "watchOS"
+		case visionOS = "visionOS"
+		
+		var displayName: String { rawValue }
+	}
+	
 	enum Scope: CaseIterable {
 		case imported
 		case signed

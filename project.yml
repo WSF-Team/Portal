@@ -13,6 +13,8 @@ packages:
     path: AltSourceKit
   LegacyKit:
     path: LegacyKit
+  UniversalSigningKit:
+    path: UniversalSigningKit
   Zsign:
     path: Zsign
   Zip:
@@ -52,6 +54,20 @@ targets:
         product: AltSourceKit
       - package: LegacyKit
         product: LegacyKit
+      - package: UniversalSigningKit
+        product: UniversalSigningKit
+      - package: UniversalSigningKit
+        product: IOSSigningKit
+      - package: UniversalSigningKit
+        product: WatchSigningKit
+      - package: UniversalSigningKit
+        product: TVSigningKit
+      - package: UniversalSigningKit
+        product: VisionSigningKit
+      - package: UniversalSigningKit
+        product: DeviceConnectKit
+      - package: UniversalSigningKit
+        product: GuidedTutorialKit
       - package: Zsign
         product: Zsign
       - package: Zip
@@ -141,6 +157,29 @@ targets:
         CODE_SIGN_STYLE: Manual
         DEVELOPMENT_TEAM: ""
 
+  PortalUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: PortalUITests
+    dependencies:
+      - target: Portal
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.wsfteam.portal.uitests
+        SWIFT_VERSION: "5.0"
+        TEST_TARGET_NAME: Portal
+        TARGETED_DEVICE_FAMILY: "1,2"
+      configs:
+        Debug:
+          CODE_SIGN_IDENTITY: Apple Development
+          DEVELOPMENT_TEAM: 3Z586KMX37
+        Release:
+          CODE_SIGN_IDENTITY: Apple Development
+          DEVELOPMENT_TEAM: 3Z586KMX37
+
   PortalLiveActivity:
     type: app-extension
     platform: iOS
@@ -182,6 +221,10 @@ schemes:
         Portal: all
     run:
       config: Debug
+    test:
+      config: Debug
+      targets:
+        - PortalUITests
     archive:
       config: Release
   PortalCertificateTests:
