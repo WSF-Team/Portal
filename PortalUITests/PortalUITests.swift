@@ -208,6 +208,25 @@ final class PortalUITests: XCTestCase {
 		}
 	}
 
+	func testTutorialVideoLoadsFromDefaultGitHubURLs() {
+		let app = launch(flags: true)
+		openSettingsRow(app, label: "Tutorials")
+		XCTAssertTrue(app.staticTexts["Pair Apple Vision Pro"].waitForExistence(timeout: 8))
+		app.staticTexts["Pair Apple Vision Pro"].firstMatch.tap()
+		XCTAssertTrue(app.staticTexts["Transcript"].waitForExistence(timeout: 8))
+		// No fallback branch: the player and the duration label prove that the
+		// video streamed from the default GitHub assets URL.
+		let playButton = app.buttons["Play"].firstMatch
+		XCTAssertTrue(playButton.waitForExistence(timeout: 20), "Tutorial player did not load from the default GitHub assets URL")
+		playButton.tap()
+		XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 8), "Tutorial video did not start playing")
+		let duration = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Duration ")).firstMatch
+		XCTAssertTrue(duration.waitForExistence(timeout: 20), "Tutorial video did not load from the default GitHub assets URL")
+		app.buttons["Pause"].tap()
+		scrollTo(app.staticTexts["Quick Guide"], in: app)
+		XCTAssertTrue(app.staticTexts["Quick Guide"].exists, "Quick Guide steps are missing from the tutorial page")
+	}
+
 	// MARK: - Library platform filter (flag gated)
 
 	func testLibraryShowsPlatformFilterWhenUniversalFlagOn() {
